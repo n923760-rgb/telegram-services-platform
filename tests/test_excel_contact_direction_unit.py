@@ -145,3 +145,18 @@ def test_english_prose_and_standalone_arabic_digit_dates_remain_ltr():
     for cell in sheet[4]:
         assert cell.alignment.horizontal == "left" and cell.alignment.readingOrder == 1
     assert sheet["A4"].value == text and sheet["B4"].value == "٢٠٢٦-١٠-٢١"
+
+
+def test_source_workbook_keeps_protected_tokens_whole_at_chunk_boundary():
+    email = "2026-10-21-support@example.invalid"
+    date = "2026-11-20"
+    prefix = "ا" * 229 + " للتواصل "
+    line = prefix + email + " قبل " + date
+    table = Table(title="المتابعة", columns=["الحالة"], rows=[["قيد المراجعة"]])
+    book = load_workbook(BytesIO(excel_source.build(table, [line], [1], [[None]])))
+    sheet = book["Source"]
+    assert sheet["C4"].value == prefix
+    assert sheet["C4"].value + sheet["C5"].value == line
+    assert sheet["D5"].value == f"\u2066{email}\u2069 قبل \u2066{date}\u2069"
+    assert [sheet[f"A{row}"].value for row in (4, 5)] == ["L001", "L001"]
+    assert [sheet[f"B{row}"].value for row in (4, 5)] == ["1/2", "2/2"]

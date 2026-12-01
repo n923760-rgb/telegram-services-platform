@@ -18,6 +18,19 @@ from app.builders.word import INLINE_LTR
 from app.core.i18n import tr
 
 
+def _source_parts(line):
+    # Keep each regular-sized date or contact in a single readable cell.
+    # For unusually long tokens the per-cell size limit still takes priority.
+    max_length = 240
+    tokens = [match.span() for match in INLINE_LTR.finditer(line) if len(match[0]) <= max_length]
+    start = 0
+    while start < len(line):
+        end = min(start + max_length, len(line))
+        split = next((left for left, right in tokens if start < left < end < right), end)
+        yield line[start:split]
+        start = split
+
+
 def build(table, lines, row_ids, quotes):
     if not 1 <= len(lines) <= 200 or any(len(line) > 4000 for line in lines):
         raise ValueError("source line limits")
@@ -79,7 +92,7 @@ def build(table, lines, row_ids, quotes):
     excel.configure_print(data)
     source_rows = []
     for i, line in enumerate(lines, 1):
-        parts = [line[j : j + 240] for j in range(0, len(line), 240)]
+        parts = list(_source_parts(line))
         for j, part in enumerate(parts, 1):
             # Isolate LTR tokens in the presentation copy only. Keep the
             # literal text in column C for copying and source verification.
