@@ -1,7 +1,9 @@
 """Vector QR sheets with four-module quiet zones and literal UTF-8 payloads."""
 
 from io import BytesIO
+from zipfile import ZIP_DEFLATED, ZipFile
 
+from PIL import Image, ImageOps
 from reportlab.graphics import renderPDF
 from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
@@ -16,6 +18,7 @@ from app.core.i18n import tr
 
 PAGE_WIDTH, PAGE_HEIGHT = A4
 QR_SIZE = 150
+QUIET_ZONE = 4
 CENTERS = (PAGE_WIDTH / 4, PAGE_WIDTH * 3 / 4)
 TOPS = (PAGE_HEIGHT - 80, PAGE_HEIGHT - 325, PAGE_HEIGHT - 570)
 
@@ -38,7 +41,9 @@ def build(values):
             center, top = CENTERS[offset % 2], TOPS[offset // 2]
             if single:
                 center, top = PAGE_WIDTH / 2, (PAGE_HEIGHT + size) / 2 + 24
-            widget = QrCodeWidget(payload, barLevel="M", barBorder=4, barWidth=size, barHeight=size)
+            widget = QrCodeWidget(
+                payload, barLevel="M", barBorder=QUIET_ZONE, barWidth=size, barHeight=size
+            )
             # Widget uses the same ReportLab canvas through a vector drawing.
             drawing = Drawing(size, size)
             drawing.add(widget)
@@ -63,3 +68,28 @@ def build(values):
         pdf.showPage()
     pdf.save()
     return validate(output.getvalue(), "pdf")
+
+
+def _png(payload):
+    code = QrCodeWidget(payload, barLevel="M", barBorder=QUIET_ZONE).qr
+    code.make()
+    side = code.getModuleCount()
+    modules = Image.frombytes(
+        "L", (side, side), bytes(0 if dark else 255 for row in code.modules for dark in row)
+    )
+    bordered = ImageOps.expand(modules, border=QUIET_ZONE, fill=255)
+    pixels = bordered.width * 8
+    output = BytesIO()
+    bordered.resize((pixels, pixels), Image.Resampling.NEAREST).save(output, "PNG")
+    return output.getvalue()
+
+
+def build_png_download(values):
+    rows = values.rows()
+    if len(rows) == 1:
+        return "qr-code.png", _png(rows[0][1]), "image/png"
+    output = BytesIO()
+    with ZipFile(output, mode="w", compression=ZIP_DEFLATED) as archive:
+        for index, (_, payload) in enumerate(rows, 1):
+            archive.writestr(f"qr-{index:02d}.png", _png(payload))
+    return "qr-codes.zip", output.getvalue(), "application/zip"

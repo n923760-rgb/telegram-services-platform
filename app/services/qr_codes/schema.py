@@ -10,6 +10,7 @@ from app.services.documents import DocumentInputs
 
 class Inputs(StrictModel):
     language: Literal["ar", "en"]
+    format: Literal["pdf", "png"] = "pdf"
     entries: Annotated[str, StringConstraints(strip_whitespace=False)] = Field(
         min_length=1, max_length=10000
     )

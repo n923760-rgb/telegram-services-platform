@@ -4,6 +4,7 @@ from copy import copy
 from io import BytesIO
 
 from openpyxl import load_workbook
+from openpyxl.chart import BarChart, Reference
 
 from app.builders import excel
 from app.builders.csv_similarity import review as similarity_review
@@ -29,6 +30,29 @@ def _sheet(title, columns, rows, *, literal=False):
         dimension.width = max(14, dimension.width)
     excel.configure_print(sheet)
     return book
+
+
+def _plot_column_coverage(sheet, language, last_row):
+    chart = BarChart()
+    chart.type = "bar"
+    chart.grouping = "stacked"
+    chart.overlap = 100
+    chart.title = tr("csv_columns_chart", language)
+    chart.x_axis.title = tr("csv_columns_number", language)
+    chart.y_axis.title = tr("csv_columns_chart_cells", language)
+    chart.y_axis.scaling.min = 0
+    chart.x_axis.scaling.orientation = "maxMin"
+    chart.y_axis.crosses = "max"
+    chart.width = 24
+    chart.height = max(10, 4 + 0.7 * (last_row - 3))
+    chart.add_data(
+        Reference(sheet, min_col=4, max_col=5, min_row=3, max_row=last_row),
+        titles_from_data=True,
+    )
+    chart.set_categories(Reference(sheet, min_col=1, min_row=4, max_row=last_row))
+    for series, color in zip(chart.series, ("176B55", "C87735"), strict=True):
+        series.graphicalProperties.solidFill = color
+    sheet.add_chart(chart, "I3")
 
 
 def build(headers, rows, *, trim, language, similarity=False):
@@ -194,6 +218,7 @@ def build(headers, rows, *, trim, language, similarity=False):
     profile["A2"].alignment = copy(profile["A1"].alignment)
     profile.merge_cells("A2:G2")
     profile.row_dimensions[2].height = 90
+    _plot_column_coverage(profile, language, profile.max_row)
     if similarity:
         sheet = book["Similarities"]
         sheet["A2"] = tr("csv_similarity_summary", language, **counts)

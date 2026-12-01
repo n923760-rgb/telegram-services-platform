@@ -7,7 +7,7 @@ from pydantic import ValidationError
 from app.builders.schema import Document
 from app.providers.ai import gateway
 from app.providers.ai.gateway import AI
-from app.providers.ai.review import QualityReview
+from app.providers.ai.review import QualityReview, review_input
 from app.services.base import ServiceError
 from tests.test_file_layers import Provider
 
@@ -38,6 +38,20 @@ def ledger(monkeypatch):
     monkeypatch.setattr(gateway, "settle_call", settle)
     monkeypatch.setattr(gateway, "uncertain_call", uncertain)
     return events
+
+
+def test_review_payload_keeps_all_fields_and_literal_candidate_whitespace():
+    candidate = Document.model_validate_json(CONTENT)
+    source, task = "الطلب  00123\n", "Keep exact source values."
+    original = {
+        "source": source,
+        "candidate": candidate.model_dump(mode="json"),
+        "task": task,
+        "contract": candidate.model_json_schema(),
+    }
+    result = review_input(source, candidate, task)
+    assert json.loads(result) == original
+    assert len(result.encode()) < len(json.dumps(original, ensure_ascii=False).encode())
 
 
 async def test_disabled_review_keeps_single_call(ledger):

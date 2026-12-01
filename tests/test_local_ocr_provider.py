@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from app.providers.documents import runner, tesseract
 from app.providers.documents.base import DocumentError
@@ -35,6 +35,27 @@ async def test_actual_native_ocr_reads_printed_fixture_without_translation(langu
     result = await processor().recognize([printed(text)], language)
     assert result.text.replace("\u200f", "") == text
     assert 0.7 <= result.confidence <= 1
+
+
+@pytest.mark.parametrize("text", ["Invoice 00123\nTotal 125.50", "إجمالي 125.50\nالطلب 00123"])
+async def test_actual_native_ocr_preserves_amount_and_identifier_on_tightly_cropped_page(text):
+    source = Image.new("L", (900, 360), "white")
+    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 42)
+    ImageDraw.Draw(source).multiline_text((10, 10), text, font=font, fill="black", spacing=14)
+    tight_crop = source.crop(ImageOps.invert(source).getbbox())
+    payload = BytesIO()
+    tight_crop.save(payload, "PNG")
+
+    with Image.open(BytesIO(tesseract.TesseractDocuments._prepare(payload.getvalue()))) as prepared:
+        assert prepared.size == (tight_crop.width + 24, tight_crop.height + 24)
+        assert (
+            prepared.crop((12, 12, 12 + tight_crop.width, 12 + tight_crop.height))
+            .convert("L")
+            .tobytes()
+            == tight_crop.tobytes()
+        )
+    result = await processor().recognize([payload.getvalue()], "mixed")
+    assert result.text == text
 
 
 async def test_actual_native_ocr_reads_black_ink_on_transparent_png():

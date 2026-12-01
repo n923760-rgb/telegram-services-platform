@@ -1,7 +1,11 @@
 from io import BytesIO
 from types import SimpleNamespace
+from zipfile import ZipFile
 
+import cv2
+import numpy as np
 import pytest
+from PIL import Image
 from pypdf import PdfReader
 
 from app.builders.qr_codes import build
@@ -28,6 +32,43 @@ async def test_single_native_pdf_decodes_literal_payload_without_ai(tmp_path, la
     content = service.runtime.storage.read(result.artifacts[0].key)
     assert len(PdfReader(BytesIO(content)).pages) == 1
     assert decode_all(content, 1) == [values["entries"].partition("|")[2]]
+
+
+def _decode_png(data):
+    with Image.open(BytesIO(data)) as image:
+        pixels = np.array(image)
+    assert set(np.unique(pixels)) == {0, 255}
+    assert (
+        (pixels[:32] == 255).all()
+        and (pixels[-32:] == 255).all()
+        and (pixels[:, :32] == 255).all()
+        and (pixels[:, -32:] == 255).all()
+    )
+    decoded, points, _ = cv2.QRCodeDetectorAruco().detectAndDecode(pixels)
+    assert points is not None
+    return decoded
+
+
+@pytest.mark.parametrize("count", [1, 7, 24])
+async def test_png_download_decodes_all_payloads_in_input_order(tmp_path, count):
+    service = QrCodes()
+    service.runtime = SimpleNamespace(storage=OwnedStorage(LocalStorage(tmp_path), 1), ai=None)
+    payloads = (
+        [" مرحبًا ١٢٣ ", "https://example.invalid/?id=00123", "A|B", "00123"]
+        + [f"Reference {number:05d}" for number in range(20)]
+    )[:count]
+    values = inputs(format="png", entries="\n".join(f"नाम|{payload}" for payload in payloads))
+    result = await service.run(values)
+    (artifact,) = result.artifacts
+    data = service.runtime.storage.read(artifact.key)
+    if count == 1:
+        assert (artifact.filename, artifact.mime) == ("qr-code.png", "image/png")
+        assert _decode_png(data) == payloads[0]
+    else:
+        assert (artifact.filename, artifact.mime) == ("qr-codes.zip", "application/zip")
+        with ZipFile(BytesIO(data)) as archive:
+            assert archive.namelist() == [f"qr-{index:02d}.png" for index in range(1, count + 1)]
+            assert [_decode_png(archive.read(name)) for name in archive.namelist()] == payloads
 
 
 def test_batch_pagination_duplicates_unicode_and_spaces_are_literal():
@@ -94,6 +135,7 @@ def test_mixed_named_and_bare_rows_keep_order_and_literal_content():
         {"entries": "L|a\rb"},
         {"entries": "L|a\u202eb"},
         {"language": "xx"},
+        {"format": "other"},
         {"extra": "ignored"},
     ],
 )

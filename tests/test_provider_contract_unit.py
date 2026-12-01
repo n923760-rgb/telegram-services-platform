@@ -64,6 +64,24 @@ async def test_wire_output_limit_matches_contract(url, selected, expected, opera
     assert provider.upper_bound({}, "", "", []) >= provider.cost(0, body[expected])
 
 
+def test_compact_wire_schema_preserves_unicode_descriptions_and_conservative_bound():
+    provider = OpenAICompatible()
+    provider.cfg = configuration("https://api.deepseek.com")
+    schema = {
+        "type": "object",
+        "properties": {"name": {"type": "string", "description": "الاسم الكامل"}},
+    }
+    source, task = "المصدر  00123", "Keep exact source values."
+    body = provider.request_body(schema, source, task, [])
+    embedded = body["messages"][0]["content"].split("\nJSON schema: ", 1)[1]
+    assert json.loads(embedded) == schema and "الاسم الكامل" in embedded
+    assert len(embedded.encode()) < len(json.dumps(schema, ensure_ascii=False).encode())
+    assert body["messages"][1]["content"][0]["text"] == source
+    assert provider.upper_bound(schema, source, task, []) >= provider.cost(
+        len((source + body["messages"][0]["content"]).encode()), provider.max_output_tokens
+    )
+
+
 async def test_excess_reported_usage_is_not_clamped_or_hidden():
     # Even a vendor ignoring the corrected limit must be settled by the existing
     # gateway: record real usage, trip the bound/pause, never fabricate a lower bill.
