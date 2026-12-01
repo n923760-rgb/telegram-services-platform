@@ -6,18 +6,25 @@ from tempfile import TemporaryDirectory
 
 from pypdf import PdfReader
 
+from app.builders.pptx import build as build_pptx
 from app.builders.quality import validate
+from app.builders.schema import Deck
 from app.builders.word import aligned_resume_pdf_source, build
 from app.builders.word_schema import WordDocument
 from app.providers.documents.base import DocumentError
 from app.providers.documents.execution import run_child, slot
-from app.providers.documents.rendering import DocumentRenderer, WordFiles
+from app.providers.documents.rendering import (
+    DeckFiles,
+    DocumentRenderer,
+    PresentationRenderer,
+    WordFiles,
+)
 
 MAX_BYTES = 10 * 1024 * 1024
 
 
-class LibreOfficeDocuments(DocumentRenderer):
-    """Render builder-owned DOCX only. All profile/output files are request-local."""
+class LibreOfficeDocuments(DocumentRenderer, PresentationRenderer):
+    """Render builder-owned Office files. All profile/output files are request-local."""
 
     # Use the supported launcher: it handles native cold-profile initialization/restarts.
     def __init__(self, *, binary: Path = Path("/usr/bin/libreoffice")):
@@ -51,10 +58,36 @@ class LibreOfficeDocuments(DocumentRenderer):
         finally:
             semaphore.release()
 
-    async def _convert(self, docx):
+    async def deck_pdf(self, deck: Deck) -> DeckFiles:
+        if not isinstance(deck, Deck):
+            raise DocumentError("input_invalid")
+        try:
+            deck = Deck.model_validate(deck.model_dump())
+        except ValueError:
+            raise DocumentError("input_invalid") from None
+        if os.name != "posix" or not self.binary.is_file():
+            raise DocumentError("document_render_unavailable")
+        semaphore = slot()
+        try:
+            await asyncio.wait_for(semaphore.acquire(), timeout=5)
+        except TimeoutError:
+            raise DocumentError("document_render_busy", transient=True) from None
+        try:
+            pptx = await asyncio.to_thread(build_pptx, deck)
+            pdf = await self._convert(pptx, source_kind="pptx")
+            if len(PdfReader(BytesIO(pdf), strict=True).pages) != len(deck.slides):
+                raise DocumentError("document_render_invalid")
+            return DeckFiles(pptx, pdf)
+        finally:
+            semaphore.release()
+
+    async def _convert(self, content, *, source_kind="docx"):
+        if source_kind not in {"docx", "pptx"}:
+            raise DocumentError("input_invalid")
         with TemporaryDirectory(prefix="document-render-") as directory:
             root = Path(directory)
-            source, output, profile = root / "source.docx", root / "output", root / "profile"
+            source = root / ("source." + source_kind)
+            output, profile = root / "output", root / "profile"
             output.mkdir()
             (profile / "user").mkdir(parents=True)
             (profile / "user/registrymodifications.xcu").write_text(
@@ -63,7 +96,7 @@ class LibreOfficeDocuments(DocumentRenderer):
                 '<prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop>'
                 "</item></oor:items>"
             )
-            source.write_bytes(docx)
+            source.write_bytes(content)
             await run_child(
                 "app.providers.documents.render_runner",
                 [str(self.binary), str(source), str(output), str(profile)],

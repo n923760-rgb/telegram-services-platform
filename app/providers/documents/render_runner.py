@@ -1,4 +1,4 @@
-"""Private launcher for source-owned Word documents, with fixed export options."""
+"""Private launcher for builder-owned Office documents, with fixed export options."""
 
 import os
 import resource
@@ -8,6 +8,12 @@ from pathlib import Path
 
 def main():
     binary, source, output, profile = sys.argv[1:]
+    export_filter = {
+        "source.docx": "pdf:writer_pdf_Export",
+        "source.pptx": "pdf:impress_pdf_Export",
+    }.get(Path(source).name)
+    if export_filter is None:
+        raise ValueError("unsupported native export source")
     for limit, value in (
         (resource.RLIMIT_AS, 1024 * 1024 * 1024),
         (resource.RLIMIT_CPU, 60),
@@ -25,7 +31,7 @@ def main():
         "--unaccept=all",
         "-env:UserInstallation=" + Path(profile).as_uri(),
         "--convert-to",
-        "pdf:writer_pdf_Export",
+        export_filter,
         "--outdir",
         output,
         source,

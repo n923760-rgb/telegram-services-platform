@@ -465,6 +465,11 @@ jobs:
               assert len(deck.slides) == count
               assert any(shape.has_text_frame and shape.text == f'{count} / {count}' for shape in deck.slides[-1].shapes)
           print('Non-root worker: explicit PowerPoint counts match editable native output at 1, 3 and 30 slides PASS with network disabled')
+          companion_plan = pptx_source_schema('Source content', 3).model_validate({'deck': {'slides': [{'title': 'Section', 'bullets': ['Source content']} for _ in range(3)]}})
+          companion = await renderer().deck_pdf(companion_plan.deck)
+          assert len(Presentation(BytesIO(companion.pptx)).slides) == len(PdfReader(BytesIO(companion.pdf), strict=True).pages) == 3
+          assert all('Source content' in page.extract_text() for page in PdfReader(BytesIO(companion.pdf)).pages)
+          print('Non-root worker: builder-owned PPTX and companion PDF PASS with network disabled')
           contact_text = 'تواصل: help@demo.invalid'
           contact_plan = pptx_source_schema(contact_text + '\n' + contact_text, 1).model_validate({'deck': {'slides': [{'title': contact_text, 'bullets': [contact_text]}]}})
           contact_deck = Presentation(BytesIO(native_pptx.build(contact_plan.deck)))

@@ -11,7 +11,7 @@ CMD ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 FROM app-base AS document-worker
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng libreoffice-writer && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng libreoffice-writer libreoffice-impress && rm -rf /var/lib/apt/lists/*
 USER app
 
 FROM app-base AS app
