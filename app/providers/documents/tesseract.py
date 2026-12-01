@@ -4,6 +4,8 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from PIL import ImageOps
+
 from app.files.validation import image_pixels
 from app.providers.documents.base import DocumentError, DocumentProcessor, Language, Recognition
 from app.providers.documents.execution import run_child, slot
@@ -46,6 +48,22 @@ class TesseractDocuments(DocumentProcessor):
     @staticmethod
     def _prepare(data):
         picture = image_pixels(data, 10 * 1024 * 1024, max_side=2048)
+        width, height = picture.size
+        margin = min(12, (2048 - max(width, height)) // 2)
+        if margin:
+            # Dark ink touching the edge of otherwise light paper can be clipped
+            # by page segmentation. Pad the local copy without rescaling glyphs.
+            edges = [
+                (0, 0, width, 1),
+                (0, height - 1, width, height),
+                (0, 0, 1, height),
+                (width - 1, 0, width, height),
+            ]
+            if any(
+                dark < 160 and light >= 240
+                for dark, light in (picture.crop(edge).convert("L").getextrema() for edge in edges)
+            ):
+                picture = ImageOps.expand(picture, border=margin, fill="white")
         output = BytesIO()
         picture.save(output, "PNG")
         return output.getvalue()
