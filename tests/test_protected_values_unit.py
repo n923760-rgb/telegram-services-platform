@@ -18,6 +18,7 @@ from app.services.text_to_office.service import TextToOffice
 from app.services.text_to_pdf.schema import PdfPlan
 from app.services.text_to_pptx.schema import source_plan_schema
 from app.services.text_to_pptx.service import TextToPptx
+from tests.word_pdf_fixtures import renderer
 
 
 @pytest.fixture(autouse=True)
@@ -160,11 +161,15 @@ async def test_real_editable_output_contains_literal_values_and_no_internal_refe
 
     service = TextToOffice() if kind == "word" else TextToPptx()
     store = OwnedStorage(LocalStorage(tmp_path), 1)
-    service.runtime = SimpleNamespace(storage=store, ai=SimpleNamespace(extract=extract))
+    service.runtime = SimpleNamespace(
+        storage=store, ai=SimpleNamespace(extract=extract), presentation_renderer=renderer()
+    )
     inputs = {"text": SOURCE}
     inputs.update({"target": "word", "mode": "smart"} if kind == "word" else {"slide_count": "1"})
     service.input_schema.validate_inputs(inputs)
     result = await service.run(inputs)
+    if kind == "pptx":
+        assert [file.filename for file in result.artifacts] == ["result.pptx", "result.pdf"]
     content = BytesIO(store.read(result.artifacts[0].key))
     if kind == "word":
         text = "\n".join(paragraph.text for paragraph in Document(content).paragraphs)
