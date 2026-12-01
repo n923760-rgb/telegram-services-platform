@@ -3,7 +3,9 @@
 - FACT: PR #213 records a non-passing Telegram/iOS preview of the editable PPTX; the PDF exported from that same presentation displayed the affected slides without the observed dark rectangles. Native PowerPoint remains a separate viewer qualification.
 - CHANGE (draft): Add a typed deck-to-PPTX/PDF native renderer using the shared worker slot, private profile, bounded launcher, fixed Impress export filter and exact slide/page count gate. Install Impress in the document-worker target only; retain existing Writer behavior.
 - CHANGE: Exercise real 1/7/30-slide exports, exact per-page source markers, editable table and RTL date checks, invalid uploads, incorrect page count, timeout cleanup, and a network-disabled non-root worker export in hosted verification.
-- NOT RUN: Full repository tests, hosted CI, production build and real Telegram/mobile/PowerPoint acceptance for this new revision. Local synthetic feasibility evidence is not qualification of the actual builder.
+- PASS on `18d6c9b` (PR #216 workflow 46677848826): 4,224 tests and 15 subtests, lint/format, migration drift, Compose validation and document-worker image build with Impress. Source-bound worker verification passed before the final inline qualification script failed to compile.
+- FAIL: The inline worker qualification had a top-level await outside the async function. Replace only that call with asyncio.run; preserve the same native assertions and all existing checks. Require exact-head hosted rerun before accepting the foundation.
+- NOT RUN: Completed non-root worker qualification on the correction, production deployment and real Telegram/mobile/PowerPoint acceptance. Local synthetic feasibility evidence is not qualification of the actual builder.
 - SCOPE: No service runtime wiring, artifact contract/version, prices, enabled flags, payment policy, provider calls, migration, merge or deployment. A later reviewed slice must integrate paired delivery, compatibility, caching, financial settlement and service acceptance.
 
 ## Resume layouts and existing-CV editing — 2026-11-24
