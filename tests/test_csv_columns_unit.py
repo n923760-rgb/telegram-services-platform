@@ -48,6 +48,13 @@ def test_complete_source_column_summary_counts_and_native_layout(language, simil
     assert sum(sheet.cell(row, 5).value for row in range(4, 8)) == counts["blanks"]
     assert sum(sheet.cell(row, 7).value for row in range(4, 8)) == counts["changes"]
     assert sheet.tables["ColumnsRecords"].ref == "A3:G7"
+    (chart,) = sheet._charts
+    assert chart.type == "bar" and chart.grouping == "stacked"
+    assert [series.val.numRef.f for series in chart.series] == [
+        "'Columns'!$D$4:$D$7",
+        "'Columns'!$E$4:$E$7",
+    ]
+    assert all(series.cat.numRef.f == "'Columns'!$A$4:$A$7" for series in chart.series)
     assert sheet.freeze_panes == "A4" and sheet.print_title_rows == "$1:$3"
     assert sheet.sheet_view.rightToLeft == (language == "ar")
     assert tr("csv_columns_rules", language) == sheet["A2"].value

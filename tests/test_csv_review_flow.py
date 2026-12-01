@@ -206,7 +206,7 @@ async def test_csv_version_upgrade_preserves_admin_settings_and_releases_stale_j
         await registry.sync(db)
     async with sessions() as db:
         service = await db.get(Service, "csv_review")
-        assert service.version == "4" and service.enabled and service.price_halala == 777
+        assert service.version == "5" and service.enabled and service.price_halala == 777
     await execute_job({"delivery": delivery}, str(await job_for(oid)))
     async with sessions() as db:
         assert (await db.get(Order, oid)).status == "cancelled"
@@ -216,7 +216,7 @@ async def test_csv_version_upgrade_preserves_admin_settings_and_releases_stale_j
 
 
 @pytest.mark.parametrize("cached", [False, True])
-@pytest.mark.parametrize("old_version", ["2", "3"])
+@pytest.mark.parametrize("old_version", ["2", "3", "4"])
 async def test_upgrade_replays_legacy_workbook_without_rebuild(
     tmp_path, monkeypatch, cached, old_version
 ):
@@ -245,6 +245,8 @@ async def test_upgrade_replays_legacy_workbook_without_rebuild(
             book = load_workbook(BytesIO(store.read(artifact["key"], 1)))
             if old_version == "2":
                 del book["Columns"]
+            else:
+                book["Columns"]._charts.clear()
             content = BytesIO()
             book.save(content)
             book.close()
@@ -258,7 +260,7 @@ async def test_upgrade_replays_legacy_workbook_without_rebuild(
     async with sessions.begin() as db:
         await registry.sync(db)
         service = await db.get(Service, "csv_review")
-        assert service.version == "4" and service.enabled
+        assert service.version == "5" and service.enabled
         assert (service.price_halala, service.price_stars) == (777, 25)
 
     async def forbidden(*args):
@@ -273,8 +275,11 @@ async def test_upgrade_replays_legacy_workbook_without_rebuild(
         assert (funds.available, funds.reserved) == (1000 - price if cached else 1000, 0)
     assert len(delivery.files) == int(cached)
     if cached:
-        assert load_workbook(BytesIO(delivery.files[0][1])).sheetnames == [
+        workbook = load_workbook(BytesIO(delivery.files[0][1]))
+        assert workbook.sheetnames == [
             "Data",
             "Source",
             "Review",
-        ] + (["Columns"] if old_version == "3" else [])
+        ] + (["Columns"] if old_version != "2" else [])
+        if old_version != "2":
+            assert not workbook["Columns"]._charts
