@@ -14,6 +14,7 @@ from app.services.protected_values import ProtectedValues
 from app.services.text_editing.schema import CONTACT_TOKEN
 from app.services.text_to_pptx.schema import source_plan_schema
 from app.services.text_to_pptx.service import TextToPptx
+from tests.word_pdf_fixtures import renderer
 
 
 @pytest.fixture(autouse=True)
@@ -140,7 +141,9 @@ async def test_real_editable_deck_restores_reused_references_and_keeps_exact_cou
 
     store = OwnedStorage(LocalStorage(tmp_path), 1)
     service = TextToPptx()
-    service.runtime = SimpleNamespace(storage=store, ai=SimpleNamespace(extract=extract))
+    service.runtime = SimpleNamespace(
+        storage=store, ai=SimpleNamespace(extract=extract), presentation_renderer=renderer()
+    )
     inputs = {"text": SOURCE, "slide_count": "3"}
     if continuation:
         inputs["__continuation"] = closing_plan()

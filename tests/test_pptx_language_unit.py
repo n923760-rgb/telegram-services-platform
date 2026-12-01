@@ -16,6 +16,7 @@ from app.services.text_to_pptx.schema import source_plan_schema
 from app.services.text_to_pptx.service import TextToPptx
 from tests.test_schema_repair_context_unit import Provider
 from tests.test_schema_repair_context_unit import ledger as ledger
+from tests.word_pdf_fixtures import renderer
 
 
 @pytest.fixture(autouse=True)
@@ -127,13 +128,17 @@ async def test_service_repairs_once_or_stores_no_file_and_accounts_for_each_call
     provider = Provider(replies)
     store = OwnedStorage(LocalStorage(tmp_path), 1)
     service = TextToPptx()
-    service.runtime = SimpleNamespace(ai=AI(provider, 1, 1, quality_review=True), storage=store)
+    service.runtime = SimpleNamespace(
+        ai=AI(provider, 1, 1, quality_review=True),
+        storage=store,
+        presentation_renderer=renderer(),
+    )
     if repair:
         result = await service.run({"text": source, "slide_count": "1"})
         deck = Presentation(BytesIO(store.read(result.artifacts[0].key)))
         body = next(shape.text for shape in deck.slides[0].shapes if shape.name == "Slide content")
         assert body == source
-        assert store.storage.usage(1)[1] == 1
+        assert store.storage.usage(1)[1] == 2
     else:
         with pytest.raises(ServiceError, match="provider_invalid"):
             await service.run({"text": source, "slide_count": "1"})

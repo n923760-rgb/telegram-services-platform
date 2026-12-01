@@ -19,6 +19,7 @@ from app.workers.runner import deliver_failures, execute_job
 from tests.test_foundation import job_for
 from tests.test_pptx_language_unit import ARABIC, ENGLISH, candidate
 from tests.test_real_services import setup
+from tests.word_pdf_fixtures import renderer
 
 
 @pytest.mark.parametrize("source,arabic", [(ENGLISH, False), (ARABIC, True)])
@@ -44,7 +45,9 @@ async def test_language_repair_capture_release_cleanup_and_replay(
         "text_to_pptx", responses, tmp_path, monkeypatch
     )
     ctx["runtime_factory"] = lambda jid, uid: SimpleNamespace(
-        ai=AI(provider, jid, uid, quality_review=True), storage=OwnedStorage(store, uid)
+        ai=AI(provider, jid, uid, quality_review=True),
+        storage=OwnedStorage(store, uid),
+        presentation_renderer=renderer(),
     )
     oid = await submit(1, "text_to_pptx", {"text": source, "slide_count": "1"}, price, "language")
     jid = await job_for(oid)
@@ -74,7 +77,7 @@ async def test_language_repair_capture_release_cleanup_and_replay(
                 == expected
             )
     assert provider.calls == calls
-    assert len(delivery.files) == int(repair)
+    assert len(delivery.files) == 2 * int(repair)
     assert len(delivery.errors) == int(not repair)
     assert not list(tmp_path.glob("[0-9]*/*/*"))
     if repair:

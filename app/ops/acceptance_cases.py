@@ -37,6 +37,7 @@ class Case:
     docx_text_counts: tuple[tuple[str, int], ...] = ()
     xlsx_data_rows: tuple[tuple[str | int | float | datetime | None, ...], ...] = ()
     single_pdf_qr_payload: str | None = None
+    pdf_tokens: tuple[str, ...] | None = None
 
 
 def representative_cases(result):
@@ -231,6 +232,18 @@ def representative_cases(result):
                 case,
                 inputs={"text": arabic_deck, "slide_count": "7"},
                 pptx_slides=7,
+                exact_pdf_pages=7,
+                pdf_tokens=(
+                    "00123",
+                    "125.50",
+                    "00017",
+                    "2026-11-20",
+                    "2026-11-18",
+                    "40",
+                    "12",
+                    "28",
+                    "demo@example.invalid",
+                ),
                 tokens=(
                     "00123",
                     "125.50",
@@ -244,7 +257,7 @@ def representative_cases(result):
                     "لم تعتمد اللجنة حجز الأصناف أو السماح بتسليمها",
                 ),
                 review_checks=(
-                    "Inspect all seven slides in native presentation rendering: Arabic reading order, readable text, no clipping or overlap.",
+                    "Compare all seven PDF pages with editable slides: Arabic order, readable text, exact source restrictions, no clipping or overlap. Check the mobile viewers separately.",
                     "Retain unapproved payment, pending request and the provisional delivery date; do not turn proposals into commitments.",
                     "Keep inventory counts tied to their original states without inventing reservation, delivery permission or new metrics.",
                     "Keep Sami's report, email and deadline distinct from Khalid's delivery proposal; preserve identifiers and monetary precision.",
@@ -632,7 +645,7 @@ def cases(assets):
         "excel_smart": ("result.xlsx",),
         "text_pdf_direct": ("result.pdf",),
         "text_pdf_smart": ("result.pdf",),
-        "pptx": ("result.pptx",),
+        "pptx": ("result.pptx", "result.pdf"),
         **{
             "cv_" + case: ("cv.docx", "cv.pdf")
             for case in ("ar", "en", "bilingual", "bilingual_split", "edit_pdf")

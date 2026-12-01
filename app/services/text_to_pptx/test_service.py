@@ -9,6 +9,7 @@ from app.providers.storage import LocalStorage, OwnedStorage
 from app.services.base import ServiceError
 from app.services.text_to_pptx.schema import DeckPlan
 from app.services.text_to_pptx.service import TextToPptx
+from tests.word_pdf_fixtures import renderer
 
 
 async def test_pptx_service_builds_editable_file(tmp_path):
@@ -16,10 +17,16 @@ async def test_pptx_service_builds_editable_file(tmp_path):
     service = TextToPptx()
     store = OwnedStorage(LocalStorage(tmp_path), 1)
     service.runtime = SimpleNamespace(
-        storage=store, ai=SimpleNamespace(extract=AsyncMock(return_value=plan))
+        storage=store,
+        ai=SimpleNamespace(extract=AsyncMock(return_value=plan)),
+        presentation_renderer=renderer(),
     )
     result = await service.run({"text": "نص"})
     assert not result.needs_confirmation
+    assert [file.filename for file in result.artifacts] == ["result.pptx", "result.pdf"]
+    from pypdf import PdfReader
+
+    assert len(PdfReader(BytesIO(store.read(result.artifacts[1].key))).pages) == 1
     presentation = Presentation(BytesIO(store.read(result.artifacts[0].key)))
     assert any(
         shape.has_text_frame and "نقطة" in shape.text for shape in presentation.slides[0].shapes
@@ -33,7 +40,9 @@ async def test_pptx_service_builds_native_table_with_count_and_preserved_ids(tmp
     service = TextToPptx()
     store = OwnedStorage(LocalStorage(tmp_path), 1)
     service.runtime = SimpleNamespace(
-        storage=store, ai=SimpleNamespace(extract=AsyncMock(return_value=plan))
+        storage=store,
+        ai=SimpleNamespace(extract=AsyncMock(return_value=plan)),
+        presentation_renderer=renderer(),
     )
     result = await service.run({"text": sample_source()})
     prs = Presentation(BytesIO(store.read(result.artifacts[0].key)))
@@ -66,7 +75,9 @@ async def test_pptx_service_ambiguous_confirmation_then_resume(tmp_path):
     service = TextToPptx()
     store = OwnedStorage(LocalStorage(tmp_path), 1)
     service.runtime = SimpleNamespace(
-        storage=store, ai=SimpleNamespace(extract=AsyncMock(return_value=plan))
+        storage=store,
+        ai=SimpleNamespace(extract=AsyncMock(return_value=plan)),
+        presentation_renderer=renderer(),
     )
     first = await service.run({"text": "نص"})
     assert first.needs_confirmation and first.continuation

@@ -20,6 +20,7 @@ from app.workers.runner import deliver_confirmations, deliver_failures, execute_
 from tests.ocr_fixtures import printed
 from tests.test_file_layers import Provider
 from tests.test_foundation import fund, job_for
+from tests.word_pdf_fixtures import renderer
 
 
 class Delivery:
@@ -56,7 +57,9 @@ async def setup(slug, responses, tmp_path, monkeypatch):
     ctx = {
         "delivery": delivery,
         "runtime_factory": lambda jid, uid: SimpleNamespace(
-            ai=AI(provider, jid, uid), storage=OwnedStorage(store, uid)
+            ai=AI(provider, jid, uid),
+            storage=OwnedStorage(store, uid),
+            presentation_renderer=renderer(),
         ),
     }
     return store, provider, delivery, ctx, price
