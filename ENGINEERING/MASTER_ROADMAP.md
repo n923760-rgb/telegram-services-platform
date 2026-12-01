@@ -1,3 +1,11 @@
+## Portfolio qualification candidate — 2026-12-02
+
+- FACT: Main baseline `ab0defd`. Foundation #216 at `c505343`, paired delivery #217 at `a852594`, and Excel/PDF table follow-up #214 at `40f25e3` each passed their hosted verification, including document-worker qualification. The new #217 head `f7cc789` adds a real one-slide Impress readiness check and keeps the previous office and preview gates. Track its [exact-head run](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46767196373).
+- CHANGE: The combined candidate includes #214, protects dates and contacts at Source cell boundaries, and adds an editable CSV column coverage chart with no provider dependency. Reviewers can compare the chart to the existing typed profile counts.
+- CHANGE: Add bounded local OCR padding for tightly cropped light pages with ink at the edge, compact the JSON envelopes sent to the AI provider, and rank bilingual Mini App search by title relevance. Extend the existing QR service with a single PNG or a numbered PNG ZIP while retaining printable PDF as the default. Prices, payment policy and activation settings remain under the existing controls.
+- PASS locally: 11 provider-free acceptance cases across nine services. Zero provider calls, active orders and reserved credit after the run. Seven-page Arabic PowerPoint/PDF pair from a fixed validated plan passed exact token checks and local visual review. OCR recovered the leading zeros and amounts in both tightly cropped regression samples. Chromium passed bilingual search, category filtering and width checks at 390 px and 1280 px with synthetic Telegram data.
+- OPEN: #207 Arabic copy/search remains reproducible in a synthetic Word/PDF minutes pair. The editable Word retains the source notes. Full hosted verification of this integration, isolated live provider acceptance, and real Telegram/Microsoft Office viewer checks are release gates. Keep this candidate in draft pending those results and owner authorization.
+
 ## PowerPoint v9 paired delivery — 2026-12-01
 
 - PASS: Foundation PR #216 revision `c505343` completed hosted verification [46713384189](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46713384189): 4,224 tests, 15 subtests, lint, migration drift, Compose and a source-bound non-root worker export without network access.
