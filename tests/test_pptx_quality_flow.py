@@ -23,6 +23,7 @@ from tests.test_foundation import job_for
 from tests.test_pptx_contextual_reuse_unit import SOURCE, closing_plan
 from tests.test_pptx_quality import sample_plan, sample_source
 from tests.test_real_services import setup
+from tests.word_pdf_fixtures import renderer
 
 
 @pytest.mark.parametrize("accepted", [True, False])
@@ -38,7 +39,9 @@ async def test_contextual_numeric_reuse_still_requires_semantic_review_and_singl
         "text_to_pptx", responses, tmp_path, monkeypatch
     )
     ctx["runtime_factory"] = lambda jid, uid: SimpleNamespace(
-        ai=AI(provider, jid, uid, quality_review=True), storage=OwnedStorage(store, uid)
+        ai=AI(provider, jid, uid, quality_review=True),
+        storage=OwnedStorage(store, uid),
+        presentation_renderer=renderer(),
     )
     oid = await submit(1, "text_to_pptx", {"text": SOURCE, "slide_count": "3"}, price, "context-v7")
     jid = await job_for(oid)
@@ -49,7 +52,7 @@ async def test_contextual_numeric_reuse_still_requires_semantic_review_and_singl
     calls = 2 if accepted else 4
     async with sessions() as db:
         order = await db.get(Order, oid)
-        assert order.service_version == "8"
+        assert order.service_version == "9"
         assert order.status == ("completed" if accepted else "failed")
         assert order.error_key == (None if accepted else "provider_invalid")
         funds = await balance(db, 1)
@@ -68,7 +71,7 @@ async def test_contextual_numeric_reuse_still_requires_semantic_review_and_singl
                 )
                 == count
             )
-    assert provider.calls == calls and len(delivery.files) == int(accepted)
+    assert provider.calls == calls and len(delivery.files) == 2 * int(accepted)
     assert len(delivery.errors) == int(not accepted)
     if accepted:
         native = Presentation(BytesIO(delivery.files[0][1]))
@@ -101,7 +104,7 @@ async def test_pptx_native_table_delivery_captures_once_after_bounded_repair(
         assert (await db.get(Order, oid)).status == "completed"
         funds = await balance(db, 1)
         assert (funds.available, funds.reserved) == (1000 - price, 0)
-    assert provider.calls == len(responses) and len(delivery.files) == 1
+    assert provider.calls == len(responses) and len(delivery.files) == 2
     prs = Presentation(BytesIO(delivery.files[0][1]))
     native = next(s.table for s in prs.slides[2].shapes if s.has_table)
     assert native.cell(1, 3).text == "00123" and native.cell(1, 1).text == "125.50"
@@ -128,7 +131,7 @@ async def test_pptx_density_invalid_after_one_repair_releases_and_notifies_once(
 
 
 async def test_pptx_builder_failure_does_not_capture_credit(tmp_path, monkeypatch):
-    from app.builders import pptx
+    from app.providers.documents import libreoffice
 
     _, provider, delivery, ctx, price = await setup(
         "text_to_pptx", [json.dumps({"deck": sample_plan()})], tmp_path, monkeypatch
@@ -137,7 +140,7 @@ async def test_pptx_builder_failure_does_not_capture_credit(tmp_path, monkeypatc
     def failed(*args):
         raise ValueError("synthetic render failure")
 
-    monkeypatch.setattr(pptx, "build", failed)
+    monkeypatch.setattr(libreoffice, "build_pptx", failed)
     oid = await submit(1, "text_to_pptx", {"text": sample_source()}, price, "render-pptx")
     await execute_job(ctx, str(await job_for(oid)))
     await deliver_failures(ctx)
@@ -188,8 +191,12 @@ async def test_pptx_delivery_retry_reuses_native_file_before_single_capture(tmp_
     )
     jid = await job_for(oid)
     original_send = delivery.send
+    attempted = []
 
-    async def unavailable(*args):
+    async def unavailable(user_id, order_id, result):
+        attempted.extend(
+            (file.filename, delivery.store.read(file.key, user_id)) for file in result.artifacts
+        )
         raise ConnectionError("synthetic delivery unavailable")
 
     monkeypatch.setattr(delivery, "send", unavailable)
@@ -206,7 +213,8 @@ async def test_pptx_delivery_retry_reuses_native_file_before_single_capture(tmp_
         assert (await db.get(Order, oid)).status == "completed"
         funds = await balance(db, 1)
         assert (funds.available, funds.reserved) == (1000 - price, 0)
-    assert provider.calls == 1 and len(delivery.files) == 1
+    assert provider.calls == 1 and len(delivery.files) == 2
+    assert delivery.files == attempted
     assert any(s.has_table for s in Presentation(BytesIO(delivery.files[0][1])).slides[2].shapes)
 
 
@@ -242,7 +250,7 @@ async def test_explicit_count_delivers_exact_native_slides_and_captures_once(
             )
             == 1
         )
-    assert provider.calls == len(responses) and len(delivery.files) == 1
+    assert provider.calls == len(responses) and len(delivery.files) == 2
     assert len(Presentation(BytesIO(delivery.files[0][1])).slides) == count
 
 
@@ -313,7 +321,7 @@ async def test_explicit_count_approval_reuses_validated_plan_without_another_cal
     assert provider.calls == 1 and len(Presentation(BytesIO(delivery.files[0][1])).slides) == 3
 
 
-@pytest.mark.parametrize("old_version", ["4", "5", "6"])
+@pytest.mark.parametrize("old_version", ["4", "5", "6", "8"])
 async def test_prepared_file_replays_after_upgrade_with_admin_prices_preserved(
     tmp_path, monkeypatch, old_version
 ):
@@ -326,6 +334,15 @@ async def test_prepared_file_replays_after_upgrade_with_admin_prices_preserved(
     oid = await submit(1, "text_to_pptx", {"text": "Source content"}, price, "v4-cache")
     jid = await job_for(oid)
     send = delivery.send
+    new_run = TextToPptx.run
+
+    async def legacy_result(self, inputs):
+        # Recreate the historical single-artifact cached result contract.
+        result = await new_run(self, inputs)
+        self.runtime.storage.delete(result.artifacts[1].key)
+        return result.model_copy(update={"artifacts": result.artifacts[:1]})
+
+    monkeypatch.setattr(TextToPptx, "run", legacy_result)
 
     async def offline(*args):
         raise ConnectionError("synthetic delivery failure")
@@ -352,7 +369,7 @@ async def test_prepared_file_replays_after_upgrade_with_admin_prices_preserved(
     async with sessions.begin() as db:
         await registry.sync(db)
         row = await db.get(Service, "text_to_pptx")
-        assert row.version == "8" and row.enabled
+        assert row.version == "9" and row.enabled
         assert (row.price_halala, row.price_stars) == (777, 25)
 
     async def forbidden(*args):
@@ -366,9 +383,10 @@ async def test_prepared_file_replays_after_upgrade_with_admin_prices_preserved(
         funds = await balance(db, 1)
         assert (funds.available, funds.reserved) == (1000 - price, 0)
     assert provider.calls == 1 and len(Presentation(BytesIO(delivery.files[0][1])).slides) == 1
+    assert [name for name, _ in delivery.files] == ["result.pptx"]
 
 
-@pytest.mark.parametrize("old_version", ["1", "3", "4", "5", "6", "7"])
+@pytest.mark.parametrize("old_version", ["1", "3", "4", "5", "6", "7", "8"])
 async def test_pptx_version_upgrade_keeps_admin_settings_and_releases_old_pending_job(
     tmp_path, monkeypatch, old_version
 ):
@@ -382,7 +400,7 @@ async def test_pptx_version_upgrade_keeps_admin_settings_and_releases_old_pendin
         await registry.sync(db)
     async with sessions() as db:
         row = await db.get(Service, "text_to_pptx")
-        assert row.version == "8" and row.price_halala == 777 and row.enabled
+        assert row.version == "9" and row.price_halala == 777 and row.enabled
     await execute_job(ctx, str(await job_for(oid)))
     await execute_job(ctx, str(await job_for(oid)))
     async with sessions() as db:
@@ -437,7 +455,7 @@ async def test_pptx_invented_amount_repair_or_release_records_cost_once(
         )
         funds = await balance(db, 1)
         assert (funds.available, funds.reserved) == (1000 - price if repair else 1000, 0)
-    assert provider.calls == 2 and len(delivery.files) == (1 if repair else 0)
+    assert provider.calls == 2 and len(delivery.files) == (2 if repair else 0)
     assert not list(tmp_path.glob("[0-9]*/*/*"))
 
 
@@ -461,7 +479,7 @@ async def test_pptx_source_bound_approval_reuses_plan_without_provider(tmp_path,
     async with sessions() as db:
         assert (await db.get(Order, oid)).status == "completed"
         assert (await balance(db, 1)).reserved == 0
-    assert provider.calls == 1 and len(delivery.files) == 1
+    assert provider.calls == 1 and len(delivery.files) == 2
 
 
 @pytest.mark.parametrize("repair", [False, True])
@@ -489,7 +507,9 @@ async def test_missing_numeric_record_restriction_repairs_once_or_releases(
         "text_to_pptx", responses, tmp_path, monkeypatch
     )
     ctx["runtime_factory"] = lambda jid, uid: SimpleNamespace(
-        ai=AI(provider, jid, uid, quality_review=True), storage=OwnedStorage(store, uid)
+        ai=AI(provider, jid, uid, quality_review=True),
+        storage=OwnedStorage(store, uid),
+        presentation_renderer=renderer(),
     )
     oid = await submit(1, "text_to_pptx", {"text": AR, "slide_count": "1"}, price, "restriction")
     jid = await job_for(oid)
@@ -510,7 +530,7 @@ async def test_missing_numeric_record_restriction_repairs_once_or_releases(
                 )
                 == count
             )
-    assert provider.calls == calls and len(delivery.files) == int(repair)
+    assert provider.calls == calls and len(delivery.files) == 2 * int(repair)
     if repair:
         native = Presentation(BytesIO(delivery.files[0][1]))
         assert any(

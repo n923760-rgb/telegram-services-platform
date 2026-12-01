@@ -89,3 +89,37 @@ async def word_pdf_result(
             continuation={"prepared": True},
         )
     return Result(preview=preview, preview_localizations=reviews, artifacts=artifacts)
+
+
+async def deck_pdf_result(runtime, deck, *, reviews):
+    """Deliver a complete pair or no result; retain the existing delivery retry contract."""
+    renderer = getattr(runtime, "presentation_renderer", None)
+    if renderer is None:
+        raise ServiceError("document_render_unavailable")
+    try:
+        files = await renderer.deck_pdf(deck)
+    except DocumentError as error:
+        if error.key == "document_render_limit":
+            raise ServiceError("input_invalid") from None
+        raise ServiceError(error.key, transient=error.transient) from None
+    labels = translations("pptx_paired_delivery")
+    reviews = {lang: review + "\n" + labels[lang] for lang, review in reviews.items()}
+    artifacts = []
+    try:
+        artifacts.append(
+            runtime.storage.save(
+                "result.pptx",
+                files.pptx,
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            )
+        )
+        artifacts.append(runtime.storage.save("result.pdf", files.pdf, "application/pdf"))
+        return Result(preview=reviews["ar"], preview_localizations=reviews, artifacts=artifacts)
+    except BaseException:
+        for artifact in artifacts:
+            try:
+                runtime.storage.delete(artifact.key)
+            except Exception:
+                # Retention recovers a file that could not be removed.
+                pass
+        raise

@@ -2,9 +2,9 @@ from decimal import Decimal
 
 from pydantic import ValidationError
 
-from app.builders import pptx
 from app.core.i18n import tr
 from app.services.base import BaseService, InputField, InputSchema, Result, ServiceError
+from app.services.document_results import deck_pdf_result
 from app.services.protected_values import ProtectedValues
 from app.services.text_editing.schema import CONTACT_TOKEN
 from app.services.text_to_pptx.prompt import DECK, REFERENCE_CONTEXT, SLIDE_COUNT
@@ -13,7 +13,8 @@ from app.services.text_to_pptx.schema import Inputs, source_language, source_pla
 
 
 class TextToPptx(BaseService):
-    version = "8"
+    version = "9"
+    worker_requirements = ("office_export", "presentation_export")
     slug = "text_to_pptx"
     menu_order = 40
     category = "documents"
@@ -94,13 +95,7 @@ class TextToPptx(BaseService):
                 needs_confirmation=True,
                 continuation=plan.model_dump(mode="json"),
             )
-        content = pptx.build(plan.deck)
-        artifact = self.runtime.storage.save(
-            "result.pptx",
-            content,
-            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        )
-        return Result(preview=preview, preview_localizations=reviews, artifacts=[artifact])
+        return await deck_pdf_result(self.runtime, plan.deck, reviews=reviews)
 
 
 SERVICE = TextToPptx

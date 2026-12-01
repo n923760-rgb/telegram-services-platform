@@ -118,7 +118,8 @@ def test_arabic_deck_qualifies_longer_source_and_separate_decision_states(plan):
     assert "سامي مسؤول" in values.text and "اقترح خالد" in values.text
     assert all(token in values.text for token in case.tokens)
     assert len(case.review_checks) == 5
-    assert case.expected_files == ("result.pptx",)
+    assert case.expected_files == ("result.pptx", "result.pdf")
+    assert case.exact_pdf_pages == 7 and case.pdf_tokens == case.tokens[:-1]
 
 
 def test_smart_bundle_uses_separate_notes_and_arabic_duplicate_regression(plan):

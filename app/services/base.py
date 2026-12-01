@@ -212,6 +212,7 @@ class TextFollowup(BaseModel):
 WORKER_REQUIREMENTS = frozenset(
     {
         "office_export",
+        "presentation_export",
         "pdf_tables",
         "document_images",
         "image_pdf",

@@ -5,6 +5,7 @@ import pytest
 
 from app.core.settings import config
 from app.ops import service_portfolio, worker_capabilities
+from app.providers.documents.base import DocumentError
 from app.services.base import ServiceError
 from app.services.registry import Registry, registry
 
@@ -74,6 +75,17 @@ async def test_probe_timeout_kills_and_reaps_the_child(monkeypatch):
     assert await worker_capabilities.command("/usr/bin/libreoffice", "--version") == (False, b"")
     process.kill.assert_called_once()
     process.wait.assert_awaited_once()
+
+
+@pytest.mark.parametrize("available", [True, False])
+async def test_presentation_export_uses_real_renderer_contract(monkeypatch, tmp_path, available):
+    export = AsyncMock(side_effect=None if available else DocumentError("document_render_invalid"))
+    monkeypatch.setattr(worker_capabilities.LibreOfficeDocuments, "deck_pdf", export)
+
+    assert await worker_capabilities.presentation_export(tmp_path / "libreoffice") is available
+    (deck,) = export.await_args.args
+    assert len(deck.slides) == 1
+    assert deck.slides[0].bullets == ["Impress PDF export"]
 
 
 def test_cli_inspection_is_read_only_and_errors_are_redacted(monkeypatch, capsys):

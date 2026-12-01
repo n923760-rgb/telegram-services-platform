@@ -15,6 +15,7 @@ from app.services.base import ServiceError
 from app.services.text_to_pptx.prompt import DECK
 from app.services.text_to_pptx.schema import DeckPlan, Inputs, source_plan_schema
 from app.services.text_to_pptx.service import TextToPptx
+from tests.word_pdf_fixtures import renderer
 
 
 @pytest.fixture(autouse=True)
@@ -110,7 +111,9 @@ async def test_service_uses_one_request_and_passes_trusted_count_separately(tmp_
         return schema.model_validate(plan(1 if count is None else int(count)))
 
     service = TextToPptx()
-    service.runtime = SimpleNamespace(storage=store, ai=SimpleNamespace(extract=extract))
+    service.runtime = SimpleNamespace(
+        storage=store, ai=SimpleNamespace(extract=extract), presentation_renderer=renderer()
+    )
     values = {"text": "Source content", **({"slide_count": count} if count is not None else {})}
     service.input_schema.validate_inputs(values)
     result = await service.run(values)
@@ -129,7 +132,7 @@ async def test_continuation_enforces_count_without_another_ai_call(tmp_path, act
     store = OwnedStorage(LocalStorage(tmp_path), 1)
     ai = SimpleNamespace(extract=AsyncMock(side_effect=AssertionError("no provider call")))
     service = TextToPptx()
-    service.runtime = SimpleNamespace(storage=store, ai=ai)
+    service.runtime = SimpleNamespace(storage=store, ai=ai, presentation_renderer=renderer())
     values = {"text": "Source content", "slide_count": "3", "__continuation": plan(actual)}
     assert not service.needs_ai(values)
     if actual == 2:

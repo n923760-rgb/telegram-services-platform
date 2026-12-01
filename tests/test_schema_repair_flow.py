@@ -22,6 +22,7 @@ from app.workers.runner import deliver_failures, execute_job
 from tests.test_foundation import job_for
 from tests.test_real_services import setup
 from tests.test_schema_repair_context_unit import SOURCE, plans
+from tests.word_pdf_fixtures import renderer
 
 
 @pytest.mark.parametrize(
@@ -72,7 +73,9 @@ async def test_source_repair_context_captures_or_releases_once_and_records_all_c
 
     monkeypatch.setattr(provider, "extract_from_text", checked)
     ctx["runtime_factory"] = lambda jid, uid: SimpleNamespace(
-        ai=AI(provider, jid, uid, quality_review=True), storage=OwnedStorage(store, uid)
+        ai=AI(provider, jid, uid, quality_review=True),
+        storage=OwnedStorage(store, uid),
+        presentation_renderer=renderer(),
     )
     inputs = {"text": SOURCE}
     if kind == "deck":
@@ -111,7 +114,9 @@ async def test_source_repair_context_captures_or_releases_once_and_records_all_c
                 == count
             )
     assert provider.calls == calls
-    assert len(delivery.files) == int(recover)
+    assert len(delivery.files) == (2 if kind == "deck" else 1) * int(recover)
+    if recover and kind == "deck":
+        assert [name for name, _ in delivery.files] == ["result.pptx", "result.pdf"]
     assert len(delivery.errors) == int(not recover)
     if references and recover:
         content = BytesIO(delivery.files[0][1])
