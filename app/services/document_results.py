@@ -102,10 +102,8 @@ async def deck_pdf_result(runtime, deck, *, reviews):
         if error.key == "document_render_limit":
             raise ServiceError("input_invalid") from None
         raise ServiceError(error.key, transient=error.transient) from None
-    reviews = {
-        lang: review + "\n" + translations("pptx_paired_delivery")[lang]
-        for lang, review in reviews.items()
-    }
+    labels = translations("pptx_paired_delivery")
+    reviews = {lang: review + "\n" + labels[lang] for lang, review in reviews.items()}
     artifacts = []
     try:
         artifacts.append(

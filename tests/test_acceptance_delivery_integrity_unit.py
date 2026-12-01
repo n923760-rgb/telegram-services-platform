@@ -213,3 +213,15 @@ async def test_short_ocr_service_delivers_literal_download_with_chat(tmp_path, n
         with pytest.raises(ServiceError, match="acceptance_output_invalid"):
             await delivery.send(OWNER, "synthetic", result)
         assert delivery.sent == 0 and not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("filename", ["result.pptx", "result.pdf"])
+async def test_powerpoint_pair_rejects_a_missing_companion_before_writing(tmp_path, filename):
+    case = next(case for case in cases(ASSETS) if case.name == "pptx")
+    result = Result(
+        artifacts=[Artifact(key="one", filename=filename, mime="application/octet-stream")]
+    )
+    delivery = Delivery(tmp_path / "out", SimpleNamespace(read=lambda *args: b"unused"), case)
+    with pytest.raises(ServiceError, match="acceptance_output_invalid"):
+        await delivery.send(OWNER, "synthetic", result)
+    assert delivery.sent == 0 and not delivery.files and not (tmp_path / "out").exists()

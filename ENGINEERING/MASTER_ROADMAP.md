@@ -1,3 +1,11 @@
+## PowerPoint v9 paired delivery — 2026-12-01
+
+- PASS: Foundation PR #216 revision `c505343` completed hosted verification [46713384189](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46713384189): 4,224 tests, 15 subtests, lint, migration drift, Compose and a source-bound non-root worker export without network access.
+- CHANGE (stacked draft): Deliver editable `result.pptx` and `result.pdf` together from one validated deck; use the job-scoped native renderer and existing office-export requirement. No new AI stage, price change, database migration or enablement change.
+- CHANGE: Advance the result contract to v9. Preserve cached single-file historical results via generic delivery recovery; old unprepared orders follow the existing version-mismatch settlement policy. Add coverage for paired retry bytes, failure cleanup and historical replay.
+- CHANGE: Require both files and exact seven-page PDF in existing live acceptance. Check literal identifiers, amounts, dates and contact in the PDF; the full Arabic restriction remains required in the editable deck and in separate visual/semantic review of every companion page. PDF logical extraction alone is not proof of Arabic visual fidelity.
+- NOT RUN: Full exact-head verification of this integration, live provider acceptance, device review, deployment. Existing office-export capability probe does not independently detect Impress; qualify the exact document-worker image before rollout.
+
 ## PowerPoint companion PDF renderer foundation — 2026-12-01
 
 - FACT: PR #213 records a non-passing Telegram/iOS preview of the editable PPTX; the PDF exported from that same presentation displayed the affected slides without the observed dark rectangles. Native PowerPoint remains a separate viewer qualification.

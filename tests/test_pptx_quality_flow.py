@@ -334,6 +334,15 @@ async def test_prepared_file_replays_after_upgrade_with_admin_prices_preserved(
     oid = await submit(1, "text_to_pptx", {"text": "Source content"}, price, "v4-cache")
     jid = await job_for(oid)
     send = delivery.send
+    new_run = TextToPptx.run
+
+    async def legacy_result(self, inputs):
+        # Recreate the historical single-artifact cached result contract.
+        result = await new_run(self, inputs)
+        self.runtime.storage.delete(result.artifacts[1].key)
+        return result.model_copy(update={"artifacts": result.artifacts[:1]})
+
+    monkeypatch.setattr(TextToPptx, "run", legacy_result)
 
     async def offline(*args):
         raise ConnectionError("synthetic delivery failure")
@@ -374,6 +383,7 @@ async def test_prepared_file_replays_after_upgrade_with_admin_prices_preserved(
         funds = await balance(db, 1)
         assert (funds.available, funds.reserved) == (1000 - price, 0)
     assert provider.calls == 1 and len(Presentation(BytesIO(delivery.files[0][1])).slides) == 1
+    assert [name for name, _ in delivery.files] == ["result.pptx"]
 
 
 @pytest.mark.parametrize("old_version", ["1", "3", "4", "5", "6", "7", "8"])
