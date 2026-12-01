@@ -45,7 +45,7 @@ async def test_mixed_arabic_numbers_survive_pdf_extraction(tmp_path):
 
 def test_fragment_collection_enforces_limit_and_keeps_non_arabic_values():
     class Page:
-        def extract_text(self, *, visitor_text):
+        def extract_text(self, *, visitor_text, **kwargs):
             visitor_text("00123 ١٢٥٫٥٠ −2 0 2026-10-08 ①", None, None, None, None)
             visitor_text("\n", None, None, None, None)
 

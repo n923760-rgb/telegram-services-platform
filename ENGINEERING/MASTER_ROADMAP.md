@@ -1,3 +1,10 @@
+## PDF text from printable forms — 2026-12-02
+
+- REPRODUCED: pypdf visitor callbacks record text from a printable Form XObject, then append the same text when the parent receives the form result. Nested and repeated placements could send inflated record and amount counts into PDF-to-Word, CV import and PDF-table source checks.
+- CHANGE: Discard an exact callback echo only within one drawing. Keep real repetitions, preserve RTL normalization, and enforce the existing source character limit after removing echoes. A bounded intermediate buffer covers the possible echo and keeps an over-limit error from being swallowed by a recursive visitor.
+- PASS locally: 263 targeted PDF-to-Word, Excel table, CV, native Word/PDF and governance tests. The nested-form example produced an editable Word file with one copy of each printed line.
+- PASS locally: Replayed the generated, marked-Arabic minutes PDF from #207 through the actual order and worker path. It returned the documented error, released the reserved test credit and made no provider call. Arabic copy/search remains an open PDF text-layer issue.
+
 ## Portfolio qualification candidate — 2026-12-02
 
 - FACT: Main baseline `ab0defd`. Foundation #216 at `c505343`, paired delivery #217 at `a852594`, and Excel/PDF table follow-up #214 at `40f25e3` each passed their hosted verification, including document-worker qualification. The new #217 head `f7cc789` adds a real one-slide Impress readiness check and keeps the previous office and preview gates. Track its [exact-head run](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46767196373).
