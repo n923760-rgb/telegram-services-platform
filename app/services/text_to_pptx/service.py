@@ -14,7 +14,7 @@ from app.services.text_to_pptx.schema import Inputs, source_language, source_pla
 
 class TextToPptx(BaseService):
     version = "9"
-    worker_requirements = ("office_export",)
+    worker_requirements = ("office_export", "presentation_export")
     slug = "text_to_pptx"
     menu_order = 40
     category = "documents"
