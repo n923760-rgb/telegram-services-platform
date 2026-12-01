@@ -58,4 +58,5 @@ def review_input(source, candidate, task):
             "contract": candidate.model_json_schema(),
         },
         ensure_ascii=False,
+        separators=(",", ":"),
     )
