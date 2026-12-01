@@ -384,29 +384,35 @@
     return String(value || "")
       .normalize("NFKD")
       .toLowerCase()
-      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[\p{Mark}\u0640]/gu, "")
       .replace(/ى/g, "ي")
+      .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
+      .replace(/[^\p{Letter}\p{Number}]+/gu, " ")
       .trim();
   }
   function matchingServices() {
+    const eligible = data.services.filter(
+      (service) => !category || category === "all" || groupFor(service).key === category,
+    );
     const term = normalize(query);
-    return data.services.filter(function (service) {
-      return (
-        (!category ||
-          category === "all" ||
-          groupFor(service).key === category) &&
-        (!term ||
-          normalize(
-            [
-              service.name_ar,
-              service.name_en,
-              service.description_ar,
-              service.description_en,
-              t(groupFor(service).key),
-            ].join(" "),
-          ).includes(term))
-      );
-    });
+    if (!term) return eligible;
+    const tokens = term.split(" ");
+    return eligible
+      .map((service) => {
+        const titles = [service.name_ar, service.name_en].map(normalize);
+        const title = titles.join(" ");
+        const searchable = title + " " + normalize([
+          service.description_ar,
+          service.description_en,
+          t(groupFor(service).key),
+        ].join(" "));
+        if (!tokens.every((token) => searchable.includes(token))) return { service, rank: 0 };
+        const rank = titles.includes(term) ? 3 : tokens.every((token) => title.includes(token)) ? 2 : 1;
+        return { service, rank };
+      })
+      .filter(({ rank }) => rank > 0)
+      .sort((a, b) => b.rank - a.rank)
+      .map(({ service }) => service);
   }
   function focus(id) {
     const node = document.getElementById(id);
