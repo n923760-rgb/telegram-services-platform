@@ -30,7 +30,7 @@ def response():
 
 
 def test_registry_is_explicit_and_read_only():
-    assert tuple(SKILLS) == ("presentation.plan",)
+    assert tuple(SKILLS) == ("presentation.plan", "presentation.design")
     assert SKILLS["presentation.plan"] is PRESENTATION_PLANNING
     assert PRESENTATION_PLANNING.version == "1"
     assert PRESENTATION_PLANNING.operations == ("ai.extract",)
