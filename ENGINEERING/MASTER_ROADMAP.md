@@ -1,3 +1,27 @@
+## Presentation Design Skill V1 — bounded native orchestration — 2026-12-02
+
+- PASS: combined #223 head `dad9793acefad28918170f674638cc0662ede8eb`
+  completed [hosted CI 46940628164](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46940628164).
+  Full pytest: 4325 passed, 15 subtests passed, 1 warning; lint, format,
+  migrations, Compose and document worker qualification also passed.
+  Operator's isolated QA reported 84 passed and 25 database setup errors
+  (connection to intentionally closed port 1), reference baseline PASS.
+  Hosted disposable database run resolves that qualification gap.
+- CHANGE: register presentation.design as a bounded internal skill that
+  validates a typed Deck, maps an explicit trusted purpose to an approved
+  theme, reports measured layout kinds and builds the complete native deck.
+  An optional explicit slide/column selection can produce one independent
+  editable chart preview without removing any source table or adding slides
+  to the delivered deck. Reject invalid purpose, index, columns and records
+  before rendering. No AI call, automatic intent inference or new dependency.
+- TESTS: add 14 checks for closed registry, purpose mapping, source preservation,
+  native layout, explicit chart association and invalid input rejection.
+  Update the existing exact registry membership assertion for the new skill.
+- NOT RUN: new candidate tests and actual visual/device/provider review.
+  This pilot is not wired to customer services, renderer delivery or payment
+  paths; it does not change the V9 contract. Main unchanged. Require exact-head
+  CI, actual chart/PDF review and #207 gates before release.
+
 ## Combined presentation qualification — operator formatting follow-up — 2026-12-02
 
 - FACT (operator-reported): isolated candidate `63eae01` fetched, Python
