@@ -8,7 +8,15 @@ from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches, Pt
 
 from app.builders.direction import has_arabic, is_rtl
-from app.builders.pptx_layout import BULLET_WIDTH, FONT, plan_slide, wrapped_lines
+from app.builders.pptx_layout import (
+    BULLET_WIDTH,
+    CARD_KINDS,
+    CARD_MARGIN,
+    FONT,
+    card_frames,
+    plan_slide,
+    wrapped_lines,
+)
 from app.builders.quality import validate
 from app.builders.schema import Deck
 from app.builders.word import DATE_TOKEN, INLINE_LTR, safe_text
@@ -212,8 +220,8 @@ def _native_card(slide, text, index, *, x, y, width, height, size, dark, palette
     card.fill.fore_color.rgb = RGBColor.from_string(background)
     card.line.fill.background()
     _frame(card.text_frame)
-    card.text_frame.margin_left = Inches(0.28)
-    card.text_frame.margin_right = Inches(0.28)
+    card.text_frame.margin_left = Inches(CARD_MARGIN)
+    card.text_frame.margin_right = Inches(CARD_MARGIN)
     card.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
     rtl = _reading_rtl(text)
     _paragraph(
@@ -239,34 +247,16 @@ def _native_card(slide, text, index, *, x, y, width, height, size, dark, palette
 
 
 def _render_cards(slide, item, layout, palette: Theme):
-    rtl_order = _reading_rtl(item.title)
-    for index, value in enumerate(item.bullets):
-        if layout.kind == "agenda":
-            column = 2 - index if rtl_order else index
-            x, y, width, height = 0.85 + column * 3.96, 3.55, 3.68, 2.35
-        elif layout.kind == "duo":
-            column = 1 - index if rtl_order else index
-            x, y, width, height = 0.85 + column * 5.96, 2.05, 5.64, 3.35
-        elif layout.kind == "steps":
-            x, y, width, height = 0.85, 1.85 + index * 1.58, 11.6, 1.36
-        elif layout.kind == "quad":
-            column = 1 - index % 2 if rtl_order else index % 2
-            x = 0.85 + column * 5.96
-            y = 1.85 + (index // 2) * 2.28
-            width, height = 5.64, 1.98
-        else:
-            column = 1 - index % 2 if rtl_order else index % 2
-            x = 0.85 + column * 5.96
-            y = 1.85 + (index // 2) * 1.58
-            width, height = 5.64, 1.36
+    frames = card_frames(layout.kind, rtl=_reading_rtl(item.title))
+    for index, (value, frame) in enumerate(zip(item.bullets, frames, strict=True)):
         _native_card(
             slide,
             value,
             index,
-            x=x,
-            y=y,
-            width=width,
-            height=height,
+            x=frame.x,
+            y=frame.y,
+            width=frame.width,
+            height=frame.height,
             size=layout.body_size,
             dark=layout.kind == "agenda",
             palette=palette,
@@ -306,7 +296,7 @@ def build(data: Deck, *, theme: str = DEFAULT_THEME) -> bytes:
         )
         if item.table is not None:
             _table(slide, item, layout, palette)
-        elif layout.kind in {"agenda", "duo", "steps", "quad", "grid"}:
+        elif layout.kind in CARD_KINDS:
             _render_cards(slide, item, layout, palette)
         else:
             body = _textbox(
