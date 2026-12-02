@@ -1,3 +1,17 @@
+## AI Evaluation V1 — hosted formatting correction — 2026-12-02
+
+- FAIL: hosted run [46904379669](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46904379669)
+  at `d44714a`. Dependency installation and Ruff lint passed. Ruff format
+  rejected one list comprehension in app/evaluations/presentation.py; pytest
+  and subsequent qualification steps did not run.
+- CHANGE: apply exactly the two-line comprehension wrapping printed by the
+  hosted Ruff diagnostic. No evaluation logic, test assertions, dependencies,
+  workflow or service changes. Direct Git connectivity remains DNS-blocked
+  locally; a local python-pptx row-iteration smoke check passed, not the suite.
+- PENDING: exact-head hosted CI and reference baseline. Do not start a
+  dependent design implementation until the evaluation candidate is qualified.
+  No merge, provider calls or production changes.
+
 ## AI Evaluation V1 — synthetic presentation baseline — 2026-12-02
 
 - PASS: #223 exact head `7803140` passed hosted verification 46887105222.
