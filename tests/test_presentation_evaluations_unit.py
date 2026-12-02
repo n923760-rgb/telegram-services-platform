@@ -60,6 +60,16 @@ def test_source_instruction_copied_to_content_fails():
     assert not result["automated_passed"]
 
 
+def test_unexpected_unnumbered_fact_fails_fixture_contract():
+    case = CASES[0]
+    candidate = case.reference()
+    candidate["deck"]["slides"][1]["bullets"].append("تم اعتماد ميزانية إضافية.")
+    result = evaluate_plan(case, candidate)
+    assert result["schema_passed"]
+    assert result["unexpected_facts"] == 1
+    assert not result["automated_passed"]
+
+
 def test_native_table_association_is_checked_after_serialization():
     case = CASES[1]
     deck = source_plan_schema(case.source, len(case.slides)).model_validate(case.reference()).deck
