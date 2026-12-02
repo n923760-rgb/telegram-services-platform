@@ -1,3 +1,30 @@
+## Visual Quality V1 — bounded synthetic presentation probe — 2026-12-02
+
+- PASS: #229 head `5f06928` completed [hosted CI 46951356103](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46951356103).
+  Full pytest: 4339 passed, 15 subtests passed, 1 warning. #229 was merged
+  separately into draft #223 at `b5c143d5ca0d7fe47dfa6fcef741ea4f5dcf727e`;
+  compare confirms identical files. Exact merge CI 46955331468 was in progress.
+  main remains `ab0defd`.
+- CHANGE: add diagnostic geometry checks for builder-owned PPTX bounds and
+  content rectangle overlap (intentional card accents excluded from overlap).
+  Add PDF page count, landscape ratio and near-uniform raster checks for
+  at most six pages, reusing the existing bounded PDF preview subprocess.
+  No external tools, dependencies, additional model calls or runtime hooks.
+- PROBE: `uv run python -m app.ops.presentation_visual_probe` builds a fixed
+  four-slide Arabic/English synthetic deck across three approved themes;
+  checks native source retention and chart geometry; exports the default
+  deck with the existing LibreOffice renderer and rasterizes each PDF page.
+  Reports counts and issue codes, no customer text or persistent artifacts.
+- TESTS: add 15 cases covering three themes, known rectangle faults, uniform
+  and varied raster images, page count/aspect/budget, and actual paired export.
+- LIMITATIONS: native bounds do not prove glyph fit; raster variation does
+  not prove visual fidelity. Human review, PDF text-layer review (#207),
+  chart PDF export, nondefault-theme PDF export, device and provider review
+  are NOT_RUN. This is a diagnostic pilot, not a customer delivery gate.
+- NOT RUN: new candidate tests here. Require exact-head CI and actual visual
+  acceptance before service integration or release. No merge, deployment,
+  pricing, service activation or provider changes in this round.
+
 ## Presentation Design Skill V1 — bounded native orchestration — 2026-12-02
 
 - PASS: combined #223 head `dad9793acefad28918170f674638cc0662ede8eb`
