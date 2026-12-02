@@ -117,7 +117,8 @@ def inspect_native(deck, data: bytes):
             return False
         order = [headers.index(header) for header in expected_headers]
         rows = [
-            tuple(normalized(row.cells[index].text) for index in order) for row in list(table.rows)[1:]
+            tuple(normalized(row.cells[index].text) for index in order)
+            for row in list(table.rows)[1:]
         ]
         if rows != [tuple(map(normalized, row)) for row in source.table.rows]:
             return False
