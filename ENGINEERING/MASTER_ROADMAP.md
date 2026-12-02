@@ -1,3 +1,27 @@
+## AI Skills V1 — source-bound presentation planning pilot — 2026-12-02
+
+- FACT: #221 architecture decision and #222 diagnostic passed hosted verification
+  (46819359588 and 46872245446). Both are still drafts. #207, actual worker text
+  probe, real-provider and target-device acceptance remain open; no release.
+- CHANGE: isolate a first reviewed, versioned `presentation.plan` skill under
+  app/skills and an explicit read-only registry. V9 PowerPoint invokes the skill
+  for the existing source-bound planning and continuation validation. Keep
+  the exact prompt/source envelope, one job-scoped gateway invocation for
+  generation, zero on confirmation, existing validators and render/delivery
+  path. Gateway still controls review/repair/accounting; no new tools, provider
+  configuration, dependencies, runtime discovery or autonomous agent loops.
+- CHANGE: extend network-client architecture checks to the skills package; add
+  focused tests for registry immutability, request equivalence, resume without
+  AI, null/forged continuation and invented source value rejection.
+- SCOPE: behavior-preserving extraction, not a proven visual or AI quality
+  improvement. Stack on exact #222 head `8e2405d` to reuse V9 integration; the
+  independent #221 roadmap additions must be reconciled on integration.
+- NOT RUN: local full repository tests (direct Git DNS unavailable), hosted
+  candidate verification, isolated provider acceptance and device checks.
+  Existing service version, prices, enabled flags, data/payment boundaries,
+  provider call limits and production remain unchanged. Next: baseline
+  evaluations and typed design planning before adding new model capabilities.
+
 ## Arabic PDF text-layer diagnostic — 2026-12-02
 
 - FACT: #221 V2 architecture documentation and stacked #216–#220 passed hosted
