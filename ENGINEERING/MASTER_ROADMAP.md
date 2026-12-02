@@ -1,3 +1,20 @@
+## Professional Design V1 — CI scheduling follow-up — 2026-12-02
+
+- FACT: #225 is open, draft and mergeable, at `44bb596`; main remains
+  `ab0defd`. No Actions run, check run or commit status exists for that
+  candidate. Combined commit status is pending with zero statuses. The cause
+  of the missing scheduling event is UNKNOWN, not a test failure.
+- FACT: current Verify workflow runs on pull_request and pushes to main/master;
+  no manual workflow_dispatch trigger. Direct local Git still fails DNS
+  resolution; local Python is 3.13.5, outside the pinned 3.12 runtime.
+- CHANGE: record this evidence only, on the existing draft, generating a new
+  head/synchronize event for normal CI. No changes to workflow permissions,
+  test assertions, runtime code, service activation or payment policy.
+- PENDING: confirm an actual exact-head run and result. Do not merge or start
+  dependent layout/chart implementation until this design candidate is qualified.
+  If CI is not scheduled, diagnose repository Actions settings/events through
+  authorized access. Provider, device and #207 gates remain open.
+
 ## Professional Design V1 — closed presentation theme palettes — 2026-12-02
 
 - PASS: corrected #224 head `3a0fcf5` passed hosted verification 46907441059.
