@@ -208,7 +208,8 @@ def _native_card(slide, text, index, *, x, y, width, height, size, dark, palette
     )
     card.name = f"Content card {index + 1}"
     card.fill.solid()
-    card.fill.fore_color.rgb = RGBColor.from_string(palette.card_dark if dark else palette.card_paper)
+    background = palette.card_dark if dark else palette.card_paper
+    card.fill.fore_color.rgb = RGBColor.from_string(background)
     card.line.fill.background()
     _frame(card.text_frame)
     card.text_frame.margin_left = Inches(0.28)
