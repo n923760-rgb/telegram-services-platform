@@ -113,7 +113,11 @@ def build_chart_preview(
     labels.position = XL_LABEL_POSITION.OUTSIDE_END
     labels.number_format = records.number_format
     labels.number_format_is_linked = False
-    for font in (\n        chart.category_axis.tick_labels.font,\n        chart.value_axis.tick_labels.font,\n        labels.font,\n    ):
+    for font in (
+        chart.category_axis.tick_labels.font,
+        chart.value_axis.tick_labels.font,
+        labels.font,
+    ):
         font.name = "DejaVu Sans"
         font.size = Pt(16)
         font.color.rgb = RGBColor.from_string(palette.dark)
