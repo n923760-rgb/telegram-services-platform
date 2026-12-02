@@ -1,3 +1,25 @@
+## AI Evaluation V1 — synthetic presentation baseline — 2026-12-02
+
+- PASS: #223 exact head `7803140` passed hosted verification 46887105222.
+  Stack remains draft; no production activation or live provider/device acceptance.
+- CHANGE: add offline presentation reference dataset and evaluation module with
+  Arabic payment restrictions, English record/quantity association and mixed
+  language untrusted instruction cases. Validate with existing source-bound
+  schema, count exact fixture records/rows and reject additions and omissions.
+  Reopen native PPTX bytes to verify text and table associations independently
+  of the plan. Record provider, semantic, PDF visual and device review as NOT_RUN.
+- CHANGE: add positive and adverse regression checks including missing negation,
+  swapped quantities, invented identifier, instruction copying, unsupported
+  unnumbered facts and corrupted native table associations.
+- RUN: `uv run python -m app.evaluations.presentation` on a qualified environment;
+  see docs/PRESENTATION_EVALUATIONS.md. The literal fixture oracle is deliberately
+  narrow; no general semantic grading or calibrated commercial score yet.
+- NOT RUN: new repository tests and reference baseline locally (direct Git clone
+  remains DNS-blocked; local Python is 3.13 vs project 3.12). Hosted candidate
+  verification required. No AI calls, pricing, database, payment, service
+  activation, production or new dependencies. Next: measured model/visual
+  evaluation and typed design planning, retaining #207 and release gates.
+
 ## AI Skills V1 — source-bound presentation planning pilot — 2026-12-02
 
 - FACT: #221 architecture decision and #222 diagnostic passed hosted verification
