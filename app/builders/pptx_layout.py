@@ -146,9 +146,7 @@ def card_frames(kind, *, rtl=False):
             frames.append(CardFrame(0.85, y + row * (height + gap), 11.6, height))
         else:
             frames.append(
-                CardFrame(
-                    0.85 + column * horizontal_step, y + row * (height + gap), width, height
-                )
+                CardFrame(0.85 + column * horizontal_step, y + row * (height + gap), width, height)
             )
     return tuple(frames)
 
