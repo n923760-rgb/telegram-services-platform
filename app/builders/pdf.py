@@ -1,3 +1,4 @@
+import re
 from io import BytesIO
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -15,6 +16,11 @@ from app.builders.direction import is_rtl
 from app.builders.quality import validate
 from app.builders.schema import Document
 from app.builders.word import INLINE_LTR, safe_text
+
+# Keep a printed SAR amount together without matching a suffix of a date.
+_SAR_AMOUNT = r"(?<![\w./+-])[-+]?\d+(?:,\d{3})*(?:\.\d+)?[ \u00a0]+SAR\b"
+_PDF_INLINE_LTR = re.compile(f"{INLINE_LTR.pattern}|{_SAR_AMOUNT}", INLINE_LTR.flags)
+_PDF_WRAP_UNITS = re.compile(rf"[^\w\s./+-]*{_SAR_AMOUNT}\S*|\S+", INLINE_LTR.flags)
 
 _FONT_FILES = {
     "DejaVu": (
@@ -47,15 +53,15 @@ def _register_fonts():
 
 
 def _reading_rtl(text):
-    # Identifiers do not vote as English prose in an otherwise Arabic paragraph.
-    return is_rtl(INLINE_LTR.sub("", safe_text(text)))
+    # Identifiers and currency labels do not vote as English prose in an otherwise Arabic paragraph.
+    return is_rtl(_PDF_INLINE_LTR.sub("", safe_text(text)))
 
 
 def _visual(text, *, rtl=None):
     # Protect complete contacts before dates so a numeric email local part cannot
     # swap sides with its domain. Shaping consumes these temporary overrides;
     # no added controls enter the PDF text or change the source document.
-    protected = INLINE_LTR.sub(lambda match: "\u202d" + match[0] + "\u202c", safe_text(text))
+    protected = _PDF_INLINE_LTR.sub(lambda match: "\u202d" + match[0] + "\u202c", safe_text(text))
     if rtl is None:
         rtl = _reading_rtl(text)
     return get_display(arabic_reshaper.reshape(protected), base_dir="R" if rtl else "L")
@@ -69,7 +75,8 @@ def _wrap(text, font, size, width):
     lines = []
     current = ""
     rtl = _reading_rtl(text)
-    for word in safe_text(text).split():
+    for unit in _PDF_WRAP_UNITS.findall(safe_text(text)):
+        word = " ".join(unit.split())
         candidate = (current + " " + word).strip()
         rendered = _visual(candidate, rtl=rtl)
         if current and pdfmetrics.stringWidth(rendered, font, size) > width:

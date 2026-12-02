@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock
 
 import pdfplumber
 import pytest
+from reportlab.pdfbase import pdfmetrics
 
 from app.builders import pdf
 from app.builders.schema import Document, Section
@@ -96,3 +97,33 @@ async def test_service_paths_preserve_numeric_email_without_extra_provider_calls
         check_contacts(content, contact)
     assert ai.extract.await_count == (1 if mode == "smart" else 0)
     assert not result.needs_confirmation
+
+
+@pytest.mark.parametrize("amount", ["125.50 SAR", "-1,250.75 SAR", "0 SAR"])
+def test_sar_amount_keeps_left_to_right_glyph_order_in_arabic_pdf(amount):
+    text = f"تم اعتماد {amount} في سجل الدفعات"
+    doc = Document(title=text, sections=[Section(heading=text, paragraphs=[text], bullets=[text])])
+    with pdfplumber.open(BytesIO(pdf.build(doc))) as document:
+        glyphs = document.pages[0].chars
+        for size, expected in ((18, 1), (14, 1), (11, 2)):
+            chars = [char for char in glyphs if char["size"] == size]
+            lines = {round(char["top"]) for char in chars}
+            visual = [
+                "".join(
+                    char["text"]
+                    for char in sorted(chars, key=lambda char: char["x0"])
+                    if round(char["top"]) == y
+                )
+                for y in lines
+            ]
+            assert sum(line.count(amount) for line in visual) == expected
+    assert pdf._visual(amount) == amount
+    assert pdf._reading_rtl(f"تم {amount}")
+
+
+def test_parenthesized_sar_amount_wraps_as_one_unit():
+    pdf._register_fonts()
+    prefix = "إجمالي مبلغ الطلب المعتمد في سجل الدفعات"
+    amount = "(+125.50 SAR)."
+    width = pdfmetrics.stringWidth(pdf._visual(f"{prefix} (+125.50"), "DejaVu", 11)
+    assert pdf._wrap(f"{prefix} {amount}", "DejaVu", 11, width) == [prefix, amount]

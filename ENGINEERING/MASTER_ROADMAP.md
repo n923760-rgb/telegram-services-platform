@@ -1,3 +1,10 @@
+## Saudi riyal amounts in Arabic PDFs — 2026-12-02
+
+- REPRODUCED: Arabic PDF rendering placed `SAR` before an amount and could put its minus sign after the digits.
+- CHANGE: Keep signed, grouped and decimal SAR amounts left-to-right and wrap the value and currency together. Apply the same rule to titles, headings, paragraphs and bullets.
+- PASS locally: 59 targeted regression tests. Compared rendered before/after samples containing `125.50 SAR`, `-1,250.75 SAR`, `0 SAR`, an ISO date and leading-zero identifiers.
+- OPEN: Copy/search fidelity for Arabic meeting minutes remains tracked in #207. A fixture-specific replacement-text experiment recovered four notes in PDFium but left extra zero-width characters and did not recover the notes in pypdf. This round changes the PDF builder's visible amount order only.
+
 ## PDF text from printable forms — 2026-12-02
 
 - REPRODUCED: pypdf visitor callbacks record text from a printable Form XObject, then append the same text when the parent receives the form result. Nested and repeated placements could send inflated record and amount counts into PDF-to-Word, CV import and PDF-table source checks.
