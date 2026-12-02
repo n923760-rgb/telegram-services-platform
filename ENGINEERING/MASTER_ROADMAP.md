@@ -15,6 +15,32 @@
   If CI is not scheduled, diagnose repository Actions settings/events through
   authorized access. Provider, device and #207 gates remain open.
 
+## Native Charts V1 — source-selected editable bar chart pilot — 2026-12-02
+
+- FACT: #226 was merged separately into #223 at `a32d74e`, with identical
+  files to its head `dc8f492`. No exact-head CI or new layout QA evidence
+  yet. #225 hosted verification 46935915817 was observed in progress.
+- SCOPE: develop independent chart preview on previously targeted-QA-passing
+  `e708679`, without depending on unqualified layout changes. The current
+  #223 base is ahead; reconcile and verify the combined tree before integration.
+- CHANGE: select two explicitly named columns from a typed source table.
+  Render one native horizontal bar chart, using a reviewed theme, exact category
+  order and an embedded editable spreadsheet. Keep leading-zero categories as
+  text and use a uniform decimal display format. Reject ambiguous numeric
+  values, unsafe labels, duplicates, unknown columns and all-zero series.
+  No automatic selection, aggregation, fabricated data, unit conversion,
+  customer-facing options or changes to current service/render paths.
+- TESTS: add 21 focused cases for native chart cache, workbook associations and
+  number formats, unsafe labels, invalid values and explicit selection.
+  LOCAL SMOKE: python-pptx 1.0.2 under Python 3.13 independently serialized
+  a two-record bar chart with text identifiers and decimal amount formats;
+  reopened workbook preserved both associations. This was an API prototype,
+  not an execution of the new repository module or test suite.
+- NOT RUN: candidate repository tests, PDF and device rendering. Retain full
+  qualification and #207 gates. No new dependencies, live AI, production changes
+  or merge authorization. Next: qualify layouts and charts together, then
+  consider explicit chart intent and service integration.
+
 ## Professional Design V1 — closed presentation theme palettes — 2026-12-02
 
 - PASS: corrected #224 head `3a0fcf5` passed hosted verification 46907441059.
