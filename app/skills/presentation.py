@@ -21,9 +21,7 @@ class PresentationPlanningSkill:
     version: ClassVar[str] = "1"
     operations: ClassVar[tuple[str, ...]] = ("ai.extract",)
 
-    async def run(
-        self, values: Inputs, *, ai, resume: bool = False, continuation=None
-    ) -> DeckPlan:
+    async def run(self, values: Inputs, *, ai, resume: bool = False, continuation=None) -> DeckPlan:
         protected = ProtectedValues(values.text, CONTACT_TOKEN)
         schema = source_plan_schema(values.text, values.slide_count, protected=protected)
         if resume:
