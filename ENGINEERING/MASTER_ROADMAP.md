@@ -1,3 +1,43 @@
+## Professional Design V1 — CI scheduling follow-up — 2026-12-02
+
+- FACT: #225 is open, draft and mergeable, at `44bb596`; main remains
+  `ab0defd`. No Actions run, check run or commit status exists for that
+  candidate. Combined commit status is pending with zero statuses. The cause
+  of the missing scheduling event is UNKNOWN, not a test failure.
+- FACT: current Verify workflow runs on pull_request and pushes to main/master;
+  no manual workflow_dispatch trigger. Direct local Git still fails DNS
+  resolution; local Python is 3.13.5, outside the pinned 3.12 runtime.
+- CHANGE: record this evidence only, on the existing draft, generating a new
+  head/synchronize event for normal CI. No changes to workflow permissions,
+  test assertions, runtime code, service activation or payment policy.
+- PENDING: confirm an actual exact-head run and result. Do not merge or start
+  dependent layout/chart implementation until this design candidate is qualified.
+  If CI is not scheduled, diagnose repository Actions settings/events through
+  authorized access. Provider, device and #207 gates remain open.
+
+## Professional Design V1 — closed presentation theme palettes — 2026-12-02
+
+- PASS: corrected #224 head `3a0fcf5` passed hosted verification 46907441059.
+  FACT: #224 was merged into #223's branch at `755cb5c` by a separate
+  repository action; compare shows identical files to the passing head.
+  main remains `ab0defd`. No separate exact merge-commit CI run was found.
+- CHANGE: centralize immutable presentation color tokens; add evergreen
+  (existing default), executive and editorial presets. Native PPTX builder
+  accepts only registered names from trusted callers; preserve default colors,
+  current font/layout/RTL/source fidelity and service input/output contracts.
+  No new model choice, automatic theme selection or customer-facing settings.
+- CHECK: independent arithmetic for nine text/background pairs per palette
+  yielded minimum contrast ratios 5.53, 5.94 and 6.31 respectively.
+  Add regression tests for contrast, serialized palette application, native
+  table associations, editable content and isolation between builds.
+- NOT RUN: new repository tests and native/visual theme qualification locally
+  (direct Git DNS blocked and Python 3.13 differs from project 3.12).
+  Hosted CI, real PDF/Office rendering and human review still required.
+  See docs/PRESENTATION_DESIGN.md. No provider calls, price, service activation,
+  new dependencies, main merge or production changes in this round.
+- NEXT: layout components and source-bound native charts, then design skill
+  and visual review. #207 and isolated live-provider/device gates stay open.
+
 ## AI Evaluation V1 — hosted formatting correction — 2026-12-02
 
 - FAIL: hosted run [46904379669](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46904379669)
