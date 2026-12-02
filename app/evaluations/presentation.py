@@ -67,6 +67,7 @@ def evaluate_plan(case: Case, candidate: dict):
     result["missing_or_duplicate_rows"] = sum(
         actual_rows[item] != count for item, count in wanted_rows.items()
     )
+    result["unexpected_facts"] = sum((actual - wanted).values())
     result["unexpected_rows"] = sum((actual_rows - wanted_rows).values())
     result["forbidden_content"] = any(
         marker.casefold() in "\n".join(text).casefold() for marker in case.forbidden
@@ -76,6 +77,7 @@ def evaluate_plan(case: Case, candidate: dict):
         for key in (
             "missing_or_duplicate_facts",
             "missing_or_duplicate_rows",
+            "unexpected_facts",
             "unexpected_rows",
             "forbidden_content",
         )
@@ -115,7 +117,7 @@ def inspect_native(deck, data: bytes):
             return False
         order = [headers.index(header) for header in expected_headers]
         rows = [
-            tuple(normalized(row.cells[index].text) for index in order) for row in table.rows[1:]
+            tuple(normalized(row.cells[index].text) for index in order) for row in list(table.rows)[1:]
         ]
         if rows != [tuple(map(normalized, row)) for row in source.table.rows]:
             return False
