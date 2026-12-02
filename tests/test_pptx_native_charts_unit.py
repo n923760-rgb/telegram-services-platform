@@ -65,7 +65,9 @@ def test_native_chart_and_embedded_workbook_preserve_source_associations():
         assert sheet["B3"].value == 28.75
         assert sheet["B2"].number_format == sheet["B3"].number_format == "0.00"
         assert sheet["A2"].data_type == sheet["A3"].data_type == "s"
-        assert all(cell.data_type != "f" and cell.hyperlink is None for row in sheet for cell in row)
+        assert all(
+            cell.data_type != "f" and cell.hyperlink is None for row in sheet for cell in row
+        )
     finally:
         workbook.close()
 
