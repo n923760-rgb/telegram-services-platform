@@ -1,3 +1,42 @@
+## Model routing V1 — formatting correction — 2026-12-03
+
+- FAIL: hosted CI 46984701585 passed lint and dependency installation, but
+  Ruff format rejected one parameterized test decorator. pytest was skipped.
+- CHANGE: apply the exact hosted formatting diff, without changing test
+  assertions, route policy, configuration or cost accounting.
+- PENDING: exact corrected head CI. No runtime integration or merge.
+  Independent fixture comparison can be developed on the qualified #223 base.
+
+## Multi-model routing V1 — offline qualified route comparison — 2026-12-03
+
+- PASS: #230 head `54025df` completed [hosted CI 46955989075](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46955989075).
+  Full pytest: 4354 passed, 15 subtests passed, 1 warning. #230 remains a
+  separate draft. Base #223 `b5c143d5ca0d7fe47dfa6fcef741ea4f5dcf727e`
+  passed hosted CI 46955331468; main remains `ab0defd`.
+- FACT: the existing gateway uses one provider instance for generation,
+  review and repair, with per-call upper-bound reservations, usage settlement
+  and uncertain exposure tracking. Do not replace or bypass that lifecycle.
+- CHANGE: independent offline comparison of trusted, explicitly qualified
+  route profiles using each adapter's existing local upper_bound calculation.
+  Consider at most eight alternatives, only for initial text generation and
+  an exact versioned task within its reviewed UTF-8 request envelope. Keep
+  baseline for images, translation, repair, review, ties or no saving.
+  Reject invalid bounds and ambiguous profile identities before selection.
+  Return profile identifiers and Decimal bound differences, not source data.
+- TESTS: add 23 cases for qualification, request identity, pinned operations,
+  deterministic ties, Unicode payload limits, invalid estimates and no
+  provider execution. No external dependency or new live provider call.
+- LIMITATIONS: profiles require trusted qualification evidence for the
+  actual model/configuration and workload. Byte envelope is not a context
+  guarantee. Reservation-bound differences are not measured invoice savings.
+  This module is not connected to runtime, budget accounting, configuration
+  or service delivery; existing model selection is unchanged. No actual
+  cheaper-model performance or independent reviewer quality proven.
+- NEXT: exact-head CI, reconcile independent #230, qualify actual profiles
+  on synthetic Arabic/English fixtures with explicit provider/cost approval,
+  then review bounded gateway integration without relaxing existing limits.
+  New candidate tests NOT RUN here. No merge, deployment or production changes.
+
 ## Presentation Design Skill V1 — bounded native orchestration — 2026-12-02
 
 - PASS: combined #223 head `dad9793acefad28918170f674638cc0662ede8eb`
