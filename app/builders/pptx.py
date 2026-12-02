@@ -12,17 +12,20 @@ from app.builders.pptx_layout import BULLET_WIDTH, FONT, plan_slide, wrapped_lin
 from app.builders.quality import validate
 from app.builders.schema import Deck
 from app.builders.word import DATE_TOKEN, INLINE_LTR, safe_text
+from app.design.themes import DEFAULT_THEME, Theme, get_theme
 
-ACCENT = RGBColor(0x17, 0x6B, 0x55)
-DARK = RGBColor(0x22, 0x36, 0x3D)
-MUTED = RGBColor(0x58, 0x68, 0x6D)
-PAPER = RGBColor(0xF7, 0xFA, 0xF8)
-COVER = RGBColor(0x14, 0x2D, 0x36)
-COVER_TEXT = RGBColor(0xFF, 0xFF, 0xFF)
-COVER_MUTED = RGBColor(0xD6, 0xE5, 0xE0)
-CARD_DARK = RGBColor(0x20, 0x46, 0x50)
-CARD_PAPER = RGBColor(0xFF, 0xFF, 0xFF)
-CARD_ACCENT = RGBColor(0x45, 0xBA, 0x96)
+# Compatibility constants for the existing default palette contract.
+_DEFAULT_PALETTE = get_theme(DEFAULT_THEME)
+ACCENT = RGBColor.from_string(_DEFAULT_PALETTE.accent)
+DARK = RGBColor.from_string(_DEFAULT_PALETTE.dark)
+MUTED = RGBColor.from_string(_DEFAULT_PALETTE.muted)
+PAPER = RGBColor.from_string(_DEFAULT_PALETTE.paper)
+COVER = RGBColor.from_string(_DEFAULT_PALETTE.cover)
+COVER_TEXT = RGBColor.from_string(_DEFAULT_PALETTE.cover_text)
+COVER_MUTED = RGBColor.from_string(_DEFAULT_PALETTE.cover_muted)
+CARD_DARK = RGBColor.from_string(_DEFAULT_PALETTE.card_dark)
+CARD_PAPER = RGBColor.from_string(_DEFAULT_PALETTE.card_paper)
+CARD_ACCENT = RGBColor.from_string(_DEFAULT_PALETTE.card_accent)
 SLIDE_W = Inches(13.333)
 SLIDE_H = Inches(7.5)
 
@@ -131,7 +134,7 @@ def _textbox(slide, name, x, y, width, height):
     return shape.text_frame
 
 
-def _table(slide, item, layout):
+def _table(slide, item, layout, palette: Theme):
     data = item.table
     native = slide.shapes.add_table(
         len(data.rows) + 1,
@@ -167,18 +170,18 @@ def _table(slide, item, layout):
             _frame(cell.text_frame)
             cell.fill.solid()
             cell.fill.fore_color.rgb = (
-                ACCENT
+                RGBColor.from_string(palette.accent)
                 if row_index == 0
-                else RGBColor(0xF0, 0xF6, 0xF3)
+                else RGBColor.from_string(palette.table_stripe)
                 if row_index % 2
-                else RGBColor(0xFF, 0xFF, 0xFF)
+                else RGBColor.from_string(palette.cover_text)
             )
             for edge in ("L", "R", "T", "B"):
                 border = OxmlElement("a:ln" + edge)
                 border.set("w", "9525")  # 0.75pt native cell borders.
                 fill = OxmlElement("a:solidFill")
                 color = OxmlElement("a:srgbClr")
-                color.set("val", "FFFFFF" if row_index == 0 else "DFE8E4")
+                color.set("val", palette.cover_text if row_index == 0 else palette.table_border)
                 fill.append(color)
                 border.append(fill)
                 cell._tc.get_or_add_tcPr().insert_element_before(border, "a:solidFill")
@@ -190,11 +193,11 @@ def _table(slide, item, layout):
                 PP_ALIGN.RIGHT if rtl else PP_ALIGN.LEFT,
                 21 if row_index == 0 else layout.body_size,
                 row_index == 0,
-                RGBColor(0xFF, 0xFF, 0xFF) if row_index == 0 else DARK,
+                RGBColor.from_string(palette.cover_text if row_index == 0 else palette.dark),
             )
 
 
-def _native_card(slide, text, index, *, x, y, width, height, size, dark):
+def _native_card(slide, text, index, *, x, y, width, height, size, dark, palette: Theme):
     """Editable source text in a bounded native PowerPoint shape."""
     card = slide.shapes.add_shape(
         MSO_SHAPE.ROUNDED_RECTANGLE,
@@ -205,7 +208,7 @@ def _native_card(slide, text, index, *, x, y, width, height, size, dark):
     )
     card.name = f"Content card {index + 1}"
     card.fill.solid()
-    card.fill.fore_color.rgb = CARD_DARK if dark else CARD_PAPER
+    card.fill.fore_color.rgb = RGBColor.from_string(palette.card_dark if dark else palette.card_paper)
     card.line.fill.background()
     _frame(card.text_frame)
     card.text_frame.margin_left = Inches(0.28)
@@ -219,7 +222,7 @@ def _native_card(slide, text, index, *, x, y, width, height, size, dark):
         PP_ALIGN.CENTER if dark else PP_ALIGN.RIGHT if rtl else PP_ALIGN.LEFT,
         size,
         dark,
-        COVER_TEXT if dark else DARK,
+        RGBColor.from_string(palette.cover_text if dark else palette.dark),
     )
     accent = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE,
@@ -230,11 +233,11 @@ def _native_card(slide, text, index, *, x, y, width, height, size, dark):
     )
     accent.name = f"Card accent {index + 1}"
     accent.fill.solid()
-    accent.fill.fore_color.rgb = CARD_ACCENT
+    accent.fill.fore_color.rgb = RGBColor.from_string(palette.card_accent)
     accent.line.fill.background()
 
 
-def _render_cards(slide, item, layout):
+def _render_cards(slide, item, layout, palette: Theme):
     rtl_order = _reading_rtl(item.title)
     for index, value in enumerate(item.bullets):
         if layout.kind == "agenda":
@@ -265,10 +268,12 @@ def _render_cards(slide, item, layout):
             height=height,
             size=layout.body_size,
             dark=layout.kind == "agenda",
+            palette=palette,
         )
 
 
-def build(data: Deck) -> bytes:
+def build(data: Deck, *, theme: str = DEFAULT_THEME) -> bytes:
+    palette = get_theme(theme)
     data = Deck.model_validate(data)
     prs = Presentation()
     prs.slide_width = SLIDE_W
@@ -283,7 +288,7 @@ def build(data: Deck) -> bytes:
         cover = layout.kind in {"cover", "agenda"}
         # Native fills keep every foreground item editable and require no image assets.
         slide.background.fill.solid()
-        slide.background.fill.fore_color.rgb = COVER if cover else PAPER
+        slide.background.fill.fore_color.rgb = RGBColor.from_string(palette.cover if cover else palette.paper)
         title_frame = _textbox(
             slide, "Slide title", 0.85, 1.55 if cover else 0.45, 11.6, 1.6 if cover else 1.3
         )
@@ -295,12 +300,12 @@ def build(data: Deck) -> bytes:
             PP_ALIGN.CENTER if cover else PP_ALIGN.RIGHT if rtl else PP_ALIGN.LEFT,
             layout.title_size,
             True,
-            COVER_TEXT if cover else ACCENT,
+            RGBColor.from_string(palette.cover_text if cover else palette.accent),
         )
         if item.table is not None:
-            _table(slide, item, layout)
+            _table(slide, item, layout, palette)
         elif layout.kind in {"agenda", "duo", "steps", "quad", "grid"}:
-            _render_cards(slide, item, layout)
+            _render_cards(slide, item, layout, palette)
         else:
             body = _textbox(
                 slide, "Slide content", 0.85, 3.55 if cover else 1.8, 11.6, 1.9 if cover else 4.85
@@ -317,7 +322,7 @@ def build(data: Deck) -> bytes:
                     PP_ALIGN.CENTER if cover else PP_ALIGN.RIGHT if rtl else PP_ALIGN.LEFT,
                     layout.body_size,
                     False,
-                    COVER_MUTED if cover else DARK,
+                    RGBColor.from_string(palette.cover_muted if cover else palette.dark),
                     bullet=not cover,
                 )
                 if cover:
@@ -333,7 +338,7 @@ def build(data: Deck) -> bytes:
             PP_ALIGN.RIGHT,
             12,
             False,
-            COVER_MUTED if cover else MUTED,
+            RGBColor.from_string(palette.cover_muted if cover else palette.muted),
         )
 
     buffer = BytesIO()
