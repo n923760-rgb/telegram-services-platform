@@ -1,3 +1,27 @@
+## Presentation model comparison V1 — archived synthetic trials — 2026-12-03
+
+- BASE: independent qualified #223 tree `b5c143d5ca0d7fe47dfa6fcef741ea4f5dcf727e`.
+  #230 passed CI and remains draft. #231 stopped at Ruff formatting;
+  exact reported formatting corrected separately on its own branch.
+- CHANGE: compare two complete archived trial batches on presentation-v1
+  synthetic cases using the existing source-bound fixture evaluator.
+  Require distinct configuration fingerprint labels, exact case coverage,
+  positive finite Decimal reported costs, a per-case budget and at most
+  five reported provider calls per case. Recommend further review only if
+  both batches pass every fixture and budget and the alternative costs less.
+- TESTS: add 19 cases covering cheaper accurate and inaccurate candidates,
+  case completeness, per-case budget, invalid usage, identity and redacted
+  reports. No external calls, dependencies, payment or runtime changes.
+- LIMITATIONS: archive fingerprints and usage are caller-reported, not
+  authenticated telemetry. This exact-reference dataset is small and not
+  a general semantic judge. Always report production_qualified=false,
+  usage_evidence_verified=false, semantic/visual review NOT_RUN.
+  No new routing permission or actual savings claimed.
+- PENDING: new candidate tests NOT_RUN here; exact-head CI, reconcile
+  #230/#231 and benchmark scope, then operator-approved isolated live
+  trials with verified usage and expanded representative source cases.
+  No merge, production deployment or model selection changes.
+
 ## Presentation Design Skill V1 — bounded native orchestration — 2026-12-02
 
 - PASS: combined #223 head `dad9793acefad28918170f674638cc0662ede8eb`
