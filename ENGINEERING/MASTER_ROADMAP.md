@@ -1,3 +1,32 @@
+## AI Skills & Professional Services Platform V2 — 2026-12-02
+
+- DECISION: Owner approved the strategic direction: specialized reusable skills,
+  bounded multi-model routing, professional design, post-render quality and
+  high-value services. Retain existing platform and payment architecture.
+  See [architecture decision](../docs/AI_SKILLS_PLATFORM_V2.md).
+- FACT: main is `ab0defd`; stacked draft PRs #216–#220 remain unmerged.
+  Exact-head hosted checks for #220 (`7a69aad`) passed; its PR reports
+  4,257 local tests and 15 subtests. Isolated live-provider/device acceptance
+  and Arabic PDF copy/search issue #207 remain outstanding. #218 includes #214;
+  reconcile older drafts by diff rather than duplicate application.
+- PLAN 1: Close the current stack, resolve remaining quality defects, verify
+  actual source-bound provider/native/device acceptance, then seek merge/release
+  approval separately. Do not claim production qualification from CI alone.
+- PLAN 2: Establish synthetic baseline evaluations and the smallest typed skill
+  registry/workflow with a PowerPoint planning pilot. Preserve current gateway,
+  single-repair policy and all resource, financial and security gates.
+- PLAN 3: Add measured multi-model capability routing, budgeted independent review
+  and reusable design/layout components; compare baseline and candidate outputs.
+- PLAN 4: Improve PowerPoint, then Word/Excel and data analysis, with editable
+  charts, Arabic typography and render-based checks. Benchmark OCR/document
+  engines (PaddleOCR, Docling) in isolation before dependency adoption.
+- PLAN 5: Qualify premium service bundles, then Mini App request routing, samples
+  and previews, and complete commercial acceptance. No new service activation,
+  price, payment, provider or production changes in this design round.
+- NOT RUN: runtime tests, live AI, VPS deployment and device acceptance for this
+  documentation-only decision. Existing AGENTS.md remains binding; no autonomous
+  agent loops or unrestricted tools. Implementation proceeds in bounded PRs.
+ 
 ## Resume layouts and existing-CV editing — 2026-11-24
 
 - CHANGE: Offer Arabic and English single-column Word/PDF resumes, plus a one-page editable bilingual layout with Arabic on the right and English on the left. Longer bilingual resumes retain the separate-pages option.
