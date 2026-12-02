@@ -1,3 +1,12 @@
+## Model routing V1 — formatting correction — 2026-12-03
+
+- FAIL: hosted CI 46984701585 passed lint and dependency installation, but
+  Ruff format rejected one parameterized test decorator. pytest was skipped.
+- CHANGE: apply the exact hosted formatting diff, without changing test
+  assertions, route policy, configuration or cost accounting.
+- PENDING: exact corrected head CI. No runtime integration or merge.
+  Independent fixture comparison can be developed on the qualified #223 base.
+
 ## Multi-model routing V1 — offline qualified route comparison — 2026-12-03
 
 - PASS: #230 head `54025df` completed [hosted CI 46955989075](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46955989075).
