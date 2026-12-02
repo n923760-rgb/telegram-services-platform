@@ -1,3 +1,24 @@
+## Presentation Layout V1 — shared geometry and five-card layout — 2026-12-02
+
+- FACT (operator-reported): isolated checkout of combined #223 head
+  `e708679ed5ddd5c3103f4521635b5bfc951e1fb2` passed locked Python 3.12
+  installation (77 packages), Ruff lint/format (707 files), 34 targeted
+  design/skill/evaluation tests, all three native reference cases and source
+  integrity. No production changes or live AI. Hosted CI remains absent;
+  full suite, provider, semantic, PDF visual and device reviews NOT_RUN.
+- CHANGE: use one card geometry source for native rendering and text
+  measurement; account for the actual 0.28-inch horizontal inset and bold
+  agenda text. Add a five-point arrangement with two paired rows and a
+  full-width fifth card. Preserve RTL order, existing protected-value fallback,
+  font minima and source text. No new AI call, customer option or dependency.
+- TESTS: add 18 parameterized checks for nonoverlap, bounds, mirrored five-card
+  ordering, native editability, protected-value fallback and unknown layouts.
+  Existing source-bound and readability checks are unchanged.
+- NOT RUN: new candidate tests locally; direct Git DNS unavailable. Isolated
+  targeted QA of the prior candidate supports development, not release approval.
+  Require full qualification, including #207 and actual rendering, before merge
+  to main or deployment. No pricing, provider or production changes.
+
 ## Professional Design V1 — CI scheduling follow-up — 2026-12-02
 
 - FACT: #225 is open, draft and mergeable, at `44bb596`; main remains
