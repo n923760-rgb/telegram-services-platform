@@ -288,7 +288,8 @@ def build(data: Deck, *, theme: str = DEFAULT_THEME) -> bytes:
         cover = layout.kind in {"cover", "agenda"}
         # Native fills keep every foreground item editable and require no image assets.
         slide.background.fill.solid()
-        slide.background.fill.fore_color.rgb = RGBColor.from_string(palette.cover if cover else palette.paper)
+        background = palette.cover if cover else palette.paper
+        slide.background.fill.fore_color.rgb = RGBColor.from_string(background)
         title_frame = _textbox(
             slide, "Slide title", 0.85, 1.55 if cover else 0.45, 11.6, 1.6 if cover else 1.3
         )
