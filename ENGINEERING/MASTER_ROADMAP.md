@@ -1,3 +1,17 @@
+## Combined presentation qualification — operator formatting follow-up — 2026-12-02
+
+- FACT (operator-reported): isolated candidate `63eae01` fetched, Python
+  3.12.3 locked environment installed 77 packages and Ruff lint passed.
+  Ruff format rejected one assertion wrapping in
+  tests/test_pptx_native_charts_unit.py (709 other files already formatted).
+  The command stopped before pytest and the evaluation baseline.
+- CHANGE: apply exactly the reported formatting diff; no assertion or
+  runtime logic changes. Reuse the isolated checkout and locked environment
+  after verifying the new head, unchanged dependency files and clean source.
+- PENDING: corrected candidate lint, format, combined tests and reference
+  baseline. Full CI and actual PDF/device/provider qualification remain gates.
+  No service activation, merge or deployment authorized.
+
 ## Combined presentation qualification — 2026-12-02
 
 - FACT: #226 and #227 were separately merged into draft #223, now at
