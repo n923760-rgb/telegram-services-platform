@@ -114,9 +114,7 @@ def test_duplicate_profile_ids_are_rejected_before_estimation():
     baseline.provider.upper_bound.assert_not_called()
 
 
-@pytest.mark.parametrize(
-    "overrides", [{"phase": "other"}, {"operation": "other"}, {"task_id": ""}]
-)
+@pytest.mark.parametrize("overrides", [{"phase": "other"}, {"operation": "other"}, {"task_id": ""}])
 def test_invalid_request_rejected_before_estimation(overrides):
     baseline = profile("baseline", Decimal("0.12"))
     with pytest.raises(ValueError, match="invalid routing request"):
