@@ -1,3 +1,24 @@
+## Combined presentation qualification — 2026-12-02
+
+- FACT: #226 and #227 were separately merged into draft #223, now at
+  `bf85003a8c089d337188b7bcbaf0674abd0ee79a`. main remains `ab0defd`.
+- FAIL: hosted #226 verification [46937285986](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46937285986):
+  locked install and lint passed; format rejected one CardFrame call in
+  app/builders/pptx_layout.py. pytest and subsequent checks were skipped.
+- CHANGE: apply exactly the diagnostic formatting on a separate repair branch.
+  No logic, tests, workflow, dependency, pricing or production changes.
+- LOCAL API SMOKE: Python 3.13.5 / python-pptx 1.0.2 serialized and reopened
+  a synthetic horizontal chart with reversed category axis, 0.00 data-label
+  format, native fill and two embedded workbook rows; text IDs 00123/00017
+  and amounts 125.50/28.75 retained their associations and workbook formats.
+  This is an API prototype only, not execution of repository tests.
+- PENDING: isolated Python 3.12 QA of exact corrected combined candidate,
+  including prior presentation checks, new layout and chart tests, native
+  reference evaluation, Ruff lint and formatting. Full hosted CI, actual
+  PDF/Office/device qualification, provider review and #207 remain required.
+  Do not integrate chart preview into service or extend the dependency stack
+  before these targeted checks pass. No merge or deployment in this round.
+
 ## Presentation Layout V1 — shared geometry and five-card layout — 2026-12-02
 
 - FACT (operator-reported): isolated checkout of combined #223 head
