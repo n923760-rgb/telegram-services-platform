@@ -1,3 +1,25 @@
+## Arabic PDF text-layer diagnostic — 2026-12-02
+
+- FACT: #221 V2 architecture documentation and stacked #216–#220 passed hosted
+  CI; all remain unmerged. #207 and live-provider/device qualification remain open.
+- REPRODUCED independently: a synthetic four-paragraph RTL DOCX with diacritics,
+  negation, amount, deadline, bracketed reference and contact was exported locally
+  with LibreOffice 25.2.3.2 using DejaVu Sans, Noto Naskh Arabic and Noto Sans
+  Arabic. Default, tagged and PDF/UA exports (nine combinations) all retained
+  text-layer defects in pypdf and Poppler 25.06.0. This was a simplified DOCX
+  fixture, not the actual platform worker; no visual qualification is inferred.
+- CHANGE: add operator-only `python -m app.ops.pdf_text_probe` using the actual
+  typed Word/PDF renderer and both pypdf and platform visitor extraction. Check
+  whole synthetic records exactly once in source order, allowing only canonical
+  Unicode normalization and whitespace wrapping. English control and Arabic
+  mixed cases; nonzero exit if either reader fails. No customer data, AI, DB,
+  provider calls or persistent artifacts. Pure diagnostic regression tests
+  cover missing negation, duplicates, order, diacritics and protected values.
+- NOT RUN: full repository and worker probe locally (Git clone DNS blocked);
+  exact-head hosted tests and qualified-worker probe required. Diagnostic is
+  not a text-layer repair or a release gate waiver. Existing PDF conversion
+  restrictions, pricing, activation, financial and production policy unchanged.
+
 ## Saudi riyal amounts in Arabic PDFs — 2026-12-02
 
 - REPRODUCED: Arabic PDF rendering placed `SAR` before an amount and could put its minus sign after the digits.
