@@ -21,11 +21,8 @@ def database():
 
 
 @pytest.mark.parametrize("template", [False, True])
-@pytest.mark.parametrize(
-    ("theme", "palette"),
-    [("modern", "evergreen"), ("classic", "executive"), ("editorial", "editorial")],
-)
-def test_word_theme_preserves_editable_table_and_arabic_header(template, theme, palette):
+@pytest.mark.parametrize("theme", ["modern", "classic", "editorial"])
+def test_word_theme_preserves_editable_table_and_arabic_header(template, theme):
     columns = ["المعرف", "المبلغ"]
     rows = [["00123", "125.50"], ["00017", "28.75"]]
     source = WordDocument(
@@ -36,7 +33,8 @@ def test_word_theme_preserves_editable_table_and_arabic_header(template, theme, 
     snapshot = source.model_dump()
     native = Document(BytesIO(word.build(source, professional_template=template)))
     table = native.tables[0]
-    colors = get_theme(palette)
+    names = {"modern": "evergreen", "classic": "executive", "editorial": "editorial"}
+    colors = get_theme(names[theme])
     assert [[cell.text for cell in row.cells] for row in table.rows] == [columns, *rows]
     for index, row in enumerate(table.rows):
         background = (
@@ -49,7 +47,7 @@ def test_word_theme_preserves_editable_table_and_arabic_header(template, theme, 
                 assert run.font.size == Pt(10)
                 assert str(run.font.color.rgb) == (colors.cover_text if index == 0 else colors.dark)
                 assert run._r.rPr.find(qn("w:szCs")).get(qn("w:val")) == "20"
-                assert run._r.rPr.find(qn("w:bCs")).get(qn("w:val")) == ("1" if index == 0 else "0")
+                assert run.font.cs_bold is (index == 0)
     assert table.rows[0]._tr.trPr.find(qn("w:tblHeader")) is not None
     assert source.model_dump() == snapshot
 
