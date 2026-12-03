@@ -66,13 +66,17 @@ def test_native_analysis_retains_source_and_exact_group_associations(language):
 )
 def test_invalid_numeric_values_reject_entire_analysis(value):
     with pytest.raises(ValueError):
-        summarize(["Group", "Amount"], [["A", value]], category_column="Group", value_column="Amount")
+        summarize(
+            ["Group", "Amount"], [["A", value]], category_column="Group", value_column="Amount"
+        )
 
 
 @pytest.mark.parametrize("label", ["", " A", "=1+1", "A\u202e", "A\nB", "x" * 41])
 def test_invalid_group_labels_fail_closed(label):
     with pytest.raises(ValueError):
-        summarize(["Group", "Amount"], [[label, "1"]], category_column="Group", value_column="Amount")
+        summarize(
+            ["Group", "Amount"], [[label, "1"]], category_column="Group", value_column="Amount"
+        )
 
 
 @pytest.mark.parametrize("category,value", [("Group", "Group"), ("Unknown", "Amount")])
