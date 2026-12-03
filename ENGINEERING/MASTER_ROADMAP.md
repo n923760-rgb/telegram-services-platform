@@ -1,3 +1,31 @@
+## Business documents V1 — quotation and proposal foundation — 2026-12-03
+
+- PASS: corrected #234 head `ccbc96d`, hosted CI 47091105734:
+  4355 tests and 15 subtests passed, one warning. Mini App #235 head
+  `dc63255` hosted CI 47091484374 also passed; actual browser acceptance
+  is still required. Both are independent drafts, not deployed.
+- BASE: qualified #223 head `7b858d858bd63ca13bbd9ad901aac8fbd9867c36`.
+- CHANGE: typed Arabic/English quotation and business proposal plans
+  reuse the existing native Word renderer and professional table design.
+  Quotation retains supplied parties, reference, issue date, optional
+  validity and terms. Explicit quantities and two-decimal SAR strings;
+  integer halala multiplication/addition, no automatic tax or fees.
+  Document explicitly distinguishes a quotation from a tax invoice.
+  Proposal renders supplied objective, deliverables, optional exclusions,
+  schedule and terms without inventing commitments. Both revalidate
+  inputs before planning and preserve native editable document structure.
+- TESTS: add 25 targeted cases for native DOCX source and row fidelity,
+  exact totals, strict quantities/prices/dates, missing or unsupported
+  inputs and optional sections. Tests NOT_RUN here. Require exact-head CI
+  and real DOCX/PDF visual and mobile review.
+- SCOPE: builder foundation only, not registered or enabled services.
+  No fabricated tax/legal claims, invoice compliance promises, AI calls,
+  new dependencies, prices or financial policy changes.
+  Next: reviewed customer input contract, default-disabled plugin,
+  delivery/credit failure tests and portfolio qualification. Reconcile
+  pending #230/#231/#232/#234/#235 and roadmap entries before integration.
+  No merge or production deployment.
+
 ## Office professional tables V1 — parallel Word/Excel improvement — 2026-12-03
 
 - PASS: #230 visual probe 46955989075, #231 corrected routing 46993499615,
