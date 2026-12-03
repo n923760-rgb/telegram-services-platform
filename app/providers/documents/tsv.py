@@ -21,6 +21,7 @@ def parse(data: bytes) -> Recognition:
         if not required.issubset(rows.fieldnames or []):
             raise ValueError
         lines, words, previous = [], [], None
+        closed_lines = set()
         weighted, length, text_length = 0.0, 0, 0
         for index, row in enumerate(rows):
             if index >= 25000 or None in row or any(row[key] is None for key in required):
@@ -42,6 +43,9 @@ def parse(data: bytes) -> Recognition:
             if any(part < 1 for part in position):
                 raise ValueError
             if previous is not None and position != previous:
+                closed_lines.add(previous)
+                if position in closed_lines:
+                    raise ValueError("noncontiguous OCR line")
                 lines.append(" ".join(words))
                 words = []
             words.append(word)
