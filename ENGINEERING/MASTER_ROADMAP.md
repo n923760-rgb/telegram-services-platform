@@ -1,3 +1,23 @@
+## Professional business catalog V1 — reports, profiles and price lists — 2026-12-03
+
+- BASE: #223 head `9512ca68bf4c0654f30bf7f154bcdee813690533` passed CI
+  47097734091. #237 service pilot failed three lifecycle setup checks
+  (4389 passed); corrected test fixture scope separately, retest pending.
+- CHANGE: three bounded native Word plans reuse business source validation
+  and approved design. Reports keep supplied section order, paragraphs
+  and recommendations. Company profiles keep supplied overview, offerings,
+  optional credentials and contacts. Grouped price lists retain each
+  item, optional description and explicit two-decimal SAR price, including
+  zero; no inferred taxes, discounts, totals or claims.
+- TESTS: 15 new cases for Arabic/English labels, native document/table
+  readback, source immutability, missing optional claims, malformed prices,
+  empty groups, mutated source and control-character rejection.
+- SCOPE: internal builders only; no new service registration, pricing,
+  provider calls, dependencies or public activation. New tests NOT_RUN
+  here. Require exact-head CI, visual review, and customer intake/delivery
+  qualification. Price lists can support food menus but are not a fully
+  designed digital menu or publishing service. No merge or deploy.
+
 ## Business documents V1 — quotation and proposal foundation — 2026-12-03
 
 - PASS: corrected #234 head `ccbc96d`, hosted CI 47091105734:
