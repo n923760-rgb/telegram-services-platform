@@ -51,7 +51,7 @@ def test_native_analysis_retains_source_and_exact_group_associations(language):
     assert len(sheet._charts) == 1
     series = sheet._charts[0].series[0]
     assert series.val.numRef.f == "'Analysis'!$C$4:$C$5"
-    assert series.cat.numRef.f == "'Analysis'!$A$4:$A$5"
+    assert series.cat.strRef.f == "'Analysis'!$A$4:$A$5"
     assert not any(
         cell.data_type == "f" or cell.hyperlink for tab in book for row in tab for cell in row
     )
