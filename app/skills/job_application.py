@@ -78,9 +78,7 @@ def build(data: Application) -> ApplicationKit:
     labels = ("الجهة", "الوظيفة", "المرجع") if ar else ("Employer", "Position", "Reference")
     identity = [
         f"{label}: {value}"
-        for label, value in zip(
-            labels, (data.employer, data.position, data.reference), strict=True
-        )
+        for label, value in zip(labels, (data.employer, data.position, data.reference), strict=True)
         if value is not None
     ]
     evidence = [source[key]["text"] for key in data.evidence_ids]
