@@ -142,7 +142,9 @@ def build(data: Document, *, include_title: bool = True) -> bytes:
     )
     normal_ltr = ParagraphStyle("NormalLTR", parent=normal_rtl, alignment=TA_LEFT)
 
-    width = A4[0] - 84
+    # SimpleDocTemplate uses a Frame with six-point padding on both sides.
+    # Measure against its actual content width to avoid a second visual wrap.
+    width = doc.width - 12
     story = []
     if include_title:
         rtl = _reading_rtl(data.title)

@@ -83,11 +83,13 @@ async def test_send_retry_uses_cached_enhanced_files(tmp_path, monkeypatch, old_
             cached = dict(order.result)
             cached["artifacts"] = [cached["artifacts"][2], *cached["artifacts"][:2]]
             order.result = cached
-    monkeypatch.setattr(document_image, "build", lambda *args: pytest.fail("No second enhancement"))
+    monkeypatch.setattr(
+        document_image, "build_candidates", lambda *args: pytest.fail("No second enhancement")
+    )
     # Service imports the builder callable directly; also replace that binding.
     from app.services.document_image_enhancement import service
 
-    monkeypatch.setattr(service, "build", document_image.build)
+    monkeypatch.setattr(service, "build_candidates", document_image.build_candidates)
     delivery.send = send
     await execute_job({"delivery": delivery}, str(jid))
     assert len(delivery.files) == 3
