@@ -1,7 +1,7 @@
 import asyncio
 from decimal import Decimal
 
-from app.builders.document_image import build
+from app.builders.document_image import build_candidates
 from app.core.i18n import tr, translations
 from app.files.validation import image
 from app.services.base import BaseService, InputField, InputSchema, Result, ServiceError
@@ -43,8 +43,9 @@ class DocumentImageEnhancement(BaseService):
                 raise ServiceError("input_invalid") from None
             raise
         try:
-            extension, mime, contrast, contrast_comparison = await asyncio.to_thread(build, source)
-            _, _, sharpen, sharpen_comparison = await asyncio.to_thread(build, source, "sharpen")
+            extension, mime, contrast, contrast_comparison, sharpen, sharpen_comparison = (
+                await asyncio.to_thread(build_candidates, source)
+            )
         except (ValueError, KeyError):
             raise ServiceError("input_invalid") from None
         if self.runtime.ai is None:
