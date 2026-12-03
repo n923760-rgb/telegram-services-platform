@@ -1,3 +1,28 @@
+## Native data analysis V1 — explicit grouping and editable workbook — 2026-12-03
+
+- BASE: #223 `9512ca68bf4c0654f30bf7f154bcdee813690533` passed
+  CI 47097734091. #237 fixture correction under CI. #238 lint passed,
+  stopped at two Ruff formatting differences, corrected separately.
+- CHANGE: extend the existing CSV review workbook with an Analysis sheet.
+  Explicit exact category/value columns; 1–500 records and up to 12 groups.
+  Canonical signed decimals with at most eight integer and three fractional
+  digits, summed exactly as integer thousandths. Reject missing/ambiguous
+  values and excess groups rather than silently dropping records.
+  Keep complete literal Source/Data and existing Review/Columns sheets,
+  first-seen grouping order, count and total; use native chart references
+  with string category labels so leading-zero identifiers remain labels.
+  Calculated totals are a static snapshot, not automatically recalculated.
+- TESTS: 22 focused cases for workbook readback, exact arithmetic, negative
+  and zero values, literal source safety, chart associations, invalid
+  columns/values and group limits. Actual project tests NOT_RUN here.
+  Independent openpyxl API smoke confirmed string category references
+  and numeric values survive native workbook save/reopen.
+- SCOPE: internal builder only, validated CSV records; arbitrary uploaded
+  XLSX ingestion, semantic analysis, richer dashboards and public intake
+  remain future work. No provider calls, new dependencies, activation,
+  price or financial changes. Require exact-head CI and native app review.
+  No merge or production deployment.
+
 ## Business documents V1 — quotation and proposal foundation — 2026-12-03
 
 - PASS: corrected #234 head `ccbc96d`, hosted CI 47091105734:
