@@ -2,7 +2,9 @@
 
 import asyncio
 import json
+from io import BytesIO
 
+from docx import Document as OpenWord
 from reportlab.lib.pagesizes import A4
 
 from app.builders.pdf import build as build_pdf
@@ -27,15 +29,16 @@ async def probe(*, renderer=None) -> dict:
     }
     renderer = renderer if renderer is not None else LibreOfficeDocuments()
     paired = await renderer.word_pdf(WordDocument.model_validate(source))
+    section = OpenWord(BytesIO(paired.docx)).sections[0]
     reports = {}
-    for kind, pdf in (
-        ("native_pdf", build_pdf(Document.model_validate(source))),
-        ("word_pdf", paired.pdf),
+    for kind, pdf, ratio in (
+        ("native_pdf", build_pdf(Document.model_validate(source)), A4[0] / A4[1]),
+        ("word_pdf", paired.pdf, section.page_width / section.page_height),
     ):
         reports[kind] = await inspect_document_pages(
             pdf,
             expected_pages=1,
-            expected_ratio=A4[0] / A4[1],
+            expected_ratio=ratio,
             exclude_footer=True,
         )
     return {
