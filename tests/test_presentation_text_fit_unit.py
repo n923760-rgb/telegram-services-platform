@@ -64,7 +64,9 @@ def test_shortened_native_frames_report_overflow(name, slide):
 
 def test_excessive_margins_report_invalid_area():
     data = mutate(
-        deck_bytes(), "Slide title", lambda shape: setattr(shape.text_frame, "margin_left", Inches(12))
+        deck_bytes(),
+        "Slide title",
+        lambda shape: setattr(shape.text_frame, "margin_left", Inches(12)),
     )
     report = inspect_text_fit(data)
     assert report["issues"][0]["code"] == "invalid_text_area"
@@ -86,3 +88,12 @@ def test_large_line_spacing_is_detected():
     report = inspect_text_fit(mutate(deck_bytes(), "Slide title", change))
     assert not report["passed"]
     assert report["issues"][0]["code"] == "estimated_text_overflow"
+
+
+def test_narrowed_body_requires_more_lines():
+    data = mutate(
+        deck_bytes(), "Slide content", lambda shape: setattr(shape, "width", Inches(0.4))
+    )
+    report = inspect_text_fit(data)
+    assert not report["passed"]
+    assert any(issue["code"] == "estimated_text_overflow" for issue in report["issues"])
