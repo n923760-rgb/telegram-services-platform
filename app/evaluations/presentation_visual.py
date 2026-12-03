@@ -7,14 +7,11 @@ Never use these helpers as an uploaded-document security boundary.
 from io import BytesIO
 from itertools import combinations
 
-from PIL import Image
 from pptx import Presentation
-from pypdf import PdfReader, PdfWriter
 
 from app.builders.quality import validate
-from app.providers.documents.previews import PdfPreviews
-
-MAX_PROBE_PAGES = 6
+from app.evaluations.document_visual import inspect_document_pages
+from app.evaluations.document_visual import raster_has_variation as raster_has_variation
 
 
 def inspect_geometry(data: bytes) -> dict:
@@ -55,45 +52,6 @@ def inspect_geometry(data: bytes) -> dict:
     }
 
 
-def raster_has_variation(png: bytes) -> bool:
-    """Catch uniform or nearly uniform pages, regardless of background color."""
-    if not isinstance(png, bytes) or not 0 < len(png) <= 3 * 1024 * 1024:
-        raise ValueError("invalid diagnostic image")
-    with Image.open(BytesIO(png)) as image:
-        if image.format != "PNG" or not (1 <= image.width <= 960 and 1 <= image.height <= 1440):
-            raise ValueError("invalid diagnostic image")
-        extrema = image.convert("RGB").getextrema()
-    return any(high - low > 8 for low, high in extrema)
-
-
 async def inspect_pdf_pages(pdf: bytes, *, expected_pages: int) -> dict:
-    """Inspect at most six generated pages using the existing bounded rasterizer."""
-    if type(expected_pages) is not int or not 1 <= expected_pages <= MAX_PROBE_PAGES:
-        raise ValueError("diagnostic page limit")
-    reader = PdfReader(BytesIO(validate(pdf, "pdf")), strict=True)
-    if len(reader.pages) != expected_pages:
-        return {
-            "pages": len(reader.pages),
-            "issues": [{"code": "page_count"}],
-            "passed": False,
-            "human_review": "NOT_RUN",
-        }
-    issues = []
-    previews = PdfPreviews()
-    for index, page in enumerate(reader.pages, 1):
-        ratio = float(page.mediabox.width) / float(page.mediabox.height)
-        if abs(ratio - 16 / 9) > 0.02 or page.rotation % 360:
-            issues.append({"page": index, "code": "page_geometry"})
-        writer = PdfWriter()
-        writer.add_page(page)
-        stream = BytesIO()
-        writer.write(stream)
-        preview = await previews.first_page(stream.getvalue())
-        if not raster_has_variation(preview.png):
-            issues.append({"page": index, "code": "near_uniform_raster"})
-    return {
-        "pages": len(reader.pages),
-        "issues": issues,
-        "passed": not issues,
-        "human_review": "NOT_RUN",
-    }
+    """Preserve the presentation-specific 16:9 diagnostic contract."""
+    return await inspect_document_pages(pdf, expected_pages=expected_pages, expected_ratio=16 / 9)
