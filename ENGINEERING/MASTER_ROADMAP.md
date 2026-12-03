@@ -1,3 +1,22 @@
+## Document Quality Engine V3 — native chart source readback — 2026-12-04
+
+- BASE: qualified #242 head `6eec6d2`, CI 47139857907 PASS.
+  #245 V1 remains in CI; #246 V2 formatting failure corrected separately.
+- CHANGE: compare a builder-owned single-series native chart preview with
+  its explicitly selected source table. Check chart type, series, cached
+  categories/values, exact reference ranges and editable embedded workbook
+  (literal labels, numeric types/values/precision and dimensions).
+  Report issue codes only; preserve original deck and source rows.
+- TESTS: eight cases for valid Arabic labels/leading-zero IDs, divergent
+  cached categories/values/references and workbook labels/values/formulas/
+  header. Independent local python-pptx/openpyxl API smoke PASS, including
+  unchanged cached values after embedded workbook formula mutation.
+  New exact repository tests NOT_RUN locally; hosted CI pending.
+- LIMIT: native chart preview only; no rendered label fit or chart visual
+  qualification, no arbitrary workbook ingestion, no new runtime gate.
+  Word/Excel table width and chart rendering remain separate follow-ups.
+  No new dependencies, AI calls, merge, activation or deployment.
+
 ## December integrated qualification candidate — 2026-12-03
 
 - BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
