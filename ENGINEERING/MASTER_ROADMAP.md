@@ -1,3 +1,21 @@
+## Mini App browser gate — fixture route correction — 2026-12-04
+
+- FAIL: #243 exact head `f4963cd`, CI 47151210618: existing full
+  Python/native job passed; Chromium installed and launched, but catalog
+  scenario failed at the synthetic route allowlist (unexpected miniapp.test
+  request). Order-tracking scenario was skipped after the failure.
+- SOURCE FINDING: index.html loads /miniapp/publications.js, absent from
+  the synthetic fixture allowlist. Add exactly that asset; bind mocked API
+  and static paths to the synthetic HTTPS origin, and restrict Telegram
+  script interception to its declared URL. Keep unexpected requests failing.
+  No application behavior or existing assertions removed.
+- PASS: independent #244 exact head `d152a45`, CI 47152344793:
+  4521 tests, 15 subtests, one warning. PDF text-layer issue #207 remains open.
+- PENDING: new #243 exact-head browser/full CI. The original log did not
+  include the request path, so the identified missing asset is a likely
+  cause, not a confirmed sole cause. No real Telegram or device acceptance,
+  merge, deployment, activation or price change.
+
 ## Integrated qualification — automated Mini App browser gate — 2026-12-03
 
 - BASE: PR #242 exact head `6eec6d20e05a5460522f47b6c77eaa062701a3a8`,
