@@ -1,3 +1,28 @@
+## Native document quality V1 — parallel PDF/OCR/image improvement — 2026-12-03
+
+- PASS: #233 head `2fbf9ed` completed [CI 47026044668](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/47026044668).
+  Full pytest: 4350 passed, 15 subtests passed, 1 warning. Separately merged
+  into #223 at `7b858d858bd63ca13bbd9ad901aac8fbd9867c36`; compare confirms
+  identical files. Exact combined CI 47086607081 was in progress. Main unchanged.
+- PDF: measure native text wrapping against SimpleDocTemplate frame content
+  width, including its two six-point internal paddings, for all text roles.
+  Keep existing shaping, protected tokens and source content. This is not
+  a solution to the Arabic PDF text layer issue #207.
+- OCR: reject a noncontiguous reappearance of a TSV line identifier instead
+  of silently emitting separated fragments as duplicate lines. Retain engine
+  ordering, confidence thresholds, size limits and existing review/fallback.
+- IMAGE: reuse one validated pixel source for contrast and sharpen candidates
+  in a single native preparation call; keep public builder compatibility,
+  output bytes, evidence order, original source delivery and AI review policy.
+  Calculate validation luminance extrema from one conversion.
+- TESTS: five focused regression cases for actual PDF wrap width, OCR line
+  integrity, and equivalence of both enhancement candidates with one source
+  decode. Adapt cached-delivery regression to guard the new builder binding.
+- PENDING: new candidate tests NOT_RUN here; exact-head CI, native OCR and
+  PDF rendering regression, representative visual/device/provider acceptance.
+  No new dependencies, model calls, price, contract or activation changes.
+  No merge or production deployment. Reconcile pending #230/#231/#232.
+
 ## Office professional tables V1 — parallel Word/Excel improvement — 2026-12-03
 
 - PASS: #230 visual probe 46955989075, #231 corrected routing 46993499615,
