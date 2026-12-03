@@ -65,9 +65,8 @@ async def inspect_document_pages(
     previews = PdfPreviews()
     for index, page in enumerate(reader.pages, 1):
         ratio = float(page.mediabox.width) / float(page.mediabox.height)
-        if page.rotation % 360 or (
-            expected_ratio is not None and abs(ratio - expected_ratio) > 0.02
-        ):
+        wrong_ratio = expected_ratio is not None and abs(ratio - expected_ratio) > 0.02
+        if page.rotation % 360 or wrong_ratio:
             issues.append({"page": index, "code": "page_geometry"})
         writer = PdfWriter()
         writer.add_page(page)
