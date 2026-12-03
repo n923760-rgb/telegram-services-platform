@@ -1,3 +1,30 @@
+## Training kit V1 — native role-separated learning materials — 2026-12-03
+
+- BASE: qualified #223 head `9512ca68bf4c0654f30bf7f154bcdee813690533`.
+  #237 exact corrected head passed CI 47101864533; #238 exact corrected
+  head passed CI 47102857611. #239 exact corrected head passed CI
+  47105211747: 4397 tests, 15 subtests, one warning.
+  #240 stopped at one Ruff formatting difference; corrected at
+  `58ca7b34d59f74e9ef3624615dfcf297d43888b7`, CI 47115621156 pending.
+- CHANGE: internal typed training kit composes editable trainer guide,
+  learner guide and PowerPoint plan from explicitly supplied audience,
+  objectives, lesson points, exercises and optional assessments.
+  Bound lessons and assessment counts, source size and slide text.
+  Dedicated answer and trainer-note fields render only in trainer guide;
+  learner receives exercises and questions, and deck receives objectives
+  and lesson points. No generated answers, inferred content or translation.
+  This is role-specific composition, not a security classification of
+  arbitrary text copied by the caller into public fields.
+- TESTS: 13 targeted cases for native DOCX/PPTX readback, source fidelity,
+  lesson order, separation of dedicated trainer-only fields, missing
+  assessments, malformed and mutated inputs. New tests NOT_RUN here.
+- SCOPE: internal plans only; no registered service, provider requests,
+  dependencies, prices, activation or production changes. Require CI,
+  native layout review and safe separate delivery before service promotion.
+- NEXT: prioritize reconciliation of independently qualified branches
+  and shared roadmap entries; combined release-candidate verification
+  before further expansion. No merge or deployment in this round.
+
 ## Business documents V1 — quotation and proposal foundation — 2026-12-03
 
 - PASS: corrected #234 head `ccbc96d`, hosted CI 47091105734:
