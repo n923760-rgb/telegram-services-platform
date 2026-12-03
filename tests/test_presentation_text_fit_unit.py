@@ -91,9 +91,7 @@ def test_large_line_spacing_is_detected():
 
 
 def test_narrowed_body_requires_more_lines():
-    data = mutate(
-        deck_bytes(), "Slide content", lambda shape: setattr(shape, "width", Inches(0.4))
-    )
+    data = mutate(deck_bytes(), "Slide content", lambda shape: setattr(shape, "width", Inches(0.4)))
     report = inspect_text_fit(data)
     assert not report["passed"]
     assert any(issue["code"] == "estimated_text_overflow" for issue in report["issues"])
