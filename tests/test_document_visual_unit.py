@@ -7,6 +7,8 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 
 from app.evaluations.document_visual import inspect_document_pages
+from app.ops.document_visual_probe import probe
+from tests.word_pdf_fixtures import renderer
 
 
 @pytest.fixture(autouse=True)
@@ -66,3 +68,12 @@ async def test_wrong_document_ratio_reports_geometry():
 async def test_invalid_document_ratio_is_rejected(ratio):
     with pytest.raises(ValueError, match="diagnostic page ratio"):
         await inspect_document_pages(fixture_pdf(True), expected_pages=1, expected_ratio=ratio)
+
+
+async def test_real_builder_exports_use_shared_visual_diagnostics():
+    result = await probe(renderer=renderer())
+    assert result["passed"]
+    assert set(result["documents"]) == {"native_pdf", "word_pdf"}
+    assert all(item["pages"] == 1 for item in result["documents"].values())
+    for review in ("human_review", "text_layer_review", "table_review", "device_review"):
+        assert result[review] == "NOT_RUN"
