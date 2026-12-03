@@ -1,3 +1,24 @@
+## PDF text-layer engine comparison — 2026-12-03
+
+- BASE: qualified integrated #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent of browser draft #243 (CI 47151210618 in progress).
+- LOCAL EXPERIMENT: synthetic RTL DOCX exported with local LibreOffice.
+  pypdf omitted Arabic words and misplaced a diacritic; PDFium retained
+  more words but reversed dates, bracket order and email domain components.
+  Poppler also reordered mixed-direction tokens. This independent fixture
+  is not execution of the project's locked renderer or a production sample.
+- CHANGE: extend the existing #207 synthetic operator probe to compare the
+  already installed PDFium engine against pypdf and the platform visitor.
+  Bound PDF bytes, pages and extracted characters, close native handles,
+  check identical whole-record fidelity for each engine, never auto-select
+  or repair extracted text. Add real English multi-page readback and limit
+  checks. No dependency or runtime service change; keep the existing
+  lossy marked-Arabic rejection guard.
+- NOT RUN: new project tests and exact worker probe locally (Git DNS blocked).
+  Require hosted CI, reproducible worker evidence and native viewer checks.
+  Issue #207 remains open; no claim of corrected PDF search/copy or release
+  readiness. No provider requests, service activation, merge or deployment.
+
 ## December integrated qualification candidate — 2026-12-03
 
 - BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
