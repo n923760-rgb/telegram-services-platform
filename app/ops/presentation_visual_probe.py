@@ -5,6 +5,8 @@ import json
 
 from app.builders.schema import Deck
 from app.evaluations.presentation import inspect_native
+from app.evaluations.presentation_chart import inspect_chart_source
+from app.evaluations.presentation_design_quality import inspect_design
 from app.evaluations.presentation_text_fit import inspect_text_fit
 from app.evaluations.presentation_visual import inspect_geometry, inspect_pdf_pages
 from app.providers.documents.libreoffice import LibreOfficeDocuments
@@ -47,6 +49,13 @@ async def probe(*, renderer=None) -> dict:
             "estimated_text_fit": inspect_text_fit(result.presentation),
             "native_source_preserved": inspect_native(deck, result.presentation),
             "chart_geometry": inspect_geometry(result.chart_preview),
+            "design_quality": inspect_design(result.presentation, theme=result.theme),
+            "chart_source": inspect_chart_source(
+                deck.slides[2].table,
+                result.chart_preview,
+                category_column="المعرف",
+                value_column="المبلغ",
+            ),
         }
     renderer = renderer if renderer is not None else LibreOfficeDocuments()
     exported = await renderer.deck_pdf(deck)
