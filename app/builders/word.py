@@ -196,11 +196,11 @@ def _table(doc, data: WordTable, *, palette: Theme | None = None):
             run.bold = index == 0
             # Explicit complex-script sizes and weight keep Arabic headers at
             # the same native typography as Latin text.
+            run.font.cs_bold = index == 0
             properties = run._r.get_or_add_rPr()
-            for tag, value in (("szCs", "20"), ("bCs", "1" if index == 0 else "0")):
-                element = OxmlElement("w:" + tag)
-                element.set(qn("w:val"), value)
-                properties.append(element)
+            size = OxmlElement("w:szCs")
+            size.set(qn("w:val"), "20")
+            properties.insert_element_before(size, "w:highlight", "w:u", "w:rtl")
             paragraph.paragraph_format.space_after = Pt(2)
             paragraph.paragraph_format.space_before = Pt(2)
             paragraph.paragraph_format.keep_with_next = index == 0
