@@ -1,3 +1,26 @@
+## Job application kit V1 — literal source-bound documents — 2026-12-03
+
+- BASE: qualified #223 head `9512ca68bf4c0654f30bf7f154bcdee813690533`.
+  #237 corrected test code head `60e5bbc` passed CI 47101781760:
+  4392 tests, 15 subtests, one warning. Later documentation head CI pending.
+  #238 formatting-corrected head under CI; #239 exact Ruff diff applied.
+- CHANGE: bounded internal job-application composition using existing
+  validated CV inputs, section order, localized headings and native resume
+  layout. Return three typed Word plans: literal CV, cover letter using
+  explicitly selected career source IDs, and interview preparation prompts
+  from supplied role requirements. Preserve source facts and optional
+  motivation; never turn requirements into candidate qualifications,
+  invent answers or calculate a suitability/ATS score. No translation.
+- TESTS: 12 cases for Arabic/English native documents, exact selected
+  evidence, omission of missing experience, privacy of contacts in
+  companion plans, invalid references, mutated input and language limits.
+  New candidate tests NOT_RUN here.
+- SCOPE: single-language internal pilot, not a new registered service
+  or replacement for existing AI CV formatting. No provider requests,
+  new dependencies, price or activation changes. Require exact-head CI,
+  actual DOCX/PDF and mobile review, then intake and delivery qualification.
+  No merge or deploy; reconcile independent drafts before release.
+
 ## Business documents V1 — quotation and proposal foundation — 2026-12-03
 
 - PASS: corrected #234 head `ccbc96d`, hosted CI 47091105734:
