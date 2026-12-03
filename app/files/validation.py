@@ -43,10 +43,8 @@ def image_pixels(data: bytes, max_bytes: int, *, max_side: int = 1024) -> Image.
                     picture.paste(transparent, mask=transparent.getchannel("A"))
                 else:
                     picture = picture.convert("RGB")
-                if (
-                    max(picture.convert("L").getextrema()) - min(picture.convert("L").getextrema())
-                    < 3
-                ):
+                dark, light = picture.convert("L").getextrema()
+                if light - dark < 3:
                     raise ServiceError("image_unclear")
                 picture.thumbnail((max_side, max_side))
                 picture.info.clear()
