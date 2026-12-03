@@ -11,6 +11,7 @@
   let orderFilter = "all";
   let category = null;
   let query = "";
+  let availableOnly = false;
   let selectedService = null;
   let noticeKey = "loading";
   let loading = false;
@@ -123,6 +124,9 @@
       noResults: "لم نجد خدمة مطابقة",
       trySearch: "جرّب كلمة أخرى، أو ابحث في جميع الأقسام.",
       searchAll: "البحث في جميع الخدمات",
+      availableOnly: "المتاحة الآن فقط",
+      noAvailable: "لا توجد خدمات متاحة ضمن هذه النتائج",
+      showAll: "عرض الخدمات المتوقفة أيضًا",
       noServices: "لا توجد خدمات متاحة حاليًا",
       history: "آخر طلباتك",
       latestOrder: "آخر طلب",
@@ -230,6 +234,9 @@
       noResults: "No matching services",
       trySearch: "Try another word, or search every category.",
       searchAll: "Search all services",
+      availableOnly: "Available now only",
+      noAvailable: "No available services in these results",
+      showAll: "Include temporarily paused services",
       noServices: "No services are currently available",
       history: "Recent orders",
       latestOrder: "Latest order",
@@ -392,7 +399,9 @@
   }
   function matchingServices() {
     const eligible = data.services.filter(
-      (service) => !category || category === "all" || groupFor(service).key === category,
+      (service) =>
+        (!category || category === "all" || groupFor(service).key === category) &&
+        (!availableOnly || !service.ai_unavailable),
     );
     const term = normalize(query);
     if (!term) return eligible;
@@ -404,7 +413,8 @@
         const searchable = title + " " + normalize([
           service.description_ar,
           service.description_en,
-          t(groupFor(service).key),
+          words.ar[groupFor(service).key],
+          words.en[groupFor(service).key],
         ].join(" "));
         if (!tokens.every((token) => searchable.includes(token))) return { service, rank: 0 };
         const rank = titles.includes(term) ? 3 : tokens.every((token) => title.includes(token)) ? 2 : 1;
@@ -480,6 +490,7 @@
     const previous = category;
     category = null;
     query = "";
+    availableOnly = false;
     render();
     const item = Array.from(screen.querySelectorAll("[data-group]")).find(
       function (node) {
@@ -564,10 +575,11 @@
     card.append(copy, icon("arrow", "forward"));
     return card;
   }
-  function renderCatalog(content) {
+  function renderCatalog(content, status) {
     content.replaceChildren();
     syncBack();
     if (!category && !query) {
+      status.textContent = "";
       const top = element("div", "section-head");
       top.append(
         heading(t("browse"), "section-title"),
@@ -619,12 +631,23 @@
       return;
     }
     const selected = matchingServices();
+    status.textContent = selected.length + " " + t("serviceCount");
     const top = element("div", "section-head");
     top.append(
       heading(query ? t("searchResults") : t(category), "section-title"),
       element("span", "count", selected.length + " " + t("serviceCount")),
     );
     content.appendChild(top);
+    const filters = element("div", "catalog-filters");
+    const available = button(t("availableOnly"), "catalog-filter", function () {
+      availableOnly = !availableOnly;
+      renderCatalog(content, status);
+      focus("catalog-available");
+    });
+    available.id = "catalog-available";
+    available.setAttribute("aria-pressed", String(availableOnly));
+    filters.appendChild(available);
+    content.appendChild(filters);
     const list = element("div", "service-list");
     for (const service of selected) list.appendChild(serviceCard(service));
     content.appendChild(list);
@@ -632,9 +655,17 @@
       const empty = element("div", "card empty");
       empty.append(
         icon("search"),
-        element("h3", "", t("noResults")),
+        element("h3", "", t(availableOnly ? "noAvailable" : "noResults")),
         element("p", "sub", t("trySearch")),
       );
+      if (availableOnly)
+        empty.appendChild(
+          button(t("showAll"), "secondary", function () {
+            availableOnly = false;
+            renderCatalog(content, status);
+            focus("catalog-available");
+          }),
+        );
       if (category && category !== "all")
         empty.appendChild(
           button(t("searchAll"), "secondary", function () {
@@ -664,11 +695,16 @@
     input.setAttribute("aria-label", input.placeholder);
     input.autocomplete = "off";
     const content = element("div", "catalog-content");
+    const status = element("p", "visually-hidden");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.setAttribute("aria-atomic", "true");
     const clear = button("", "icon-button clear-search", function () {
       query = "";
       input.value = "";
       clear.hidden = true;
-      renderCatalog(content);
+      if (!category) availableOnly = false;
+      renderCatalog(content, status);
       input.focus();
     });
     clear.appendChild(icon("close"));
@@ -677,11 +713,12 @@
     input.addEventListener("input", function () {
       query = input.value.slice(0, 120);
       clear.hidden = !query;
-      renderCatalog(content);
+      if (!category && !query) availableOnly = false;
+      renderCatalog(content, status);
     });
     search.append(icon("search"), input, clear);
-    screen.append(search, content);
-    renderCatalog(content);
+    screen.append(search, status, content);
+    renderCatalog(content, status);
   }
   function renderServiceDetail() {
     const group = groupFor(selectedService);
@@ -1066,6 +1103,10 @@
     overviewGeneration++;
     loading = false;
     data = null;
+    category = null;
+    query = "";
+    availableOnly = false;
+    catalogScroll = 0;
     selectedService = null;
     intakeActive = false;
     reviewActive = false;
