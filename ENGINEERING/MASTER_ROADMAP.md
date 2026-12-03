@@ -1,3 +1,16 @@
+## Business document pilot — lifecycle fixture correction — 2026-12-03
+
+- FAIL: hosted CI 47098910088: 4389 passed, 3 failed, 15 subtests passed.
+  All three failures occurred in prepare() because prior tests had enabled
+  the pilot row. The existing disposable DB fixture is scoped to tests/
+  and did not cover app/services/business_documents/test_service.py.
+- CHANGE: move all four database lifecycle cases and their existing setup
+  to tests/test_business_documents_flow.py; retain the pure contract tests
+  and shared synthetic input factory in the plugin. Preserve all original
+  assertions, including disabled default, exact capture, zero provider
+  usage, unauthorized admission and failure release. No runtime changes.
+- PENDING: corrected exact-head hosted CI. No activation, merge or deploy.
+
 ## Business documents — administrative service pilot V1 — 2026-12-03
 
 - PASS: #236 head `44e6168`, [CI 47094849214](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/47094849214),
