@@ -20,7 +20,9 @@ def test_plugins_keep_telegram_and_network_clients_out():
         "anthropic",
         "boto3",
     }
-    for path in (ROOT / "app/services").glob("*/**/*.py"):
+    paths = list((ROOT / "app/services").glob("*/**/*.py"))
+    paths.extend((ROOT / "app/skills").rglob("*.py"))
+    for path in paths:
         if path.name.startswith("test_"):
             continue
         tree = ast.parse(path.read_text())

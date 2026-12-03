@@ -15,6 +15,8 @@ BODY_WIDTH = 11.6 * 72
 BULLET_WIDTH = BODY_WIDTH - 24
 BODY_HEIGHT = 4.85 * 72
 FRAME_MARGIN = 0.1 * 72
+CARD_MARGIN = 0.28
+CARD_KINDS = frozenset({"agenda", "duo", "steps", "quad", "five", "grid"})
 
 
 @lru_cache(maxsize=16)
@@ -111,13 +113,57 @@ def _table_layout(table):
     return widths, heights
 
 
-def _cards_fit(bullets, *, width, size, height):
-    """Only use decorative card layouts when measured source text safely fits."""
+@dataclass(frozen=True)
+class CardFrame:
+    x: float
+    y: float
+    width: float
+    height: float
+
+
+def card_frames(kind, *, rtl=False):
+    """One geometry source for text measurement and native serialization."""
+    if kind == "agenda":
+        columns, count, y, width, height, gap = 3, 3, 3.55, 3.68, 2.35, 0.28
+    elif kind == "duo":
+        columns, count, y, width, height, gap = 2, 2, 2.05, 5.64, 3.35, 0.32
+    elif kind == "steps":
+        columns, count, y, width, height, gap = 1, 3, 1.85, 11.6, 1.36, 0.22
+    elif kind == "quad":
+        columns, count, y, width, height, gap = 2, 4, 1.85, 5.64, 1.98, 0.30
+    elif kind in {"five", "grid"}:
+        count = 5 if kind == "five" else 6
+        columns, y, width, height, gap = 2, 1.85, 5.64, 1.36, 0.22
+    else:
+        raise ValueError("unknown card layout")
+    horizontal_step = 3.96 if columns == 3 else 5.96
+    frames = []
+    for index in range(count):
+        row, column = divmod(index, columns)
+        if rtl:
+            column = columns - 1 - column
+        if kind == "five" and index == 4:
+            frames.append(CardFrame(0.85, y + row * (height + gap), 11.6, height))
+        else:
+            frames.append(
+                CardFrame(0.85 + column * horizontal_step, y + row * (height + gap), width, height)
+            )
+    return tuple(frames)
+
+
+def _cards_fit(bullets, *, kind, size):
+    """Use the actual card width, inset and font weight; fall back if unsafe."""
+    frames = card_frames(kind)
+    if len(bullets) != len(frames):
+        return False
     return all(
         len(text) <= 65
         and not re.search(r"\d|@|https?://|www\.", text, flags=re.IGNORECASE)
-        and text_height([text], size, width * 72) <= height * 72
-        for text in bullets
+        and text_height(
+            [text], size, (frame.width - 2 * (CARD_MARGIN - 0.1)) * 72, bold=kind == "agenda"
+        )
+        <= frame.height * 72
+        for text, frame in zip(bullets, frames, strict=True)
     )
 
 
@@ -134,7 +180,7 @@ def plan_slide(item, *, cover_candidate=False):
         and table is None
         and len(item.bullets) == 3
         and text_height([item.title], 38, BODY_WIDTH, bold=True) <= 1.6 * 72
-        and _cards_fit(item.bullets, width=3.68, size=24, height=2.35)
+        and _cards_fit(item.bullets, kind="agenda", size=24)
     ):
         return Layout("agenda", 38, 24)
     if text_height([item.title], 32, BODY_WIDTH, bold=True) > 1.3 * 72:
@@ -146,13 +192,15 @@ def plan_slide(item, *, cover_candidate=False):
         return Layout("table", 32, 20, heights, widths)
     # Two and four concise source points have their own native card patterns.
     # Never move literal numbers, dates or contacts into decorative cards.
-    if len(item.bullets) == 2 and _cards_fit(item.bullets, width=5.64, size=24, height=3.35):
+    if len(item.bullets) == 2 and _cards_fit(item.bullets, kind="duo", size=24):
         return Layout("duo", 32, 24)
-    if len(item.bullets) == 3 and _cards_fit(item.bullets, width=11.6, size=23, height=1.36):
+    if len(item.bullets) == 3 and _cards_fit(item.bullets, kind="steps", size=23):
         return Layout("steps", 32, 23)
-    if len(item.bullets) == 4 and _cards_fit(item.bullets, width=5.64, size=22, height=1.98):
+    if len(item.bullets) == 4 and _cards_fit(item.bullets, kind="quad", size=22):
         return Layout("quad", 32, 22)
-    if len(item.bullets) == 6 and _cards_fit(item.bullets, width=5.64, size=21, height=1.36):
+    if len(item.bullets) == 5 and _cards_fit(item.bullets, kind="five", size=21):
+        return Layout("five", 32, 21)
+    if len(item.bullets) == 6 and _cards_fit(item.bullets, kind="grid", size=21):
         return Layout("grid", 32, 21)
     for size in (26, 24, 22, 20):
         if text_height(item.bullets, size, BULLET_WIDTH) <= BODY_HEIGHT:

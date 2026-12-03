@@ -17,6 +17,7 @@ from app.builders.quality import validate
 from app.builders.schema import Document
 from app.builders.word_schema import WordDocument, WordTable
 from app.builders.word_template import render
+from app.design.themes import Theme, get_theme
 
 BODY_FONT = "DejaVu Sans"
 DARK = RGBColor(0, 0, 0)
@@ -137,7 +138,7 @@ def _table_widths(data, available):
     ]
 
 
-def _table(doc, data: WordTable):
+def _table(doc, data: WordTable, *, palette: Theme | None = None):
     # Separate adjacent uncaptained tables without adding a terminal blank paragraph
     # that could spill onto an otherwise empty page.
     if not data.caption and len(doc.element.body) > 1 and doc.element.body[-2].tag == qn("w:tbl"):
@@ -187,8 +188,19 @@ def _table(doc, data: WordTable):
             paragraph = cell.paragraphs[0]
             run = paragraph.add_run(safe_text(text))
             run.font.size = Pt(10)
-            run.font.color.rgb = DARK
+            run.font.color.rgb = (
+                DARK
+                if palette is None
+                else RGBColor.from_string(palette.cover_text if index == 0 else palette.dark)
+            )
             run.bold = index == 0
+            # Explicit complex-script sizes and weight keep Arabic headers at
+            # the same native typography as Latin text.
+            run.font.cs_bold = index == 0
+            properties = run._r.get_or_add_rPr()
+            size = OxmlElement("w:szCs")
+            size.set(qn("w:val"), "20")
+            properties.insert_element_before(size, "w:highlight", "w:u", "w:rtl")
             paragraph.paragraph_format.space_after = Pt(2)
             paragraph.paragraph_format.space_before = Pt(2)
             paragraph.paragraph_format.keep_with_next = index == 0
@@ -196,7 +208,16 @@ def _table(doc, data: WordTable):
             if re.fullmatch(r"[\d.,+% /:-]+", text):
                 paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
             shading = OxmlElement("w:shd")
-            shading.set(qn("w:fill"), "E9EEF2" if index == 0 else "FFFFFF")
+            background = "E9EEF2" if index == 0 else "FFFFFF"
+            if palette is not None:
+                background = (
+                    palette.accent
+                    if index == 0
+                    else palette.table_stripe
+                    if index % 2
+                    else "FFFFFF"
+                )
+            shading.set(qn("w:fill"), background)
             cell._tc.get_or_add_tcPr().append(shading)
 
 
@@ -230,6 +251,10 @@ def build(
     doc, slots = (
         render(data, include_title=include_title) if professional_template else (Word(), {})
     )
+    palette = None
+    if data.design is not None and data.layout == "standard":
+        theme = {"modern": "evergreen", "classic": "executive", "editorial": "editorial"}
+        palette = get_theme(theme[data.design.theme])
     title_properties = doc.styles["Title"].element.get_or_add_pPr()
     for border in list(title_properties.findall(qn("w:pBdr"))):
         title_properties.remove(border)
@@ -290,7 +315,7 @@ def build(
                     _direction(spacer, False)
                     paragraph._p.addprevious(spacer._p)
                 before = set(doc.element.body)
-                _table(doc, table)
+                _table(doc, table, palette=palette)
                 for element in list(doc.element.body):
                     if element not in before:
                         paragraph._p.addprevious(element)
@@ -334,7 +359,7 @@ def build(
             else:
                 _body(doc, block.text, style="List Bullet" if block.kind == "bullet" else None)
         for table in part.tables:
-            _table(doc, table)
+            _table(doc, table, palette=palette)
         for paragraph in doc.paragraphs[paragraph_start:]:
             _align(paragraph, part.alignment)
 
