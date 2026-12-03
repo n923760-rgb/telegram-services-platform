@@ -1,3 +1,19 @@
+## Smart AI Gateway V1 — whole-job cost scenarios — 2026-12-04
+
+- BASE: qualified #242 exact head `6eec6d2` CI 47139857907 PASS.
+  Keep independent of #250 combined quality candidate while its CI runs.
+- CHANGE: compose the existing offline route comparator across an explicit
+  bounded text scenario (generation followed by up to four repair/review
+  stages). Sum baseline and suggested Decimal upper bounds, retain pinned
+  repair/review routes, report budget fit and the bound difference.
+  No provider requests, reservations, runtime routing or pricing changes.
+- TESTS: eleven cases including pinned review/repair, full-job budget
+  overrun despite a cheaper generation route, unqualified alternative,
+  invalid budgets and stage sequences. Hosted exact-head CI pending.
+- LIMIT: supplied scenario is not a prediction of actual calls or savings;
+  provider rate assumptions and route qualification still require evidence.
+  Image/audio and runtime admission remain unchanged. No merge/deployment.
+
 ## December integrated qualification candidate — 2026-12-03
 
 - BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
