@@ -1,3 +1,28 @@
+## Business documents — administrative service pilot V1 — 2026-12-03
+
+- PASS: #236 head `44e6168`, [CI 47094849214](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/47094849214),
+  4375 tests, 15 subtests, one warning. Separately merged into draft #223 at
+  `9512ca68bf4c0654f30bf7f154bcdee813690533`, identical tree confirmed.
+  Combined CI 47097734091 was in progress. Main unchanged.
+- CHANGE: register one administrative-only, default-disabled pilot with
+  quotation/proposal choice and conditional localized intake. Reuse existing
+  native business plans and paired Word/PDF delivery, including prepared
+  preview behavior and existing cleanup/capture mechanisms. Validate the
+  input contract and parse source records before reservation and execution.
+  Preserve explicit dates, terms and source facts; no AI or invented taxes.
+  Test-credit seed price SAR 3.00 is provisional and not a commercial
+  price or a Stars price. Existing DB-owned prices/enabled flags unchanged.
+- TESTS: add 17 cases for registry audience/default, malformed inputs,
+  CRLF and exact zero price, native pair delivery for both document types,
+  single capture, zero provider holds/usage, failure release and non-admin
+  or invalid request rejection before reservation. New tests NOT_RUN here.
+- PENDING: exact-head CI and real Telegram/visual/Arabic PDF acceptance.
+  Pilot remains excluded from public portfolio and bulk public activation;
+  require explicit owner approval before any activation or public promotion.
+  No change to existing public services, billing, provider configuration
+  or dependencies. No merge or production deployment.
+  #230/#231/#232/#234/#235 remain to reconcile in integrated qualification.
+
 ## Business documents V1 — quotation and proposal foundation — 2026-12-03
 
 - PASS: corrected #234 head `ccbc96d`, hosted CI 47091105734:
