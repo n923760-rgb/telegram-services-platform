@@ -1,3 +1,24 @@
+## Document Quality Engine V2 — native text-frame fit estimates — 2026-12-04
+
+- BASE: qualified integrated #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent #245 V1 visual diagnostics head `18c9285` CI 47206794523
+  in progress at review; keep separate to avoid stacking on unqualified code.
+- CHANGE: estimate fit for native title, body and card frames using the
+  existing font-metric wrapping planner, actual serialized margins, explicit
+  paragraph line spacing and native bullet inset. Report invalid text areas,
+  estimated overflow and unsupported typography separately, with indices
+  only. Exclude charts, tables, decorative shapes and footer from scope.
+- TESTS: eight synthetic native-frame cases including bilingual healthy
+  frames, short title/body/card frames, excessive margins, substituted
+  font, excessive line spacing and narrowed width. Add independent fit
+  report to the existing visual probe without changing its previous pass
+  criterion. Local python-pptx API smoke confirmed line-spacing type and
+  explicit wrapping; new repository tests NOT_RUN here.
+- LIMIT: estimated fit is not measured viewer clipping or human review.
+  Native geometry/overlap checks remain unchanged; no new production
+  refusal rules, dependencies, AI calls, activation, merge or deployment.
+  Require exact-head CI and combined visual/device review.
+
 ## December integrated qualification candidate — 2026-12-03
 
 - BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
