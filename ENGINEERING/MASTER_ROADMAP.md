@@ -1,3 +1,9 @@
+## V2 formatting correction — 2026-12-04
+
+- CI 47207374211 passed lint but stopped at two Ruff formatting differences.
+  Applied both exact formatting edits; no assertion or logic changes.
+  Full corrected-head qualification pending.
+
 ## Document Quality Engine V2 — native text-frame fit estimates — 2026-12-04
 
 - BASE: qualified integrated #242 head `6eec6d2`, CI 47139857907 PASS.
