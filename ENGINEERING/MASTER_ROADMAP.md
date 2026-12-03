@@ -1,3 +1,23 @@
+## Integrated qualification — automated Mini App browser gate — 2026-12-03
+
+- BASE: PR #242 exact head `6eec6d20e05a5460522f47b6c77eaa062701a3a8`,
+  hosted CI 47139857907 PASS: 4516 tests and 15 subtests, one warning.
+- FACT: Verify workflow exercised Python/API and document worker but did not
+  invoke the existing optional Chromium browser scenarios.
+- CHANGE: add an independent, bounded CI browser job using the existing
+  synthetic catalog and order-tracking scripts, Python 3.12 and locked project
+  environment. Install Playwright 1.56.0 into runner temporary storage, not
+  application dependencies. Keep read-only workflow permissions, synthetic
+  configuration, no persisted checkout credentials and no provider calls.
+  Existing Python/native verification remains unchanged.
+- NOT RUN: exact new head hosted browser and full verification. Direct local
+  checkout blocked by GitHub DNS. Browser tooling installation uses network
+  on the disposable runner; this is not an offline supply-chain qualification.
+- LIMIT: synthetic Telegram/API and Chromium are not real Telegram iOS/Android
+  or human visual review. Axe checks, live provider/device acceptance, native
+  output review and issue #207 remain separate gates.
+- No main merge, production deployment, service activation or pricing change.
+
 ## December integrated qualification candidate — 2026-12-03
 
 - BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
