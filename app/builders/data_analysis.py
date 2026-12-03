@@ -8,6 +8,7 @@ from io import BytesIO
 
 from openpyxl import load_workbook
 from openpyxl.chart import BarChart, Reference
+from openpyxl.chart.data_source import AxDataSource, StrRef
 from openpyxl.styles import Alignment
 
 from app.builders import csv_review, excel
@@ -141,7 +142,9 @@ def build(headers, rows, *, category_column, value_column, language):
     chart.type = "bar"
     chart.title = "المجموع حسب المجموعة" if ar else "Total by group"
     chart.add_data(Reference(sheet, min_col=3, min_row=3, max_row=end), titles_from_data=True)
-    chart.set_categories(Reference(sheet, min_col=1, min_row=4, max_row=end))
+    chart.series[0].cat = AxDataSource(
+        strRef=StrRef(f=str(Reference(sheet, min_col=1, min_row=4, max_row=end)))
+    )
     chart.x_axis.scaling.orientation = "maxMin"
     chart.series[0].graphicalProperties.solidFill = "176B55"
     chart.width = 22
