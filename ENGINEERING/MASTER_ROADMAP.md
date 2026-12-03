@@ -1,3 +1,41 @@
+## Mini App browser gate — fixture route correction — 2026-12-04
+
+- FAIL: #243 exact head `f4963cd`, CI 47151210618: existing full
+  Python/native job passed; Chromium installed and launched, but catalog
+  scenario failed at the synthetic route allowlist (unexpected miniapp.test
+  request). Order-tracking scenario was skipped after the failure.
+- SOURCE FINDING: index.html loads /miniapp/publications.js, absent from
+  the synthetic fixture allowlist. Add exactly that asset; bind mocked API
+  and static paths to the synthetic HTTPS origin, and restrict Telegram
+  script interception to its declared URL. Keep unexpected requests failing.
+  No application behavior or existing assertions removed.
+- PASS: independent #244 exact head `d152a45`, CI 47152344793:
+  4521 tests, 15 subtests, one warning. PDF text-layer issue #207 remains open.
+- PENDING: new #243 exact-head browser/full CI. The original log did not
+  include the request path, so the identified missing asset is a likely
+  cause, not a confirmed sole cause. No real Telegram or device acceptance,
+  merge, deployment, activation or price change.
+
+## Integrated qualification — automated Mini App browser gate — 2026-12-03
+
+- BASE: PR #242 exact head `6eec6d20e05a5460522f47b6c77eaa062701a3a8`,
+  hosted CI 47139857907 PASS: 4516 tests and 15 subtests, one warning.
+- FACT: Verify workflow exercised Python/API and document worker but did not
+  invoke the existing optional Chromium browser scenarios.
+- CHANGE: add an independent, bounded CI browser job using the existing
+  synthetic catalog and order-tracking scripts, Python 3.12 and locked project
+  environment. Install Playwright 1.56.0 into runner temporary storage, not
+  application dependencies. Keep read-only workflow permissions, synthetic
+  configuration, no persisted checkout credentials and no provider calls.
+  Existing Python/native verification remains unchanged.
+- NOT RUN: exact new head hosted browser and full verification. Direct local
+  checkout blocked by GitHub DNS. Browser tooling installation uses network
+  on the disposable runner; this is not an offline supply-chain qualification.
+- LIMIT: synthetic Telegram/API and Chromium are not real Telegram iOS/Android
+  or human visual review. Axe checks, live provider/device acceptance, native
+  output review and issue #207 remain separate gates.
+- No main merge, production deployment, service activation or pricing change.
+
 ## December integrated qualification candidate — 2026-12-03
 
 - BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
