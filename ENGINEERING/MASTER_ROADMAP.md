@@ -1,3 +1,20 @@
+## Smart AI Gateway V2 — evidence-aware shadow routing — 2026-12-04
+
+- BASE: #251 exact head `e57fc44`, CI 47222302386 PASS.
+  Independent quality integration #250 `00d62dd`, CI 47222010459 PASS.
+- CHANGE: combine existing archived presentation fixture comparator and
+  whole-job cost estimator. Require explicit matching configuration
+  fingerprints, task eligibility, complete passing fixture batches, lower
+  reported archive cost and lower current bound within scenario budget.
+  Keep baseline when evidence is insufficient; pin repair/review stages.
+- TESTS: eight cases for eligible, unqualified, inaccurate, uneconomic,
+  over-budget, mismatched/duplicate fingerprint and absent alternatives.
+  Exact-head hosted CI pending.
+- LIMIT: trusted caller supplies profile/configuration binding; identity,
+  usage evidence and live provider qualification are not verified. Shadow
+  recommendations only, no new provider calls, runtime switching, savings
+  claims, reservations, price changes, merge or deployment.
+
 ## Smart AI Gateway V1 — whole-job cost scenarios — 2026-12-04
 
 - BASE: qualified #242 exact head `6eec6d2` CI 47139857907 PASS.
