@@ -1,3 +1,28 @@
+## Mini App V2 — catalog discovery and accessible controls — 2026-12-03
+
+- PASS: combined #223 head `7b858d858bd63ca13bbd9ad901aac8fbd9867c36`
+  completed [CI 47086607081](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/47086607081):
+  4350 tests, 15 subtests, one warning. Main unchanged.
+- #234 failed CI 47087217593 at one Ruff formatting diagnostic; exact
+  formatting corrected separately at `ccbc96d`. pytest was not run on
+  the rejected head; corrected head CI remains required.
+- CHANGE: compact category browsing, 16px search input and 44px clear/filter
+  touch targets; localized in-memory availability filter and live result
+  counts. Keep paused services discoverable by default; partial direct-mode
+  availability stays visible. Search group labels in both languages,
+  independently of current UI language. Clear private catalog query,
+  category/filter and scroll on authorization loss.
+- TESTS: extend existing synthetic browser scenario for mixed availability,
+  focus restoration, language switch, unchanged request counts and
+  authorization reset. Keep existing navigation, payment and unsafe-link
+  checks. No hard-coded service slugs, local persistence or new APIs.
+- PENDING: actual browser/RTL/light-dark/accessibility and exact-head CI
+  qualification. The browser script is optional in existing CI; a Python
+  CI pass alone does not establish browser acceptance. No changes to
+  payment, authentication enforcement, service activation or prices.
+  No new dependencies, merge or production deployment in this round.
+  Reconcile pending #230/#231/#232/#234 before combined release.
+
 ## Office professional tables V1 — parallel Word/Excel improvement — 2026-12-03
 
 - PASS: #230 visual probe 46955989075, #231 corrected routing 46993499615,
