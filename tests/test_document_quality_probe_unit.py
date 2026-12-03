@@ -48,7 +48,9 @@ async def test_probe_keeps_independent_failures_and_pending_reviews(monkeypatch)
         ),
     )
     monkeypatch.setattr(
-        quality.document_visual_probe, "probe", AsyncMock(return_value={"passed": True})
+        quality.document_visual_probe,
+        "probe",
+        AsyncMock(return_value={"passed": True, "word_content": {"passed": True}}),
     )
     monkeypatch.setattr(quality.pdf_text_probe, "probe", AsyncMock(return_value={"passed": False}))
     result = await quality.probe()
@@ -58,7 +60,7 @@ async def test_probe_keeps_independent_failures_and_pending_reviews(monkeypatch)
     assert result["checks"]["chart_source"] == "PASS"
     assert result["checks"]["document_visual"] == "PASS"
     assert result["checks"]["pdf_text_layer"] == "FAIL"
-    assert result["checks"]["word_content"] == "NOT_RUN"
+    assert result["checks"]["word_content"] == "PASS"
     assert result["checks"]["human_review"] == "NOT_RUN"
 
 
@@ -69,7 +71,9 @@ async def test_probe_errors_are_redacted_and_other_checks_continue(monkeypatch):
         AsyncMock(side_effect=RuntimeError("synthetic private marker")),
     )
     monkeypatch.setattr(
-        quality.document_visual_probe, "probe", AsyncMock(return_value={"passed": True})
+        quality.document_visual_probe,
+        "probe",
+        AsyncMock(return_value={"passed": True, "word_content": {"passed": True}}),
     )
     monkeypatch.setattr(quality.pdf_text_probe, "probe", AsyncMock(return_value={"passed": True}))
     result = await quality.probe()
