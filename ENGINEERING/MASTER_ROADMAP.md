@@ -1,3 +1,22 @@
+## Document Quality Engine V4 — native design style readback — 2026-12-04
+
+- BASE: qualified #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent V1/V2/V3 heads still in CI at review; do not stack on them.
+- CHANGE: inspect serialized native slide, card and table colors against
+  the selected closed palette; inspect run font family and size, compute
+  actual solid-color text contrast against its containing fill using the
+  existing luminance helper. Flag unexpected/unsupported styles and
+  contrast below 4.5; emit positional codes without source content.
+- TESTS: nine cases covering three approved themes, incorrect theme,
+  low contrast, wrong font, tiny text, header fill and decorative accent.
+  Independent local python-pptx RGB/font save/reopen smoke PASS.
+  Exact project tests NOT_RUN locally; hosted CI required.
+- LIMIT: scope is builder-owned native presentation styles only, not
+  rendered contrast, accessibility certification, Word/Excel typography
+  or a production refusal gate. Contrast threshold and 12–48pt range
+  are diagnostic policy, not proof of design quality. No new dependency,
+  provider call, activation, merge or deployment.
+
 ## December integrated qualification candidate — 2026-12-03
 
 - BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
