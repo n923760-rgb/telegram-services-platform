@@ -55,9 +55,7 @@ def test_report_preserves_section_sequence_and_negative_findings(language):
         "إعادة مراجعة المستندات",
     ):
         assert body.count(value) == 1
-    assert body.index("لم تعتمد الدفعة 125.50 SAR.") < body.index(
-        "Record 00017 remains pending."
-    )
+    assert body.index("لم تعتمد الدفعة 125.50 SAR.") < body.index("Record 00017 remains pending.")
     assert source.model_dump() == snapshot
 
 
