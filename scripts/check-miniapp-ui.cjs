@@ -105,7 +105,7 @@ async function main() {
     await page.route("**/*", async (route) => {
       const url = new URL(route.request().url());
       const pathname = url.pathname;
-      if (pathname === "/miniapp/api/overview") {
+      if (url.origin === "https://miniapp.test" && pathname === "/miniapp/api/overview") {
         requests.push({
           method: route.request().method(),
           body: route.request().postDataJSON(),
@@ -192,11 +192,13 @@ async function main() {
         });
       }
       if (
+        url.origin === "https://miniapp.test" &&
         [
           "/miniapp",
           "/miniapp/app.js",
           "/miniapp/intake.js",
           "/miniapp/result-review.js",
+          "/miniapp/publications.js",
           "/miniapp/styles.css",
         ].includes(pathname)
       ) {
@@ -212,7 +214,11 @@ async function main() {
           body: fs.readFileSync(path.join(root, "app/miniapp", file)),
         });
       }
-      assert.equal(url.host, "telegram.org", "unexpected external request");
+      assert.equal(
+        url.href,
+        "https://telegram.org/js/telegram-web-app.js",
+        "unexpected browser request",
+      );
       return route.fulfill({ body: "" });
     });
     async function load() {
