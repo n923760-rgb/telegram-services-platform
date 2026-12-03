@@ -1,3 +1,9 @@
+## Professional catalog formatting correction — 2026-12-03
+
+- FAIL: CI 47102151289 passed lint, stopped at two Ruff formatting differences.
+  Both exact diagnostic edits applied. No runtime or assertion changes.
+  Corrected head qualification pending.
+
 ## Professional business catalog V1 — reports, profiles and price lists — 2026-12-03
 
 - BASE: #223 head `9512ca68bf4c0654f30bf7f154bcdee813690533` passed CI
