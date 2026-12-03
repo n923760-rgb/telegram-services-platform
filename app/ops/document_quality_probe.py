@@ -78,8 +78,12 @@ async def probe() -> dict:
         try:
             report = await run()
             checks[name] = _status(report["passed"])
+            if name == "document_visual":
+                checks["word_content"] = _status(report["word_content"]["passed"])
         except Exception:
             checks[name] = "FAIL"
+            if name == "document_visual":
+                checks["word_content"] = "FAIL"
             errors.append(name + "_probe_error")
     result = summarize(checks)
     result["probe_errors"] = errors
