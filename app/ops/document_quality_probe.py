@@ -44,8 +44,10 @@ def _status(passed):
 
 
 def _theme_check(themes, name):
-    return bool(themes) and set(themes) == {"general", "business", "editorial"} and all(
-        item[name]["passed"] is True for item in themes.values()
+    return (
+        bool(themes)
+        and set(themes) == {"general", "business", "editorial"}
+        and all(item[name]["passed"] is True for item in themes.values())
     )
 
 
