@@ -77,7 +77,7 @@ def inspect_word_content(
             issues.append({"code": "unsupported_body_element"})
     if len(expected) != len(actual):
         issues.append({"code": "block_count"})
-    for index, (wanted, found) in enumerate(zip(expected, actual), 1):
+    for index, (wanted, found) in enumerate(zip(expected, actual, strict=False), 1):
         if wanted != found:
             code = "table_content" if wanted[0] == found[0] == "table" else "ordered_content"
             issues.append({"block": index, "code": code})
