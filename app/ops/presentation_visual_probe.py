@@ -5,6 +5,7 @@ import json
 
 from app.builders.schema import Deck
 from app.evaluations.presentation import inspect_native
+from app.evaluations.presentation_text_fit import inspect_text_fit
 from app.evaluations.presentation_visual import inspect_geometry, inspect_pdf_pages
 from app.providers.documents.libreoffice import LibreOfficeDocuments
 from app.skills.presentation_design import ChartIntent
@@ -43,6 +44,7 @@ async def probe(*, renderer=None) -> dict:
         )
         results[purpose] = {
             "geometry": inspect_geometry(result.presentation),
+            "estimated_text_fit": inspect_text_fit(result.presentation),
             "native_source_preserved": inspect_native(deck, result.presentation),
             "chart_geometry": inspect_geometry(result.chart_preview),
         }
@@ -65,6 +67,9 @@ async def probe(*, renderer=None) -> dict:
         "themes": results,
         "default_pdf": pdf,
         "paired_native_source_preserved": native_pair,
+        "estimated_text_fit_passed": all(
+            item["estimated_text_fit"]["passed"] for item in results.values()
+        ),
         "human_review": "NOT_RUN",
         "pdf_text_layer_review": "NOT_RUN",
         "chart_pdf_review": "NOT_RUN",
