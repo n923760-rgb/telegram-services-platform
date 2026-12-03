@@ -1,3 +1,24 @@
+## Document Quality Engine V1 — bounded visual page diagnostics — 2026-12-04
+
+- BASE: integrated #242 exact head `6eec6d2`, CI 47139857907 PASS.
+  Independent #243 corrected head `ecfb24c` CI 47202324124 PASS:
+  synthetic Chromium catalog and tracking plus existing verification.
+  #244 `d152a45` CI 47152344793 PASS: 4521 tests, 15 subtests, one warning.
+- CHANGE: extract existing presentation raster inspection into a shared
+  generated-PDF diagnostic with explicit expected page count and optional
+  page ratio. Preserve presentation 16:9 behavior. Add opt-in footer
+  exclusion (bottom 10 percent) to flag near-uniform report bodies,
+  using the existing bounded native preview path; no page deletion.
+- TESTS: ten cases including real synthetic A4 pages, footer-only middle
+  page, wrong ratio, invalid ratios, opt-in behavior and both actual
+  builder-owned native PDF and Word PDF export paths. Preserve existing
+  presentation tests. New project tests NOT_RUN here; hosted CI required.
+- LIMIT: near-uniform raster/body is a heuristic, not proof of empty pages,
+  clipping, readability, correct text layer, table quality or accessibility.
+  Restrict to synthetic builder-owned fixtures, not uploaded files.
+  Human/device review and #207 remain open. No production quality gate,
+  new dependencies, AI calls, service activation, merge or deployment.
+
 ## December integrated qualification candidate — 2026-12-03
 
 - BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
