@@ -1,3 +1,9 @@
+## Native data analysis formatting correction — 2026-12-03
+
+- CI 47103418801 passed lint but stopped at two formatting differences
+  in the numeric and group-label rejection tests. Applied the exact Ruff
+  diff without changing assertions or builder logic. Retest pending.
+
 ## Native data analysis V1 — explicit grouping and editable workbook — 2026-12-03
 
 - BASE: #223 `9512ca68bf4c0654f30bf7f154bcdee813690533` passed
