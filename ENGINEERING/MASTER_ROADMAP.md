@@ -1,3 +1,35 @@
+## V6 integration correction and V5 incorporation — 2026-12-04
+
+- #250 initial CI 47215798201: browser job PASS; existing verification
+  stopped at a single Ruff formatting diff. Applied exact correction.
+- #249 exact head `7e025b5` CI 47212907729 PASS: 4528 tests,
+  15 subtests, one warning. Imported both non-roadmap blobs exactly.
+  Preserved V5 roadmap entry below.
+- Connect native Word fidelity readback to the paired document probe
+  and aggregate its independent result. Keep unexecuted review states
+  and the production delivery flag false. Corrected combined CI pending.
+  No merge, provider call, activation or deployment.
+
+## Document Quality Engine V5 — literal native Word readback — 2026-12-04
+
+- BASE: qualified #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent V1 #245 passed CI 47206794523 (4526 tests, 15 subtests,
+  one warning); V2/V3/V4 still undergoing qualification at review.
+- CHANGE: compare ordered nonblank body paragraphs and native table rows
+  against the typed standard Word plan, including captions and section
+  ordering. Preserve literal characters, negation, numeric identifiers
+  and cell associations. Opt in to the known LRM formatting exception
+  only for date-formatted output; reject ambiguous source direction marks.
+  Report issue codes and block indices, not customer text.
+- TESTS: twelve cases including standard/professional builders, optional
+  title, date formatting, changed negation/amount/date, omitted paragraph,
+  swapped table values, lost leading zeros and appended content.
+  Exact project tests NOT_RUN locally; hosted CI required.
+- LIMIT: checks plan-to-DOCX serialization, not semantic truth of an AI
+  plan, PDF rendering, whitespace-only content, resume layouts or
+  arbitrary uploaded documents. No production gate or new dependencies,
+  provider calls, activation, merge or deployment.
+
 ## Document Quality Engine V6 — integrated diagnostic candidate — 2026-12-04
 
 - BASE: #242 exact head `6eec6d2`, CI 47139857907 PASS.
