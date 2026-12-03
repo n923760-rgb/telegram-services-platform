@@ -11,6 +11,7 @@ from app.builders.pdf import build as build_pdf
 from app.builders.schema import Document
 from app.builders.word_schema import WordDocument
 from app.evaluations.document_visual import inspect_document_pages
+from app.evaluations.word_content_fidelity import inspect_word_content
 from app.providers.documents.libreoffice import LibreOfficeDocuments
 
 
@@ -28,7 +29,8 @@ async def probe(*, renderer=None) -> dict:
         ],
     }
     renderer = renderer if renderer is not None else LibreOfficeDocuments()
-    paired = await renderer.word_pdf(WordDocument.model_validate(source))
+    plan = WordDocument.model_validate(source)
+    paired = await renderer.word_pdf(plan)
     section = OpenWord(BytesIO(paired.docx)).sections[0]
     reports = {}
     for kind, pdf, ratio in (
@@ -44,6 +46,7 @@ async def probe(*, renderer=None) -> dict:
     return {
         "passed": all(report["passed"] for report in reports.values()),
         "documents": reports,
+        "word_content": inspect_word_content(plan, paired.docx, format_dates=True),
         "human_review": "NOT_RUN",
         "text_layer_review": "NOT_RUN",
         "table_review": "NOT_RUN",
