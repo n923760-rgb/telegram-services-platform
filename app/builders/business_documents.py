@@ -26,7 +26,9 @@ Line = Annotated[str, StringConstraints(min_length=1, max_length=200), AfterVali
 Detail = Annotated[
     str, StringConstraints(min_length=1, max_length=1000), AfterValidator(_single_line)
 ]
-DateText = Annotated[str, StringConstraints(min_length=10, max_length=10), AfterValidator(_iso_date)]
+DateText = Annotated[
+    str, StringConstraints(min_length=10, max_length=10), AfterValidator(_iso_date)
+]
 Money = Annotated[str, StringConstraints(pattern=r"^(0|[1-9][0-9]{0,6})\.[0-9]{2}$")]
 
 
