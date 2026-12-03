@@ -1,8 +1,11 @@
 """Pure checks for the diagnostic; a real export is an explicit operator run."""
 
-import pytest
+from io import BytesIO
 
-from app.ops.pdf_text_probe import FIXTURES, evaluate
+import pytest
+from reportlab.pdfgen import canvas
+
+from app.ops.pdf_text_probe import FIXTURES, evaluate, pdfium_text
 
 
 @pytest.fixture(autouse=True)
@@ -45,3 +48,28 @@ def test_changed_diacritic_or_mixed_direction_token_fails():
         original.replace("125.50 SAR", "SAR 125.50"),
     ):
         assert not evaluate(records, output)["passed"]
+
+
+def test_pdfium_reads_real_english_control_in_page_order():
+    records = FIXTURES["english_control"]
+    output = BytesIO()
+    document = canvas.Canvas(output)
+    for record in records:
+        document.drawString(30, 750, record)
+        document.showPage()
+    document.save()
+    extracted = pdfium_text(output.getvalue(), expected_pages=len(records))
+    assert evaluate(records, extracted)["passed"]
+    with pytest.raises(ValueError, match="page count mismatch"):
+        pdfium_text(output.getvalue(), expected_pages=1)
+
+
+@pytest.mark.parametrize("pages", [0, 7, True])
+def test_pdfium_rejects_invalid_page_budget(pages):
+    with pytest.raises(ValueError, match="page limit"):
+        pdfium_text(b"not a PDF", expected_pages=pages)
+
+
+def test_pdfium_rejects_empty_payload():
+    with pytest.raises(ValueError, match="PDF size"):
+        pdfium_text(b"", expected_pages=1)
