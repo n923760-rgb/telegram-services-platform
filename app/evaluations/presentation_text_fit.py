@@ -44,9 +44,7 @@ def _frame_fit(shape):
             or not isinstance(spacing, Length)
             or spacing.pt <= 0
             or any(
-                run.font.name != FONT
-                or run.font.size != size
-                or run.font.bold != bold
+                run.font.name != FONT or run.font.size != size or run.font.bold != bold
                 for run in paragraph.runs
             )
         ):
