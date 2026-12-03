@@ -47,7 +47,9 @@ def test_native_kit_preserves_source_and_does_not_invent_experience(language):
     values = application(language)
     snapshot = values.model_dump()
     result = build(values)
-    resume, letter, interview = (text(plan) for plan in (result.cv, result.letter, result.interview))
+    resume = text(result.cv)
+    letter = text(result.letter)
+    interview = text(result.interview)
     for item in (
         "Sam Example",
         "demo@example.invalid",
