@@ -1,3 +1,170 @@
+## Document Quality Engine V6 — integrated diagnostic candidate — 2026-12-04
+
+- BASE: #242 exact head `6eec6d2`, CI 47139857907 PASS.
+  Import exact non-roadmap blobs from separately qualified drafts:
+  #243 `ecfb24c` CI 47202324124 PASS; #244 `d152a45` CI 47152344793 PASS;
+  #245 `18c9285` CI 47206794523 PASS; #246 `5683764` CI 47208319563 PASS;
+  #247 `e3e80dc` CI 47208653269 PASS; #248 `55b6f6a` CI 47209803886 PASS.
+  Imported blob SHAs verified; no overlapping non-roadmap changes.
+  Preserve each source roadmap prefix once below this entry.
+- CHANGE: attach chart-source and native design readback to existing
+  presentation probe, then aggregate actual synthetic presentation, document
+  visual and PDF text probes. Explicit PASS/FAIL/NOT_RUN; missing checks
+  cannot be green, failure takes precedence, errors are redacted and
+  independent checks continue. Separate existing probe pass semantics.
+- TESTS: seven aggregation cases (including parameterized invalid inputs).
+  Exact integrated CI and real operator probe NOT_RUN at creation.
+- EXCLUDED: #249 V5 exact head `7e025b5` CI 47212907729 still running
+  when integration selected; word_content remains NOT_RUN. Human/device/
+  provider reviews NOT_RUN, #207 unresolved. No runtime gate: synthetic
+  operator-only, production_delivery_enabled always false. No merge to main,
+  deployment, activation, price change, new dependencies or AI calls.
+
+## Document Quality Engine V4 — native design style readback — 2026-12-04
+
+- BASE: qualified #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent V1/V2/V3 heads still in CI at review; do not stack on them.
+- CHANGE: inspect serialized native slide, card and table colors against
+  the selected closed palette; inspect run font family and size, compute
+  actual solid-color text contrast against its containing fill using the
+  existing luminance helper. Flag unexpected/unsupported styles and
+  contrast below 4.5; emit positional codes without source content.
+- TESTS: nine cases covering three approved themes, incorrect theme,
+  low contrast, wrong font, tiny text, header fill and decorative accent.
+  Independent local python-pptx RGB/font save/reopen smoke PASS.
+  Exact project tests NOT_RUN locally; hosted CI required.
+- LIMIT: scope is builder-owned native presentation styles only, not
+  rendered contrast, accessibility certification, Word/Excel typography
+  or a production refusal gate. Contrast threshold and 12–48pt range
+  are diagnostic policy, not proof of design quality. No new dependency,
+  provider call, activation, merge or deployment.
+
+## Document Quality Engine V3 — native chart source readback — 2026-12-04
+
+- BASE: qualified #242 head `6eec6d2`, CI 47139857907 PASS.
+  #245 V1 remains in CI; #246 V2 formatting failure corrected separately.
+- CHANGE: compare a builder-owned single-series native chart preview with
+  its explicitly selected source table. Check chart type, series, cached
+  categories/values, exact reference ranges and editable embedded workbook
+  (literal labels, numeric types/values/precision and dimensions).
+  Report issue codes only; preserve original deck and source rows.
+- TESTS: eight cases for valid Arabic labels/leading-zero IDs, divergent
+  cached categories/values/references and workbook labels/values/formulas/
+  header. Independent local python-pptx/openpyxl API smoke PASS, including
+  unchanged cached values after embedded workbook formula mutation.
+  New exact repository tests NOT_RUN locally; hosted CI pending.
+- LIMIT: native chart preview only; no rendered label fit or chart visual
+  qualification, no arbitrary workbook ingestion, no new runtime gate.
+  Word/Excel table width and chart rendering remain separate follow-ups.
+  No new dependencies, AI calls, merge, activation or deployment.
+
+## V2 formatting correction — 2026-12-04
+
+- CI 47207374211 passed lint but stopped at two Ruff formatting differences.
+  Applied both exact formatting edits; no assertion or logic changes.
+  Full corrected-head qualification pending.
+
+## Document Quality Engine V2 — native text-frame fit estimates — 2026-12-04
+
+- BASE: qualified integrated #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent #245 V1 visual diagnostics head `18c9285` CI 47206794523
+  in progress at review; keep separate to avoid stacking on unqualified code.
+- CHANGE: estimate fit for native title, body and card frames using the
+  existing font-metric wrapping planner, actual serialized margins, explicit
+  paragraph line spacing and native bullet inset. Report invalid text areas,
+  estimated overflow and unsupported typography separately, with indices
+  only. Exclude charts, tables, decorative shapes and footer from scope.
+- TESTS: eight synthetic native-frame cases including bilingual healthy
+  frames, short title/body/card frames, excessive margins, substituted
+  font, excessive line spacing and narrowed width. Add independent fit
+  report to the existing visual probe without changing its previous pass
+  criterion. Local python-pptx API smoke confirmed line-spacing type and
+  explicit wrapping; new repository tests NOT_RUN here.
+- LIMIT: estimated fit is not measured viewer clipping or human review.
+  Native geometry/overlap checks remain unchanged; no new production
+  refusal rules, dependencies, AI calls, activation, merge or deployment.
+  Require exact-head CI and combined visual/device review.
+
+## Document Quality Engine V1 — bounded visual page diagnostics — 2026-12-04
+
+- BASE: integrated #242 exact head `6eec6d2`, CI 47139857907 PASS.
+  Independent #243 corrected head `ecfb24c` CI 47202324124 PASS:
+  synthetic Chromium catalog and tracking plus existing verification.
+  #244 `d152a45` CI 47152344793 PASS: 4521 tests, 15 subtests, one warning.
+- CHANGE: extract existing presentation raster inspection into a shared
+  generated-PDF diagnostic with explicit expected page count and optional
+  page ratio. Preserve presentation 16:9 behavior. Add opt-in footer
+  exclusion (bottom 10 percent) to flag near-uniform report bodies,
+  using the existing bounded native preview path; no page deletion.
+- TESTS: ten cases including real synthetic A4 pages, footer-only middle
+  page, wrong ratio, invalid ratios, opt-in behavior and both actual
+  builder-owned native PDF and Word PDF export paths. Preserve existing
+  presentation tests. New project tests NOT_RUN here; hosted CI required.
+- LIMIT: near-uniform raster/body is a heuristic, not proof of empty pages,
+  clipping, readability, correct text layer, table quality or accessibility.
+  Restrict to synthetic builder-owned fixtures, not uploaded files.
+  Human/device review and #207 remain open. No production quality gate,
+  new dependencies, AI calls, service activation, merge or deployment.
+
+## PDF text-layer engine comparison — 2026-12-03
+
+- BASE: qualified integrated #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent of browser draft #243 (CI 47151210618 in progress).
+- LOCAL EXPERIMENT: synthetic RTL DOCX exported with local LibreOffice.
+  pypdf omitted Arabic words and misplaced a diacritic; PDFium retained
+  more words but reversed dates, bracket order and email domain components.
+  Poppler also reordered mixed-direction tokens. This independent fixture
+  is not execution of the project's locked renderer or a production sample.
+- CHANGE: extend the existing #207 synthetic operator probe to compare the
+  already installed PDFium engine against pypdf and the platform visitor.
+  Bound PDF bytes, pages and extracted characters, close native handles,
+  check identical whole-record fidelity for each engine, never auto-select
+  or repair extracted text. Add real English multi-page readback and limit
+  checks. No dependency or runtime service change; keep the existing
+  lossy marked-Arabic rejection guard.
+- NOT RUN: new project tests and exact worker probe locally (Git DNS blocked).
+  Require hosted CI, reproducible worker evidence and native viewer checks.
+  Issue #207 remains open; no claim of corrected PDF search/copy or release
+  readiness. No provider requests, service activation, merge or deployment.
+
+## Mini App browser gate — fixture route correction — 2026-12-04
+
+- FAIL: #243 exact head `f4963cd`, CI 47151210618: existing full
+  Python/native job passed; Chromium installed and launched, but catalog
+  scenario failed at the synthetic route allowlist (unexpected miniapp.test
+  request). Order-tracking scenario was skipped after the failure.
+- SOURCE FINDING: index.html loads /miniapp/publications.js, absent from
+  the synthetic fixture allowlist. Add exactly that asset; bind mocked API
+  and static paths to the synthetic HTTPS origin, and restrict Telegram
+  script interception to its declared URL. Keep unexpected requests failing.
+  No application behavior or existing assertions removed.
+- PASS: independent #244 exact head `d152a45`, CI 47152344793:
+  4521 tests, 15 subtests, one warning. PDF text-layer issue #207 remains open.
+- PENDING: new #243 exact-head browser/full CI. The original log did not
+  include the request path, so the identified missing asset is a likely
+  cause, not a confirmed sole cause. No real Telegram or device acceptance,
+  merge, deployment, activation or price change.
+
+## Integrated qualification — automated Mini App browser gate — 2026-12-03
+
+- BASE: PR #242 exact head `6eec6d20e05a5460522f47b6c77eaa062701a3a8`,
+  hosted CI 47139857907 PASS: 4516 tests and 15 subtests, one warning.
+- FACT: Verify workflow exercised Python/API and document worker but did not
+  invoke the existing optional Chromium browser scenarios.
+- CHANGE: add an independent, bounded CI browser job using the existing
+  synthetic catalog and order-tracking scripts, Python 3.12 and locked project
+  environment. Install Playwright 1.56.0 into runner temporary storage, not
+  application dependencies. Keep read-only workflow permissions, synthetic
+  configuration, no persisted checkout credentials and no provider calls.
+  Existing Python/native verification remains unchanged.
+- NOT RUN: exact new head hosted browser and full verification. Direct local
+  checkout blocked by GitHub DNS. Browser tooling installation uses network
+  on the disposable runner; this is not an offline supply-chain qualification.
+- LIMIT: synthetic Telegram/API and Chromium are not real Telegram iOS/Android
+  or human visual review. Axe checks, live provider/device acceptance, native
+  output review and issue #207 remain separate gates.
+- No main merge, production deployment, service activation or pricing change.
+
 ## December integrated qualification candidate — 2026-12-03
 
 - BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
