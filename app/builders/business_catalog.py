@@ -110,9 +110,7 @@ def company_document(data: CompanyProfile) -> WordDocument:
 def price_list_document(data: PriceList) -> WordDocument:
     data = PriceList.model_validate(data.model_dump())
     ar = data.language == "ar"
-    columns = (
-        ["المنتج", "الوصف", "السعر (SAR)"] if ar else ["Item", "Description", "Price (SAR)"]
-    )
+    columns = ["المنتج", "الوصف", "السعر (SAR)"] if ar else ["Item", "Description", "Price (SAR)"]
     sections = [
         WordSection(
             heading=group.name,
