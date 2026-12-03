@@ -1,3 +1,29 @@
+## Office professional tables V1 — parallel Word/Excel improvement — 2026-12-03
+
+- PASS: #230 visual probe 46955989075, #231 corrected routing 46993499615,
+  #232 archived model comparison 46993678807. #232 full pytest: 4358
+  passed, 15 subtests passed, 1 warning. All remain independent drafts;
+  base #223 is `b5c143d5ca0d7fe47dfa6fcef741ea4f5dcf727e`.
+  Main unchanged; reconcile the independent roadmap entries at integration.
+- WORD: reuse the existing reviewed palettes for explicitly designed standard
+  documents: modern/evergreen, classic/executive, editorial/editorial.
+  Use contrast-tested header fill/text and alternating body shading.
+  Set native 10pt complex-script size and header weight in all Word tables.
+  Retain neutral default colors, existing widths, RTL, repeated headers,
+  editable rows, native source strings and current resume design behavior.
+- EXCEL: estimate the visible representation of supported native numeric,
+  percent, date and Boolean formats for width and row-height measurement.
+  Include thousands separators, percent conversion and scientific display
+  rather than measuring raw values alone. Keep stored values, types, formulas
+  policy, filters, source evidence and existing width/height limits unchanged.
+- TESTS: add 11 targeted cases for themes and both Word rendering paths,
+  neutral default, native complex-script properties, formatted Excel widths
+  and preserved data/types. Actual new candidate tests and visual/device
+  review NOT_RUN here; no new provider call or dependency.
+- PENDING: exact-head CI, combined integration and real output review.
+  No price, service contract, activation, main merge or production deployment.
+  Actual alternative-model qualification remains separately gated.
+
 ## Presentation Design Skill V1 — bounded native orchestration — 2026-12-02
 
 - PASS: combined #223 head `dad9793acefad28918170f674638cc0662ede8eb`

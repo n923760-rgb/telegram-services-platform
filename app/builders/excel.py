@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from decimal import Decimal
 from functools import lru_cache
 from io import BytesIO
 from math import ceil
@@ -73,6 +74,29 @@ def _display_width(value, *, bold=False):
 
 def _is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _display_text(cell):
+    """Approximate the builder's native display formats for layout, not storage."""
+    value = cell.value
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, date):
+        return value.isoformat()
+    if not _is_number(value):
+        return str(value)
+    number = Decimal(str(value))
+    if cell.number_format == "0.###############%":
+        return f"{number * 100:.15f}".rstrip("0").rstrip(".") + "%"
+    if cell.number_format == "#,##0":
+        return f"{value:,d}"
+    if cell.number_format == "0.##############E+00":
+        return f"{number:.14E}"
+    if cell.number_format == "#,##0.###############":
+        return f"{number:,.15f}".rstrip("0").rstrip(".")
+    return str(value)
 
 
 def _wrapped_lines(text, width, *, size=11, bold=False):
@@ -232,9 +256,9 @@ def build(data: Table) -> bytes:
             )
 
     widths = [_display_width(column, bold=True) for column in columns]
-    for row in rows:
-        for index, value in enumerate(row):
-            widths[index] = max(widths[index], _display_width(value))
+    for row in sheet.iter_rows(min_row=4):
+        for index, cell in enumerate(row):
+            widths[index] = max(widths[index], _display_width(_display_text(cell)))
     for index, width in enumerate(widths, start=1):
         letter = get_column_letter(index)
         sheet.column_dimensions[letter].width = min(60, max(10, width + 2))
@@ -262,7 +286,7 @@ def build(data: Table) -> bytes:
     for row in sheet.iter_rows(min_row=4):
         lines = 1
         for cell in row:
-            text = "" if cell.value is None else str(cell.value)
+            text = _display_text(cell)
             col_width = max(8, sheet.column_dimensions[get_column_letter(cell.column)].width or 8)
             lines = max(lines, _wrapped_lines(text, col_width))
         sheet.row_dimensions[row[0].row].height = min(409, max(22, 16 * lines + 6))
