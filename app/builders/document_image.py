@@ -16,10 +16,27 @@ FORMATS = {
 def build(data: bytes, mode: str = "contrast"):
     if mode not in {"contrast", "grayscale", "sharpen"}:
         raise ValueError("unsupported mode")
+    original, extension, mime = _source(data)
+    return extension, mime, *_outputs(original, _process(original, mode))
+
+
+def _source(data):
     # Keep source pixels without the old intermediate JPEG encode; never upscale.
     original = image_pixels(data, 10 * 1024 * 1024, max_side=2048)
     with Image.open(BytesIO(data)) as source:
         extension, mime = FORMATS[source.format]
+    return original, extension, mime
+
+
+def build_candidates(data: bytes):
+    """Prepare both reviewed candidates from one validated, immutable pixel source."""
+    original, extension, mime = _source(data)
+    contrast, contrast_comparison = _outputs(original, _process(original, "contrast"))
+    sharpen, sharpen_comparison = _outputs(original, _process(original, "sharpen"))
+    return extension, mime, contrast, contrast_comparison, sharpen, sharpen_comparison
+
+
+def _process(original, mode):
     import cv2
     import numpy as np
 
@@ -32,7 +49,7 @@ def build(data: bytes, mode: str = "contrast"):
         processed = Image.fromarray(
             np.clip(pixels.astype(np.float32) + delta[:, :, None], 0, 255).astype(np.uint8)
         )
-        return extension, mime, *_outputs(original, processed)
+        return processed
     lab = cv2.cvtColor(pixels, cv2.COLOR_RGB2LAB)
     light = lab[:, :, 0]
     residual = np.abs(light.astype(np.int16) - cv2.medianBlur(light, 3).astype(np.int16))
@@ -64,7 +81,7 @@ def build(data: bytes, mode: str = "contrast"):
     else:
         lab[:, :, 0] = adjusted
         processed = Image.fromarray(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB))
-    return extension, mime, *_outputs(original, processed)
+    return processed
 
 
 def _outputs(original, processed):
