@@ -1,3 +1,27 @@
+## Smart AI Gateway V4 — local literal PDF-to-Word pilot — 2026-12-04
+
+- BASE: qualified #252 exact head `f488e0b` CI 47226274448 PASS.
+  Independent #253 V3 exact head `e03c922` under qualification.
+- CHANGE: extract shared guarded PDF source processing from the existing
+  AI service without changing page order, source markers, extraction budget,
+  refusal behavior or AI contract. Add an internal text-only DOCX path
+  that reuses this extractor and the native Word builder, then checks exact
+  editable body readback. No AI, storage or billing calls in this pilot.
+- LIMITS: <=10 MiB PDF, existing 200-page and 50000-character extraction
+  guards, <=100 nonempty paragraphs of <=12000 characters each. Reflow
+  extracted text only; no reconstruction of original layout/tables, no OCR,
+  and no bypass of marked Arabic, image, form or layer guards. Blank pages
+  do not become invented text; original pagination is not preserved.
+- TESTS: nine new cases for exact text, repeated records and ordering,
+  shared rejection paths, readback mismatch and paragraph limits.
+  Independent local PDF fixture smoke PASS (4 pages with blank page 3,
+  exact repeated records and 12001-character extraction fixture).
+  Exact repository tests and actual pilot rendering NOT_RUN locally.
+- Existing service remains AI-required and unchanged in price, activation
+  and public input schema. Pilot is not registered or customer-facing;
+  hosted qualification and representative Arabic text-layer review required.
+  No new dependencies, merge, live provider calls or deployment.
+
 ## Smart AI Gateway V2 — evidence-aware shadow routing — 2026-12-04
 
 - BASE: #251 exact head `e57fc44`, CI 47222302386 PASS.
