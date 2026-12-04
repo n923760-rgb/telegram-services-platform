@@ -36,8 +36,10 @@ Use Certifications for actual certifications or licenses where supplied, and pla
 top when it is a stronger qualification for the stated purpose. Do not infer credential relevance
 from the number of lines alone or add skills to match job descriptions.
 Keep history order as supplied; never guess dates. No empty sections, photos or skill rating bars.
-Use presentation=lead for actual role/employer/degree/project titles, bullet for actual duties,
-achievements or separate skills, and paragraph for dates, contact lines, headline and summary.
+For every contact, headline and supplied summary source ID, set presentation=paragraph in
+every language. Apply this rule even when a headline contains a role title. For other source IDs,
+use lead for actual role/employer/degree/project titles, bullet for duties, achievements or
+separate skills, and paragraph for dates and other prose.
 Do not break one source segment into multiple items or combine multiple source IDs.
 For bilingual output, return the complete Arabic body then the complete English body. The caller
 controls whether the two bodies are on separate pages or in side-by-side columns.
