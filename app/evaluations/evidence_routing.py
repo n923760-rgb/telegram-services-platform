@@ -73,9 +73,12 @@ def recommend(
             evidence[name] = "task_not_qualified"
         elif not comparison["candidate_for_further_review"]:
             evidence[name] = "archived_evidence_insufficient"
-        elif strict_review and not compare_operational(
-            baseline.trial, item.trial, case_budget_sar=case_budget_sar
-        )["candidate_for_operational_review"]:
+        elif (
+            strict_review
+            and not compare_operational(
+                baseline.trial, item.trial, case_budget_sar=case_budget_sar
+            )["candidate_for_operational_review"]
+        ):
             evidence[name] = "operational_evidence_insufficient"
         elif strict_review and (
             native_baseline["status"] != "PASS"
