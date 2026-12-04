@@ -7,9 +7,10 @@ from openpyxl.worksheet.table import Table
 from pptx import Presentation
 from pypdf import PdfReader, PdfWriter
 
-from app.ops.acceptance_cases import Case, cases, source_pdf
+from app.ops.acceptance_cases import Case, cases, source_cv_pdf, source_pdf
 from app.ops.service_acceptance import ASSETS, inspect_output
 from app.services.base import ServiceError
+from app.services.cv_formatting.import_cv import pdf_lines
 
 
 @pytest.fixture(autouse=True)
@@ -25,6 +26,35 @@ def pdf_bytes(count, rotation=0):
     output = BytesIO()
     writer.write(output)
     return output.getvalue()
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    [None, "", "17 additional 17", "117", "017"],
+    ids=["exact", "quantity-missing", "quantity-duplicated", "quantity-changed", "zero-added"],
+)
+def test_imported_cv_word_distinguishes_quantity_from_credential(replacement):
+    case = next(case for case in cases(ASSETS) if case.name == "cv_edit_pdf")
+    doc = Document()
+    # Use the real selectable PDF fixture. The import path intentionally drops
+    # section headings before classification, so restore the expected Word headings.
+    doc.add_paragraph("Work experience")
+    doc.add_paragraph("Certifications and licenses")
+    for line in pdf_lines(source_cv_pdf()):
+        if replacement is not None:
+            line = line.replace("17 inventory", f"{replacement} inventory")
+        doc.add_paragraph(line)
+    output = BytesIO()
+    doc.save(output)
+
+    if replacement is None:
+        assert (
+            inspect_output("cv.docx", output.getvalue(), case)["document_numeric_counts_checked"]
+            == 4
+        )
+    else:
+        with pytest.raises(ServiceError, match="acceptance_document_numeric_count"):
+            inspect_output("cv.docx", output.getvalue(), case)
 
 
 def test_direct_card_acceptance_checks_clickable_destination():

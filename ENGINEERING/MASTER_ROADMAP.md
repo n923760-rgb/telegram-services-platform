@@ -962,6 +962,14 @@
   provider call limits and production remain unchanged. Next: baseline
   evaluations and typed design planning before adding new model capabilities.
 
+## Numeric fidelity in imported CV acceptance — 2026-12-05
+
+- The CV edit fixture contains the weekly quantity `17` and the credential
+  `00017`. The previous readback checked only the credential and dates.
+- Compare exact numeric token counts in the editable Word deliverable.
+  Detect quantities that are missing, changed or duplicated. Keep the same
+  acceptance case and provider call budget.
+
 ## Arabic text fidelity in CV PDF import — 2026-12-04
 
 - A synthetic CV with a portrait and nested Arabic replacement text sent
