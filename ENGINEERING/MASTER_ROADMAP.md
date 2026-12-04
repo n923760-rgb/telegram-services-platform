@@ -1,3 +1,21 @@
+## Smart AI Gateway V3 — lossless repair payload optimization — 2026-12-04
+
+- BASE: qualified #252 exact head `f488e0b`, CI 47226274448 PASS.
+- FACT: provider schema and review envelopes already use compact JSON.
+  Repair envelopes still use ASCII-only JSON, expanding Arabic characters.
+- CHANGE: serialize compact Unicode JSON for repair; escape isolated
+  surrogates via UTF-8 backslash replacement before transport. Preserve
+  decoded source, rejected candidate, diagnostic categories and existing
+  16384-character rejected-candidate cutoff. No instruction, schema,
+  call/repair cap, reservation policy or provider selection changes.
+- EVIDENCE: independent local serialization check PASS; a synthetic Arabic
+  repair envelope shrank from 11136 to 4731 UTF-8 bytes (57.52 percent),
+  with identical decoded JSON. This is not a measured token/billing saving.
+- TESTS: nine cases for Arabic, whitespace, escaped strings, emoji, malformed
+  Unicode/control characters and exact candidate cutoff. Exact repository
+  tests pending hosted CI; live provider quality/usage NOT_RUN.
+  No new dependency, paid request, merge, activation or deployment.
+
 ## Smart AI Gateway V2 — evidence-aware shadow routing — 2026-12-04
 
 - BASE: #251 exact head `e57fc44`, CI 47222302386 PASS.
