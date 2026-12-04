@@ -1,3 +1,4 @@
+import json
 from decimal import Decimal
 from io import BytesIO
 from types import SimpleNamespace
@@ -140,6 +141,38 @@ def test_selected_case_subset_is_explicit_complete_and_canonical():
     for invalid in ([], ["cv_en", "cv_en"], ["missing"], ["cv_en", "missing"]):
         with pytest.raises(ServiceError, match="acceptance_case_invalid"):
             acceptance.selected_cases(templates, invalid)
+
+
+@pytest.mark.parametrize("hold_status", ["settled", "uncertain"])
+async def test_batch_stops_before_next_case_only_on_uncertain_hold(tmp_path, hold_status):
+    templates = acceptance.selected_cases(cases(acceptance.ASSETS), ["cv_ar", "cv_en"])
+    attempted = []
+
+    async def run(case):
+        attempted.append(case.name)
+        first_case = case.name == "cv_ar"
+        return {
+            "case": case.name,
+            "service": case.slug,
+            "status": "FAIL" if first_case else "PASS",
+            "error": "provider_failed" if first_case else None,
+            "holds": [{"status": hold_status, "reserved_sar": "0.02"}] if first_case else [],
+        }
+
+    path = tmp_path / "report.json"
+    await acceptance.record_cases(templates, path, {"cases": [], "stop": None}, run)
+    report = json.loads(path.read_text())
+    assert report["cases"][0]["holds"] == [{"status": hold_status, "reserved_sar": "0.02"}]
+    assert [row["case"] for row in report["cases"]] == attempted
+    service = next(
+        row for row in report["service_readiness"]["services"] if row["service"] == "cv_formatting"
+    )
+    if hold_status == "uncertain":
+        assert attempted == ["cv_ar"] and "cv_en" in service["not_run_cases"]
+        assert report["stop"] == {"reason": "uncertain_provider_cost", "case": "cv_ar"}
+    else:
+        assert attempted == ["cv_ar", "cv_en"] and "cv_en" in service["passed_cases"]
+        assert report["stop"] is None
 
 
 @pytest.mark.parametrize(

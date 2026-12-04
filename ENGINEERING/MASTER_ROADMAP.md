@@ -318,6 +318,16 @@
   output review and issue #207 remain separate gates.
 - No main merge, production deployment, service activation or pricing change.
 
+## Isolated acceptance stops on uncertain provider cost — 2026-12-04
+
+- FACT: The isolated OpenCode sweep on `9c82c8a` continued after four CV cases
+  left uncertain provider holds. Each hold still needs reconciliation.
+- CHANGE: Stop the selected sweep after the first case with an uncertain hold.
+  Retain the attempted case and its accounting evidence, and count remaining
+  selected cases as `not_run`. Finish the existing report and wallet checks.
+- SCOPE: Isolated acceptance only. The worker, customer flows, retry limits
+  and provider accounting are outside this change. Live retest is pending.
+
 ## December integrated qualification candidate — 2026-12-03
 
 - BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
