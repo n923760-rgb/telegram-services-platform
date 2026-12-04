@@ -1,5 +1,6 @@
 import base64
 import json
+import logging
 from decimal import ROUND_UP, Decimal
 from urllib.parse import urlsplit
 
@@ -9,6 +10,9 @@ from app.core.settings import config
 from app.providers.ai.base import AIProvider, AIResponse, Usage
 from app.providers.ai.usage_audit import response_audit
 from app.services.base import ServiceError
+
+
+logger = logging.getLogger(__name__)
 
 
 class OpenAICompatible(AIProvider):
@@ -113,6 +117,7 @@ class OpenAICompatible(AIProvider):
                 json=body,
             )
             if response.status_code != 200:
+                logger.warning("ai_provider_http_failure status=%d", response.status_code)
                 raise ServiceError(
                     "provider_failed",
                     transient=response.status_code == 429 or response.status_code >= 500,
@@ -166,7 +171,14 @@ class OpenAICompatible(AIProvider):
             )
         except ServiceError:
             raise
-        except (httpx.HTTPError, ValueError, KeyError, IndexError):
+        except httpx.TimeoutException:
+            logger.warning("ai_provider_transport_failure category=timeout")
+            raise ServiceError("provider_failed", transient=True) from None
+        except httpx.HTTPError:
+            logger.warning("ai_provider_transport_failure category=http_transport")
+            raise ServiceError("provider_failed", transient=True) from None
+        except (ValueError, KeyError, IndexError):
+            logger.warning("ai_provider_transport_failure category=response_processing")
             raise ServiceError("provider_failed", transient=True) from None
         finally:
             if own:
