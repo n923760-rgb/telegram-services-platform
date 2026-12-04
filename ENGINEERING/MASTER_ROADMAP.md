@@ -1,3 +1,21 @@
+## Provider-safe failure diagnostics V1 — 2026-12-04
+
+- BASE: production source `9c82c8a`, CI 47294493472 PASS.
+- FACT (operator and acceptance archive): direct DeepSeek balance unavailable;
+  OpenCode isolated text proofreading PASS, remaining batch 19/23 PASS.
+  Four CV cases failed with generic provider_failed; HTTP/transport cause
+  UNKNOWN. Prior uncertain holds remain unreconciled. Production paused.
+- CHANGE: log only HTTP status integer or fixed timeout, HTTP transport,
+  response-processing category at the compatible adapter boundary.
+  No raw response, exception, URL, credentials, source or prompts logged.
+  Preserve existing error keys, transient flags, request shapes, holds,
+  settlement and no-retry rules. No runtime routing changes.
+- TESTS: ten mock failure cases assert error compatibility and redaction.
+  Hosted CI and live verification NOT_RUN at authoring.
+- LIMIT: diagnostic logging alone does not solve CV schema violations,
+  automatically stop a batch, switch model, establish invoice costs or
+  authorize production resume. No merge or deployment.
+
 ## Smart AI Gateway V6 — integrated quality-aware shadow review — 2026-12-04
 
 - BASE: #250 exact head `00d62dd`, combined document quality CI
