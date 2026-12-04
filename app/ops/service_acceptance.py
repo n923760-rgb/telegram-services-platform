@@ -37,7 +37,7 @@ from app.ops.costs import uncertain_call
 from app.orders.engine import confirm_structure, fail_locked, register, submit
 from app.orders.locking import lock_order
 from app.providers.ai.gateway import AI
-from app.providers.ai.openai_compatible import OpenAICompatible
+from app.providers.ai.openai_compatible import OpenAICompatible, ProviderRequestFailure
 from app.providers.ai.review import QualityReview
 from app.providers.ai.validation import validation_categories
 from app.providers.runtime import runtime_for, storage
@@ -140,7 +140,7 @@ def pptx_token_diagnostics(content, source):
 
 
 class DiagnosticAI(AI):
-    """Observe validation in isolated acceptance only; never record model/source text."""
+    """Observe validation and provider failures during isolated acceptance."""
 
     def __init__(self, *args, diagnostics, pptx_source=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -188,7 +188,19 @@ class DiagnosticAI(AI):
                             diagnostics[-1][flag] = value
                 return candidate
 
-        return await super()._extract(ObservedSchema, *args, **kwargs)
+        try:
+            return await super()._extract(ObservedSchema, *args, **kwargs)
+        except ProviderRequestFailure as error:
+            event = {
+                "call": provider.calls,
+                "stage": stage,
+                "outcome": "provider_failed",
+                "category": error.category,
+            }
+            if error.status_code is not None:
+                event["http_status"] = error.status_code
+            diagnostics.append(event)
+            raise
 
 
 def selected_cases(templates, names=None):

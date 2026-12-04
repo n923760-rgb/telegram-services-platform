@@ -16,6 +16,17 @@
   automatically stop a batch, switch model, establish invoice costs or
   authorize production resume. No merge or deployment.
 
+## Isolated provider failure evidence — 2026-12-04
+
+- #257 merged as `4d1af3e` and records safe failure categories in worker
+  logs. The isolated results JSON did not include those categories.
+- Record the call number, generation or review stage, fixed failure
+  category and numeric HTTP status when present in isolated acceptance.
+  Keep response bodies, URLs, input, secrets and exception details out of the
+  report. Preserve the existing error key, transient flags and cost holds.
+- Diagnose provider failures from the archived report of a fresh isolated CV
+  run. Model qualification requires live provider evidence.
+
 ## Smart AI Gateway V6 — integrated quality-aware shadow review — 2026-12-04
 
 - BASE: #250 exact head `00d62dd`, combined document quality CI
