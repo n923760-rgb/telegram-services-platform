@@ -1,3 +1,38 @@
+## Smart AI Gateway V3 — lossless repair payload optimization — 2026-12-04
+
+- BASE: qualified #252 exact head `f488e0b`, CI 47226274448 PASS.
+- FACT: provider schema and review envelopes already use compact JSON.
+  Repair envelopes still use ASCII-only JSON, expanding Arabic characters.
+- CHANGE: serialize compact Unicode JSON for repair; escape isolated
+  surrogates via UTF-8 backslash replacement before transport. Preserve
+  decoded source, rejected candidate, diagnostic categories and existing
+  16384-character rejected-candidate cutoff. No instruction, schema,
+  call/repair cap, reservation policy or provider selection changes.
+- EVIDENCE: independent local serialization check PASS; a synthetic Arabic
+  repair envelope shrank from 11136 to 4731 UTF-8 bytes (57.52 percent),
+  with identical decoded JSON. This is not a measured token/billing saving.
+- TESTS: nine cases for Arabic, whitespace, escaped strings, emoji, malformed
+  Unicode/control characters and exact candidate cutoff. Exact repository
+  tests pending hosted CI; live provider quality/usage NOT_RUN.
+  No new dependency, paid request, merge, activation or deployment.
+
+## Smart AI Gateway V2 — evidence-aware shadow routing — 2026-12-04
+
+- BASE: #251 exact head `e57fc44`, CI 47222302386 PASS.
+  Independent quality integration #250 `00d62dd`, CI 47222010459 PASS.
+- CHANGE: combine existing archived presentation fixture comparator and
+  whole-job cost estimator. Require explicit matching configuration
+  fingerprints, task eligibility, complete passing fixture batches, lower
+  reported archive cost and lower current bound within scenario budget.
+  Keep baseline when evidence is insufficient; pin repair/review stages.
+- TESTS: eight cases for eligible, unqualified, inaccurate, uneconomic,
+  over-budget, mismatched/duplicate fingerprint and absent alternatives.
+  Exact-head hosted CI pending.
+- LIMIT: trusted caller supplies profile/configuration binding; identity,
+  usage evidence and live provider qualification are not verified. Shadow
+  recommendations only, no new provider calls, runtime switching, savings
+  claims, reservations, price changes, merge or deployment.
+
 ## Smart AI Gateway V1 — whole-job cost scenarios — 2026-12-04
 
 - BASE: qualified #242 exact head `6eec6d2` CI 47139857907 PASS.
