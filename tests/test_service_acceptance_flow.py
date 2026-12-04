@@ -220,8 +220,18 @@ async def test_live_adapter_fixtures_keep_failures_costs_and_direct_independent(
     assert code == (0 if failure == "none" else 1)
     assert report["active_orders"] == report["wallet_reserved_halala"] == 0
     assert report["cases"][1]["status"] == "PASS"
+    assert report["not_run"] == 0
+    assert report["stop"] == (
+        {"reason": "uncertain_provider_cost", "case": "translation"}
+        if failure == "transport"
+        else None
+    )
     assert report["provider_calls"] == (2 if failure in {"none", "echo"} else 1)
     assert report["cases"][0]["manual_review_checks"] == ["Translate the source into Arabic."]
+    if failure == "transport":
+        assert report["cases"][0]["diagnostics"] == [
+            {"call": 1, "stage": "generation", "outcome": "provider_failed", "category": "timeout"}
+        ]
     if failure == "echo":
         assert report["cases"][0]["status"] == "FAIL"
         assert not report["cases"][0]["artifacts"]

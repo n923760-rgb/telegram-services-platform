@@ -49,6 +49,7 @@ async def evaluate(slug, notifier=None):
                                     "pdf_text_marked_arabic",
                                     "pdf_text_unreadable",
                                     "pdf_text_too_long",
+                                    "cv_source_unreadable",
                                     "pdf_tools_form",
                                     "pdf_tools_layers",
                                     "pdf_tools_limit",

@@ -1,6 +1,8 @@
+import json
 from decimal import Decimal
 from io import BytesIO
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from PIL import Image
@@ -142,6 +144,42 @@ def test_selected_case_subset_is_explicit_complete_and_canonical():
             acceptance.selected_cases(templates, invalid)
 
 
+@pytest.mark.parametrize("hold_status", ["settled", "uncertain"])
+async def test_uncertain_hold_skips_remaining_ai_cases_but_runs_native(tmp_path, hold_status):
+    by_name = {case.name: case for case in cases(acceptance.ASSETS)}
+    templates = [by_name[name] for name in ("cv_ar", "cv_en", "text_pdf_direct")]
+    attempted = []
+
+    async def run(case):
+        attempted.append(case.name)
+        first_case = case.name == "cv_ar"
+        return {
+            "case": case.name,
+            "service": case.slug,
+            "status": "FAIL" if first_case else "PASS",
+            "error": "provider_failed" if first_case else None,
+            "holds": [{"status": hold_status, "reserved_sar": "0.02"}] if first_case else [],
+        }
+
+    path = tmp_path / "report.json"
+    await acceptance.record_cases(templates, path, {"cases": [], "stop": None}, run)
+    report = json.loads(path.read_text())
+    assert report["cases"][0]["holds"] == [{"status": hold_status, "reserved_sar": "0.02"}]
+    assert [row["case"] for row in report["cases"]] == attempted
+    assert report["cases"][-1]["case"] == "text_pdf_direct"
+    assert report["cases"][-1]["status"] == "PASS"
+    service = next(
+        row for row in report["service_readiness"]["services"] if row["service"] == "cv_formatting"
+    )
+    if hold_status == "uncertain":
+        assert attempted == ["cv_ar", "text_pdf_direct"] and "cv_en" in service["not_run_cases"]
+        assert report["stop"] == {"reason": "uncertain_provider_cost", "case": "cv_ar"}
+    else:
+        assert attempted == ["cv_ar", "cv_en", "text_pdf_direct"]
+        assert "cv_en" in service["passed_cases"]
+        assert report["stop"] is None
+
+
 @pytest.mark.parametrize(
     "bad",
     ['{"private-source":"secret"', '{"private-source":"secret"}', '{"accepted":false,"issues":[]}'],
@@ -192,6 +230,38 @@ async def test_diagnostics_preserve_contract_and_bounded_repair_without_content(
         "issues": [],
     }
     assert "secret" not in json.dumps(events) and "private-source" not in json.dumps(events)
+
+
+async def test_diagnostics_record_http_failure_during_review_without_retry(monkeypatch):
+    from app.providers.ai import gateway
+    from app.providers.ai.openai_compatible import ProviderRequestFailure
+    from app.providers.ai.review import QualityReview
+
+    failure = ProviderRequestFailure("http_status", transient=True, status_code=503)
+    request = AsyncMock(side_effect=failure)
+    provider = SimpleNamespace(
+        calls=3, upper_bound=lambda *args: Decimal(".01"), extract_from_text=request
+    )
+    uncertain = AsyncMock()
+    monkeypatch.setattr(gateway, "reserve_call", AsyncMock(return_value=17))
+    monkeypatch.setattr(gateway, "uncertain_call", uncertain)
+    diagnostics = []
+    ai = acceptance.DiagnosticAI(provider, 1, 1, diagnostics=diagnostics)
+
+    with pytest.raises(ServiceError, match="provider_failed"):
+        await ai._extract(QualityReview, "private-source")
+
+    assert diagnostics == [
+        {
+            "call": 3,
+            "stage": "review",
+            "outcome": "provider_failed",
+            "category": "http_status",
+            "http_status": 503,
+        }
+    ]
+    request.assert_awaited_once()
+    uncertain.assert_awaited_once_with(17)
 
 
 async def test_diagnostics_distinguish_generation_and_semantic_rejection(monkeypatch):

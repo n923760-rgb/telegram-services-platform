@@ -137,6 +137,11 @@ reserves at most SAR 5 in cumulative conservative call bounds and permits at mos
 exceed a calculated reservation; actual reported usage is preserved and blocks
 further AI. Transient failures are not autonomously retried by the worker; unknown
 exposure remains held. Production's old unknown holds are not touched.
+After the first case with an uncertain provider hold, the isolated sweep skips
+remaining AI cases and continues provider-free cases. The report records the
+triggering case in `stop`, counts the skipped selected cases in `not_run`, and
+retains the hold for reconciliation. A case with a settled provider cost can
+fail validation without stopping the sweep.
 
 The wrapper prints a private backup directory, separate DB name and results ZIP;
 review report.json and the files individually. Exit 1 can mean REVIEW_REQUIRED,
@@ -151,6 +156,10 @@ For a targeted rerun, pass exact case names, for example
 for a pure plan is `python -m app.ops.service_acceptance --case cv_en` (no call).
 Omitting case names retains the full sweep; duplicates and unknown names fail.
 Each execution still requires a fresh isolated database and output prefix.
+For a provider request failure, the per-case diagnostics record the call number,
+generation or review stage, and a fixed category chosen from HTTP status,
+timeout, HTTP transport and response processing. HTTP failures include the
+numeric status. The report excludes the response body, exception text, URL and key.
 Diagnostics identify generation versus review, JSON/schema/constraint rejection,
 and valid semantic review verdicts using bounded codes only. They retain no raw
 model output, customer text, validation locations/messages or prompts. A rejection
@@ -165,7 +174,7 @@ of at most 48 characters are accepted; built-in categories cannot be overridden.
 Never derive this metadata from customer input. CV v6 uses this for distinctions
 such as `cv_source_tokens`, `cv_section_order` and `cv_summary_sources`. Unregistered
 types still collapse to `schema_type`; no raw messages, input, context or locations
-are reported. This observer remains isolated-test-only, not production logging.
+are reported. The per-case report is generated only by isolated acceptance.
 
 Word/PDF plan diagnostics distinguish `document_missing_body`,
 `document_missing_question`, `document_invalid_text` and `document_source_tokens`.

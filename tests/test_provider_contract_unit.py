@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.settings import Config
-from app.providers.ai.openai_compatible import OpenAICompatible
+from app.providers.ai.openai_compatible import OpenAICompatible, ProviderRequestFailure
 from app.services.base import ServiceError
 
 
@@ -126,6 +126,8 @@ async def test_http_failure_logs_only_status_and_preserves_error(status, caplog)
 
     assert error.value.key == "provider_failed"
     assert error.value.transient == (status == 429 or status >= 500)
+    assert isinstance(error.value, ProviderRequestFailure)
+    assert error.value.category == "http_status" and error.value.status_code == status
     assert f"ai_provider_http_failure status={status}" in caplog.messages
     for secret in (
         "private-provider-body",
@@ -160,6 +162,8 @@ async def test_transport_failure_diagnostics_are_redacted(failure, category, cap
 
     assert error.value.key == "provider_failed"
     assert error.value.transient is True
+    assert isinstance(error.value, ProviderRequestFailure)
+    assert error.value.category == category and error.value.status_code is None
     assert f"ai_provider_transport_failure category={category}" in caplog.messages
     for secret in (
         "private-exception",
