@@ -5,6 +5,7 @@ import asyncio
 import hashlib
 import json
 import re
+from collections import Counter
 from dataclasses import replace
 from decimal import Decimal
 from io import BytesIO
@@ -45,6 +46,7 @@ from app.providers.storage import OwnedStorage
 from app.services.base import ServiceError
 from app.services.catalog import CATEGORY_KEYS
 from app.services.registry import registry
+from app.services.translation import NUMERIC_TOKEN
 from app.wallet.ledger import apply, balance
 from app.workers.runner import execute_job
 
@@ -312,6 +314,10 @@ def inspect_output(name, data, case):
                 raise ServiceError("acceptance_document_text_count")
         if case.docx_text_counts:
             details["document_text_counts_checked"] = len(case.docx_text_counts)
+        if case.docx_numeric_counts is not None:
+            if Counter(NUMERIC_TOKEN.findall(text)) != dict(case.docx_numeric_counts):
+                raise ServiceError("acceptance_document_numeric_count")
+            details["document_numeric_counts_checked"] = len(case.docx_numeric_counts)
     elif suffix == ".xlsx":
         book = load_workbook(BytesIO(data), data_only=False)
         if not set(case.required_sheets).issubset(book.sheetnames):
