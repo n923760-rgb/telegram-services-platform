@@ -941,6 +941,17 @@
   provider call limits and production remain unchanged. Next: baseline
   evaluations and typed design planning before adding new model capabilities.
 
+## Arabic text fidelity in CV PDF import — 2026-12-04
+
+- A synthetic CV with a portrait and nested Arabic replacement text sent
+  fallback glyph text to the CV classifier. PDF-to-Word already rejects
+  this marked diacritic encoding before calling the provider.
+- Reuse the bounded inspection for CV import and scan past images to find
+  affected spans. Text-selectable CVs with a portrait still import, and
+  affected users receive the existing option to paste the CV text. Keep
+  unreadable CV inputs out of service outage counts.
+- Issue #207 remains open for faithful Arabic PDF copy, search and extraction.
+
 ## Arabic PDF text-layer diagnostic — 2026-12-02
 
 - FACT: #221 V2 architecture documentation and stacked #216–#220 passed hosted

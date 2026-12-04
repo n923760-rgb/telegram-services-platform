@@ -6,12 +6,15 @@ import pdfplumber
 import pytest
 from docx import Document
 from docx.oxml.ns import qn
+from PIL import Image
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
 from app.builders.word import build
 from app.providers.documents.rendering import WordFiles
 from app.providers.storage import LocalStorage, OwnedStorage
 from app.services.base import ServiceError
+from app.services.cv_formatting.import_cv import pdf_lines
 from app.services.cv_formatting.service import CvFormatting
 from tests.cv_fixtures import inputs, planned
 from tests.word_pdf_fixtures import renderer
@@ -22,11 +25,21 @@ def database():
     yield
 
 
-def cv_pdf(lines):
+def cv_pdf(lines, *, portrait=False, replacement=None):
     output = BytesIO()
     canvas = Canvas(output)
+    if portrait:
+        canvas.drawImage(ImageReader(Image.new("RGB", (8, 8))), 500, 730)
     for index, line in enumerate(lines):
+        if index == 1 and replacement:
+            canvas.beginForm("career")
+            value = replacement.encode("utf-16-be").hex()
+            canvas.addLiteral(f"/Span << /ActualText <FEFF{value}> >> BDC")
         canvas.drawString(60, 780 - 18 * index, line)
+        if index == 1 and replacement:
+            canvas.addLiteral("EMC")
+            canvas.endForm()
+            canvas.doForm("career")
     canvas.showPage()
     canvas.save()
     return output.getvalue()
@@ -110,6 +123,25 @@ async def test_unreadable_upload_is_rejected_before_provider(tmp_path):
     service.runtime = SimpleNamespace(ai=SimpleNamespace(extract=unexpected), storage=storage)
     with pytest.raises(ServiceError, match="cv_source_unreadable"):
         await service.run({"language": "en", "mode": "edit_pdf", "source_pdf": file.key})
+
+
+async def test_lossy_arabic_cv_is_rejected_even_after_portrait_before_provider(tmp_path):
+    storage = OwnedStorage(LocalStorage(tmp_path), 1)
+    source = cv_pdf(["Sam Example", "Career fallback 00123"], portrait=True, replacement="يُراجع")
+    file = storage.save("input.pdf", source, "application/pdf")
+
+    async def unexpected(*args):
+        pytest.fail("loss-prone text must not reach AI")
+
+    service = CvFormatting()
+    service.runtime = SimpleNamespace(ai=SimpleNamespace(extract=unexpected), storage=storage)
+    with pytest.raises(ServiceError, match="cv_source_unreadable"):
+        await service.run({"language": "ar", "mode": "edit_pdf", "source_pdf": file.key})
+
+
+def test_cv_with_selectable_text_and_portrait_remains_readable():
+    lines = ["Sam Example", "Spreadsheet records 00123"]
+    assert pdf_lines(cv_pdf(lines, portrait=True, replacement=lines[1])) == lines
 
 
 async def test_split_cv_uses_editable_columns_and_one_rendered_page():

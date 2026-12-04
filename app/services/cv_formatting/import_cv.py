@@ -9,6 +9,7 @@ from pypdf import PdfReader
 
 from app.builders.schema import StrictModel
 from app.core.i18n import tr
+from app.files.pdf_content import reject_marked_arabic_diacritics
 from app.files.pdf_forms import has_form_declaration, has_widget
 from app.files.pdf_layers import has_layer_declaration
 from app.files.pdf_text import extract_page_text
@@ -102,6 +103,7 @@ def pdf_lines(data):
         for page in reader.pages:
             if has_widget(page):
                 raise ValueError
+            reject_marked_arabic_diacritics(page, reader)
             text = extract_page_text(page, limit=remaining)
             if not text:
                 raise ValueError
