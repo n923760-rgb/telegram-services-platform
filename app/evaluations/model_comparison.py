@@ -131,6 +131,8 @@ def compare_operational(
         report["baseline"]["cases"], report["alternative"]["cases"], strict=True
     ):
         codes = []
+        if not original["fixture_passed"] or not original["within_budget"]:
+            codes.append("baseline_not_qualified")
         if not candidate["fixture_passed"]:
             codes.append("fixture_quality")
         if not candidate["within_budget"]:
