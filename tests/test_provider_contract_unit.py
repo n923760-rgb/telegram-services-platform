@@ -128,7 +128,10 @@ async def test_http_failure_logs_only_status_and_preserves_error(status, caplog)
     assert error.value.transient == (status == 429 or status >= 500)
     assert f"ai_provider_http_failure status={status}" in caplog.messages
     for secret in (
-        "private-provider-body", "private-source", "private-prompt", "test-only-not-a-secret"
+        "private-provider-body",
+        "private-source",
+        "private-prompt",
+        "test-only-not-a-secret",
     ):
         assert secret not in caplog.text
 
@@ -159,6 +162,9 @@ async def test_transport_failure_diagnostics_are_redacted(failure, category, cap
     assert error.value.transient is True
     assert f"ai_provider_transport_failure category={category}" in caplog.messages
     for secret in (
-        "private-exception", "private-response-not-json", "private-source", "private-prompt"
+        "private-exception",
+        "private-response-not-json",
+        "private-source",
+        "private-prompt",
     ):
         assert secret not in caplog.text
