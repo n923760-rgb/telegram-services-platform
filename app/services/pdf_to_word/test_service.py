@@ -9,8 +9,10 @@ from reportlab.pdfgen import canvas
 
 from app.providers.storage import LocalStorage, OwnedStorage
 from app.services.base import ServiceError
+from app.services.pdf_to_word.literal import convert_literal
 from app.services.pdf_to_word.schema import WordPlan
 from app.services.pdf_to_word.service import PdfToWord
+from app.services.pdf_to_word.source import extract_source
 from app.services.registry import Registry
 
 SOURCE = "Invoice 12345 customer Example. Total SAR 250.00. Date 2026-10-07."
@@ -173,3 +175,62 @@ async def test_page_count_limit_rejects_before_ai(tmp_path):
     with pytest.raises(ServiceError, match="file_invalid"):
         await service.run({"pdf": artifact.key})
     ai.extract.assert_not_awaited()
+
+
+def test_literal_pdf_word_keeps_all_extracted_text_without_ai():
+    data = pdf_bytes("Order 00123 amount 125.50. Not approved until 2026-12-05.")
+    expected = extract_source(PdfReader(BytesIO(data), strict=True))
+    output = Document(BytesIO(convert_literal(data)))
+    assert [p.text for p in output.paragraphs] == [text for _, text in expected.pages]
+    assert output.paragraphs[0].text == "Order 00123 amount 125.50. Not approved until 2026-12-05."
+    assert not output.tables
+
+
+def test_literal_pdf_word_preserves_order_repeated_records_and_source_page_numbers():
+    writer = PdfWriter()
+    for value in ("Order 00123", "Order 00017", "Order 00123"):
+        writer.append(PdfReader(BytesIO(pdf_bytes(value))))
+        if value == "Order 00017":
+            writer.add_blank_page(width=300, height=300)
+    stream = BytesIO()
+    writer.write(stream)
+    source = extract_source(PdfReader(BytesIO(stream.getvalue()), strict=True))
+    assert source.page_count == 4
+    assert source.prompt_text == (
+        "[Page 1]\\nOrder 00123\\n\\n[Page 2]\\nOrder 00017\\n\\n[Page 4]\\nOrder 00123"
+    )
+    assert source.source_text == "Order 00123\\n\\nOrder 00017\\n\\nOrder 00123"
+    output = Document(BytesIO(convert_literal(stream.getvalue())))
+    assert [p.text for p in output.paragraphs] == ["Order 00123", "Order 00017", "Order 00123"]
+
+
+@pytest.mark.parametrize(
+    ("data", "key"),
+    [
+        (b"invalid", "file_invalid"),
+        (pdf_bytes(encrypted=True), "file_invalid"),
+        (pdf_bytes(text=""), "pdf_text_unreadable"),
+        (pdf_bytes(drawn_page=True), "pdf_text_unreadable"),
+        (pdf_bytes(marked_text="يُ"), "pdf_text_marked_arabic"),
+    ],
+)
+def test_literal_pdf_word_preserves_shared_guards(data, key):
+    with pytest.raises(ServiceError, match=key):
+        convert_literal(data)
+
+
+def test_literal_pdf_word_refuses_changed_serialized_body(monkeypatch):
+    wrong = Document()
+    wrong.add_paragraph("Order 123")
+    output = BytesIO()
+    wrong.save(output)
+    monkeypatch.setattr(
+        "app.services.pdf_to_word.literal.word.build", lambda *args, **kwargs: output.getvalue()
+    )
+    with pytest.raises(ServiceError, match="pdf_text_unreadable"):
+        convert_literal(pdf_bytes("Order 00123"))
+
+
+def test_literal_pdf_word_refuses_oversized_extracted_paragraph():
+    with pytest.raises(ServiceError, match="pdf_text_too_long"):
+        convert_literal(pdf_bytes("x" * 12001))
