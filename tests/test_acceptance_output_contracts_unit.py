@@ -231,3 +231,19 @@ def test_pdf_word_acceptance_requires_exact_editable_cells(mutation):
     else:
         with pytest.raises(ServiceError, match="acceptance_output_invalid"):
             inspect_output("result.docx", output.getvalue(), case)
+
+
+def test_companion_pdf_checks_its_own_literal_tokens_and_exact_page_count():
+    case = Case(
+        "paired",
+        "text_to_pptx",
+        {},
+        tokens=("Full source sentence", "00123"),
+        pdf_tokens=("00123",),
+        exact_pdf_pages=1,
+    )
+    assert inspect_output("result.pdf", source_pdf(), case)["pages"] == 1
+    with pytest.raises(ServiceError, match="acceptance_output_invalid"):
+        inspect_output("result.pdf", pdf_bytes(2), case)
+    with pytest.raises(ServiceError, match="acceptance_source_token_missing"):
+        inspect_output("result.pdf", source_pdf(second=True), case)

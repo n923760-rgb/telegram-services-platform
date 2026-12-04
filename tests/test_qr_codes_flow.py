@@ -1,4 +1,5 @@
 from io import BytesIO
+from zipfile import ZipFile
 
 import pytest
 from pypdf import PdfReader
@@ -45,6 +46,27 @@ async def test_qr_capture_once_or_release_without_ai(tmp_path, monkeypatch, fail
     if not failure:
         assert len(delivery.files) == 1
         assert len(PdfReader(BytesIO(delivery.files[0][1])).pages) == 1
+
+
+async def test_png_batch_delivered_once_and_settled_without_provider(tmp_path, monkeypatch):
+    price = await prepare(tmp_path, monkeypatch, "qr_codes")
+    delivery = Delivery(LocalStorage(tmp_path))
+    oid = await submit(
+        1, "qr_codes", inputs(format="png", entries="First|00123\nSecond|00017"), price, "png-batch"
+    )
+    jid = str(await job_for(oid))
+    await execute_job({"delivery": delivery}, jid)
+    await execute_job({"delivery": delivery}, jid)
+
+    (filename, contents) = delivery.files[0][:2]
+    assert len(delivery.files) == 1 and filename == "qr-codes.zip"
+    with ZipFile(BytesIO(contents)) as archive:
+        assert archive.namelist() == ["qr-01.png", "qr-02.png"]
+    async with sessions() as db:
+        assert (await db.get(Order, oid)).status == "completed"
+        funds = await balance(db, 1)
+        assert (funds.available, funds.reserved) == (1000 - price, 0)
+        assert await db.scalar(select(func.count(CostUsage.id))) == 0
 
 
 async def test_invalid_qr_does_not_reserve_credit_or_create_work(tmp_path, monkeypatch):

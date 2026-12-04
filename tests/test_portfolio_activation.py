@@ -195,3 +195,14 @@ async def test_mixed_paths_do_not_use_fabricated_customer_inputs(ready, monkeypa
     monkeypatch.setattr(registry.types["text_to_office"], "needs_ai", forbidden)
     report, _ = await service_portfolio.inspect()
     assert report["status"] == "ready"
+
+
+async def test_missing_impress_blocks_powerpoint_independently_of_writer(ready):
+    caps, _ = ready
+    caps["presentation_export"] = False
+
+    report, targets = await service_portfolio.inspect()
+    by_slug = {entry["slug"]: entry for entry in report["services"]}
+    assert by_slug["text_to_pptx"]["blockers"] == ["worker_missing:presentation_export"]
+    assert by_slug["text_to_word_pdf"]["blockers"] == []
+    assert "text_to_pptx" not in dict(targets)

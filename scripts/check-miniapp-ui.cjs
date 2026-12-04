@@ -105,7 +105,7 @@ async function main() {
     await page.route("**/*", async (route) => {
       const url = new URL(route.request().url());
       const pathname = url.pathname;
-      if (pathname === "/miniapp/api/overview") {
+      if (url.origin === "https://miniapp.test" && pathname === "/miniapp/api/overview") {
         requests.push({
           method: route.request().method(),
           body: route.request().postDataJSON(),
@@ -166,6 +166,12 @@ async function main() {
             s.ai_unavailable = true;
             s.request_url = null;
           });
+        if (mode === "mixed-availability")
+          data.services.forEach((s, index) => {
+            s.ai_unavailable = index % 2 === 0;
+            s.ai_options_unavailable = index % 2 !== 0;
+            if (s.ai_unavailable) s.request_url = null;
+          });
         if (mode === "direct")
           data.services.forEach((s) => {
             s.ai_options_unavailable = true;
@@ -186,11 +192,13 @@ async function main() {
         });
       }
       if (
+        url.origin === "https://miniapp.test" &&
         [
           "/miniapp",
           "/miniapp/app.js",
           "/miniapp/intake.js",
           "/miniapp/result-review.js",
+          "/miniapp/publications.js",
           "/miniapp/styles.css",
         ].includes(pathname)
       ) {
@@ -206,7 +214,11 @@ async function main() {
           body: fs.readFileSync(path.join(root, "app/miniapp", file)),
         });
       }
-      assert.equal(url.host, "telegram.org", "unexpected external request");
+      assert.equal(
+        url.href,
+        "https://telegram.org/js/telegram-web-app.js",
+        "unexpected browser request",
+      );
       return route.fulfill({ body: "" });
     });
     async function load() {
@@ -547,6 +559,56 @@ async function main() {
     mode = "ok";
     await page.getByRole("button", { name: "Try again", exact: true }).click();
     await page.locator("#refresh-orders").waitFor();
+
+    mode = "mixed-availability";
+    await load();
+    await allServices();
+    const beforeAvailability = requests.length;
+    await page.locator("#catalog-available").click();
+    assert.equal(
+      await page.locator("#catalog-available").getAttribute("aria-pressed"),
+      "true",
+    );
+    assert.equal(
+      await page.locator("[data-service]").count(),
+      Math.floor(serviceCount / 2),
+    );
+    assert.equal(
+      await page.locator("#catalog-available").evaluate((el) => el === document.activeElement),
+      true,
+    );
+    assert.equal(
+      await page.locator(".catalog-content .pill.paused").count(),
+      0,
+    );
+    assert.equal(
+      await page.locator(".catalog-content .pill").count(),
+      Math.floor(serviceCount / 2),
+    );
+    await page.locator("#lang").click();
+    assert.equal(
+      await page.locator("#catalog-available").getAttribute("aria-pressed"),
+      "true",
+    );
+    await page.locator("#catalog-available").click();
+    assert.equal(await page.locator("[data-service]").count(), serviceCount);
+    assert.equal(requests.length, beforeAvailability);
+    await page.locator("#service-search").fill("مستندات");
+    const bilingualCount = await page.locator("[data-service]").count();
+    assert.ok(bilingualCount > 0);
+    await page.locator("#lang").click();
+    assert.equal(await page.locator("[data-service]").count(), bilingualCount);
+    await page.locator("#service-search").fill("unmatched private search");
+    await page.locator('[data-tab="orders"]').click();
+    mode = "401";
+    await page.locator("#refresh-orders").click();
+    await page.locator("#notice.error").waitFor();
+    mode = "ok";
+    await page.locator("#screen button").click();
+    await page.locator("#notice").waitFor({ state: "hidden" });
+    await page.locator('[data-tab="services"]').click();
+    assert.equal(await page.locator("#service-search").inputValue(), "");
+    assert.equal(await page.locator("[data-group]").count(), 4);
 
     mode = "direct";
     await load();

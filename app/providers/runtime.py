@@ -7,7 +7,7 @@ from app.providers.documents.base import DocumentProcessor
 from app.providers.documents.images_pdf import ImagePdfRenderer, NativeImagePdf
 from app.providers.documents.libreoffice import LibreOfficeDocuments
 from app.providers.documents.previews import PdfPreviews, PreviewRenderer
-from app.providers.documents.rendering import DocumentRenderer
+from app.providers.documents.rendering import DocumentRenderer, PresentationRenderer
 from app.providers.documents.tesseract import TesseractDocuments
 from app.providers.storage import LocalStorage, OwnedStorage
 from app.providers.tables.base import TableExtractor
@@ -23,6 +23,7 @@ class Runtime:
     tables: TableExtractor | None = None
     previews: PreviewRenderer | None = None
     image_pdf: ImagePdfRenderer | None = None
+    presentation_renderer: PresentationRenderer | None = None
 
 
 def provider():
@@ -42,12 +43,14 @@ def storage():
 
 
 def runtime_for(job_id, user_id, *, needs_ai=True):
+    renderer = LibreOfficeDocuments()
     return Runtime(
         AI(provider(), job_id, user_id, quality_review=True) if needs_ai else None,
         OwnedStorage(storage(), user_id),
         TesseractDocuments(),
-        LibreOfficeDocuments(),
+        renderer,
         CamelotTables(),
         PdfPreviews() if config().document_visual_review else None,
         NativeImagePdf(),
+        presentation_renderer=renderer,
     )

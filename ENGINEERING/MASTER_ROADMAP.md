@@ -1,3 +1,1005 @@
+## Smart AI Gateway V6 — integrated quality-aware shadow review — 2026-12-04
+
+- BASE: #250 exact head `00d62dd`, combined document quality CI
+  47222010459 PASS. Current #242 `9f0c968` contains #251 V1
+  with no source differences from its qualified head; merged-head CI pending
+  at review. No main changes.
+- IMPORT: exact V1/V2/V3/V5 non-roadmap blobs from #255 `bf694a0`;
+  exact V4-only blobs from #254 `1c64b65`. Blob equality checked at import;
+  #254 and #255 were still in CI when selected, so this is an unqualified
+  integration candidate, not an approved release. Preserve source roadmap
+  entries once below.
+- CHANGE: optional strict shadow review combines existing archived fixture
+  assessment, per-case operational comparison, current cost envelope and
+  native readback of the same synthetic PPTX plans. Reuse native source,
+  geometry, estimated text-fit and evergreen design checks. Missing or
+  regressing operational evidence and failed native diagnostics exclude
+  alternatives. Default legacy shadow behavior retained.
+- TESTS: six focused cases (including a real changed-source archive rejection
+  and mocked strict decision branches). Exact combined repository tests and
+  complete real native archive acceptance NOT_RUN here.
+- LIMIT: archived measurements remain unauthenticated; rendered and human
+  review NOT_RUN; native PDF-to-Word pilot remains internal. No production
+  routing, provider requests, price changes, activation, merge or deployment.
+  Combined CI and operator/provider/device acceptance required.
+
+## Smart AI Gateway V5 — paired operational benchmark review — 2026-12-04
+
+- BASE: #252 head `0b4914f` includes merged #253 exact head
+  `e03c922`, CI 47284263433 PASS. Compare reports no source differences
+  between these heads; merged-head CI 47287104028 pending at selection.
+  #254 local conversion remains separate pending qualification.
+- CHANGE: extend existing archived presentation trials with optional
+  elapsed milliseconds and failed-call counts. Validate bounds and
+  compare matching cases for fixture quality, budget, cost, call count,
+  latency and failure regressions. An aggregate saving cannot hide a
+  single-case regression. Missing observations are NOT_RUN, not zero.
+  Retain legacy fixture-only recommendation; stricter operational
+  review is explicitly separate and never enables a production route.
+- TESTS: sixteen cases for complete observations, per-case regressions,
+  absent/invalid metrics, failure precedence, unqualified baseline and
+  equal cost. Exact repository tests and live measurement NOT_RUN here.
+- LIMIT: archive measurements are caller-supplied, not authenticated
+  usage or timing evidence; no actual provider comparison, broader
+  multilingual dataset, runtime selection, new calls or financial changes.
+  No merge to main, activation or deployment.
+
+## Smart AI Gateway V3 — lossless repair payload optimization — 2026-12-04
+
+- BASE: qualified #252 exact head `f488e0b`, CI 47226274448 PASS.
+- FACT: provider schema and review envelopes already use compact JSON.
+  Repair envelopes still use ASCII-only JSON, expanding Arabic characters.
+- CHANGE: serialize compact Unicode JSON for repair; escape isolated
+  surrogates via UTF-8 backslash replacement before transport. Preserve
+  decoded source, rejected candidate, diagnostic categories and existing
+  16384-character rejected-candidate cutoff. No instruction, schema,
+  call/repair cap, reservation policy or provider selection changes.
+- EVIDENCE: independent local serialization check PASS; a synthetic Arabic
+  repair envelope shrank from 11136 to 4731 UTF-8 bytes (57.52 percent),
+  with identical decoded JSON. This is not a measured token/billing saving.
+- TESTS: nine cases for Arabic, whitespace, escaped strings, emoji, malformed
+  Unicode/control characters and exact candidate cutoff. Exact repository
+  tests pending hosted CI; live provider quality/usage NOT_RUN.
+  No new dependency, paid request, merge, activation or deployment.
+
+## Smart AI Gateway V2 — evidence-aware shadow routing — 2026-12-04
+
+- BASE: #251 exact head `e57fc44`, CI 47222302386 PASS.
+  Independent quality integration #250 `00d62dd`, CI 47222010459 PASS.
+- CHANGE: combine existing archived presentation fixture comparator and
+  whole-job cost estimator. Require explicit matching configuration
+  fingerprints, task eligibility, complete passing fixture batches, lower
+  reported archive cost and lower current bound within scenario budget.
+  Keep baseline when evidence is insufficient; pin repair/review stages.
+- TESTS: eight cases for eligible, unqualified, inaccurate, uneconomic,
+  over-budget, mismatched/duplicate fingerprint and absent alternatives.
+  Exact-head hosted CI pending.
+- LIMIT: trusted caller supplies profile/configuration binding; identity,
+  usage evidence and live provider qualification are not verified. Shadow
+  recommendations only, no new provider calls, runtime switching, savings
+  claims, reservations, price changes, merge or deployment.
+
+## Smart AI Gateway V1 — whole-job cost scenarios — 2026-12-04
+
+- BASE: qualified #242 exact head `6eec6d2` CI 47139857907 PASS.
+  Keep independent of #250 combined quality candidate while its CI runs.
+- CHANGE: compose the existing offline route comparator across an explicit
+  bounded text scenario (generation followed by up to four repair/review
+  stages). Sum baseline and suggested Decimal upper bounds, retain pinned
+  repair/review routes, report budget fit and the bound difference.
+  No provider requests, reservations, runtime routing or pricing changes.
+- TESTS: eleven cases including pinned review/repair, full-job budget
+  overrun despite a cheaper generation route, unqualified alternative,
+  invalid budgets and stage sequences. Hosted exact-head CI pending.
+- LIMIT: supplied scenario is not a prediction of actual calls or savings;
+  provider rate assumptions and route qualification still require evidence.
+  Image/audio and runtime admission remain unchanged. No merge/deployment.
+
+## Smart AI Gateway V4 — local literal PDF-to-Word pilot — 2026-12-04
+
+- BASE: qualified #252 exact head `f488e0b` CI 47226274448 PASS.
+  Independent #253 V3 exact head `e03c922` under qualification.
+- CHANGE: extract shared guarded PDF source processing from the existing
+  AI service without changing page order, source markers, extraction budget,
+  refusal behavior or AI contract. Add an internal text-only DOCX path
+  that reuses this extractor and the native Word builder, then checks exact
+  editable body readback. No AI, storage or billing calls in this pilot.
+- LIMITS: <=10 MiB PDF, existing 200-page and 50000-character extraction
+  guards, <=100 nonempty paragraphs of <=12000 characters each. Reflow
+  extracted text only; no reconstruction of original layout/tables, no OCR,
+  and no bypass of marked Arabic, image, form or layer guards. Blank pages
+  do not become invented text; original pagination is not preserved.
+- TESTS: nine new cases for exact text, repeated records and ordering,
+  shared rejection paths, readback mismatch and paragraph limits.
+  Independent local PDF fixture smoke PASS (4 pages with blank page 3,
+  exact repeated records and 12001-character extraction fixture).
+  Exact repository tests and actual pilot rendering NOT_RUN locally.
+- Existing service remains AI-required and unchanged in price, activation
+  and public input schema. Pilot is not registered or customer-facing;
+  hosted qualification and representative Arabic text-layer review required.
+  No new dependencies, merge, live provider calls or deployment.
+
+## V6 integration correction and V5 incorporation — 2026-12-04
+
+- #250 initial CI 47215798201: browser job PASS; existing verification
+  stopped at a single Ruff formatting diff. Applied exact correction.
+- #249 exact head `7e025b5` CI 47212907729 PASS: 4528 tests,
+  15 subtests, one warning. Imported both non-roadmap blobs exactly.
+  Preserved V5 roadmap entry below.
+- Connect native Word fidelity readback to the paired document probe
+  and aggregate its independent result. Keep unexecuted review states
+  and the production delivery flag false. Corrected combined CI pending.
+  No merge, provider call, activation or deployment.
+
+## Document Quality Engine V5 — literal native Word readback — 2026-12-04
+
+- BASE: qualified #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent V1 #245 passed CI 47206794523 (4526 tests, 15 subtests,
+  one warning); V2/V3/V4 still undergoing qualification at review.
+- CHANGE: compare ordered nonblank body paragraphs and native table rows
+  against the typed standard Word plan, including captions and section
+  ordering. Preserve literal characters, negation, numeric identifiers
+  and cell associations. Opt in to the known LRM formatting exception
+  only for date-formatted output; reject ambiguous source direction marks.
+  Report issue codes and block indices, not customer text.
+- TESTS: twelve cases including standard/professional builders, optional
+  title, date formatting, changed negation/amount/date, omitted paragraph,
+  swapped table values, lost leading zeros and appended content.
+  Exact project tests NOT_RUN locally; hosted CI required.
+- LIMIT: checks plan-to-DOCX serialization, not semantic truth of an AI
+  plan, PDF rendering, whitespace-only content, resume layouts or
+  arbitrary uploaded documents. No production gate or new dependencies,
+  provider calls, activation, merge or deployment.
+
+## Document Quality Engine V6 — integrated diagnostic candidate — 2026-12-04
+
+- BASE: #242 exact head `6eec6d2`, CI 47139857907 PASS.
+  Import exact non-roadmap blobs from separately qualified drafts:
+  #243 `ecfb24c` CI 47202324124 PASS; #244 `d152a45` CI 47152344793 PASS;
+  #245 `18c9285` CI 47206794523 PASS; #246 `5683764` CI 47208319563 PASS;
+  #247 `e3e80dc` CI 47208653269 PASS; #248 `55b6f6a` CI 47209803886 PASS.
+  Imported blob SHAs verified; no overlapping non-roadmap changes.
+  Preserve each source roadmap prefix once below this entry.
+- CHANGE: attach chart-source and native design readback to existing
+  presentation probe, then aggregate actual synthetic presentation, document
+  visual and PDF text probes. Explicit PASS/FAIL/NOT_RUN; missing checks
+  cannot be green, failure takes precedence, errors are redacted and
+  independent checks continue. Separate existing probe pass semantics.
+- TESTS: seven aggregation cases (including parameterized invalid inputs).
+  Exact integrated CI and real operator probe NOT_RUN at creation.
+- EXCLUDED: #249 V5 exact head `7e025b5` CI 47212907729 still running
+  when integration selected; word_content remains NOT_RUN. Human/device/
+  provider reviews NOT_RUN, #207 unresolved. No runtime gate: synthetic
+  operator-only, production_delivery_enabled always false. No merge to main,
+  deployment, activation, price change, new dependencies or AI calls.
+
+## Document Quality Engine V4 — native design style readback — 2026-12-04
+
+- BASE: qualified #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent V1/V2/V3 heads still in CI at review; do not stack on them.
+- CHANGE: inspect serialized native slide, card and table colors against
+  the selected closed palette; inspect run font family and size, compute
+  actual solid-color text contrast against its containing fill using the
+  existing luminance helper. Flag unexpected/unsupported styles and
+  contrast below 4.5; emit positional codes without source content.
+- TESTS: nine cases covering three approved themes, incorrect theme,
+  low contrast, wrong font, tiny text, header fill and decorative accent.
+  Independent local python-pptx RGB/font save/reopen smoke PASS.
+  Exact project tests NOT_RUN locally; hosted CI required.
+- LIMIT: scope is builder-owned native presentation styles only, not
+  rendered contrast, accessibility certification, Word/Excel typography
+  or a production refusal gate. Contrast threshold and 12–48pt range
+  are diagnostic policy, not proof of design quality. No new dependency,
+  provider call, activation, merge or deployment.
+
+## Document Quality Engine V3 — native chart source readback — 2026-12-04
+
+- BASE: qualified #242 head `6eec6d2`, CI 47139857907 PASS.
+  #245 V1 remains in CI; #246 V2 formatting failure corrected separately.
+- CHANGE: compare a builder-owned single-series native chart preview with
+  its explicitly selected source table. Check chart type, series, cached
+  categories/values, exact reference ranges and editable embedded workbook
+  (literal labels, numeric types/values/precision and dimensions).
+  Report issue codes only; preserve original deck and source rows.
+- TESTS: eight cases for valid Arabic labels/leading-zero IDs, divergent
+  cached categories/values/references and workbook labels/values/formulas/
+  header. Independent local python-pptx/openpyxl API smoke PASS, including
+  unchanged cached values after embedded workbook formula mutation.
+  New exact repository tests NOT_RUN locally; hosted CI pending.
+- LIMIT: native chart preview only; no rendered label fit or chart visual
+  qualification, no arbitrary workbook ingestion, no new runtime gate.
+  Word/Excel table width and chart rendering remain separate follow-ups.
+  No new dependencies, AI calls, merge, activation or deployment.
+
+## V2 formatting correction — 2026-12-04
+
+- CI 47207374211 passed lint but stopped at two Ruff formatting differences.
+  Applied both exact formatting edits; no assertion or logic changes.
+  Full corrected-head qualification pending.
+
+## Document Quality Engine V2 — native text-frame fit estimates — 2026-12-04
+
+- BASE: qualified integrated #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent #245 V1 visual diagnostics head `18c9285` CI 47206794523
+  in progress at review; keep separate to avoid stacking on unqualified code.
+- CHANGE: estimate fit for native title, body and card frames using the
+  existing font-metric wrapping planner, actual serialized margins, explicit
+  paragraph line spacing and native bullet inset. Report invalid text areas,
+  estimated overflow and unsupported typography separately, with indices
+  only. Exclude charts, tables, decorative shapes and footer from scope.
+- TESTS: eight synthetic native-frame cases including bilingual healthy
+  frames, short title/body/card frames, excessive margins, substituted
+  font, excessive line spacing and narrowed width. Add independent fit
+  report to the existing visual probe without changing its previous pass
+  criterion. Local python-pptx API smoke confirmed line-spacing type and
+  explicit wrapping; new repository tests NOT_RUN here.
+- LIMIT: estimated fit is not measured viewer clipping or human review.
+  Native geometry/overlap checks remain unchanged; no new production
+  refusal rules, dependencies, AI calls, activation, merge or deployment.
+  Require exact-head CI and combined visual/device review.
+
+## Document Quality Engine V1 — bounded visual page diagnostics — 2026-12-04
+
+- BASE: integrated #242 exact head `6eec6d2`, CI 47139857907 PASS.
+  Independent #243 corrected head `ecfb24c` CI 47202324124 PASS:
+  synthetic Chromium catalog and tracking plus existing verification.
+  #244 `d152a45` CI 47152344793 PASS: 4521 tests, 15 subtests, one warning.
+- CHANGE: extract existing presentation raster inspection into a shared
+  generated-PDF diagnostic with explicit expected page count and optional
+  page ratio. Preserve presentation 16:9 behavior. Add opt-in footer
+  exclusion (bottom 10 percent) to flag near-uniform report bodies,
+  using the existing bounded native preview path; no page deletion.
+- TESTS: ten cases including real synthetic A4 pages, footer-only middle
+  page, wrong ratio, invalid ratios, opt-in behavior and both actual
+  builder-owned native PDF and Word PDF export paths. Preserve existing
+  presentation tests. New project tests NOT_RUN here; hosted CI required.
+- LIMIT: near-uniform raster/body is a heuristic, not proof of empty pages,
+  clipping, readability, correct text layer, table quality or accessibility.
+  Restrict to synthetic builder-owned fixtures, not uploaded files.
+  Human/device review and #207 remain open. No production quality gate,
+  new dependencies, AI calls, service activation, merge or deployment.
+
+## PDF text-layer engine comparison — 2026-12-03
+
+- BASE: qualified integrated #242 head `6eec6d2`, CI 47139857907 PASS.
+  Independent of browser draft #243 (CI 47151210618 in progress).
+- LOCAL EXPERIMENT: synthetic RTL DOCX exported with local LibreOffice.
+  pypdf omitted Arabic words and misplaced a diacritic; PDFium retained
+  more words but reversed dates, bracket order and email domain components.
+  Poppler also reordered mixed-direction tokens. This independent fixture
+  is not execution of the project's locked renderer or a production sample.
+- CHANGE: extend the existing #207 synthetic operator probe to compare the
+  already installed PDFium engine against pypdf and the platform visitor.
+  Bound PDF bytes, pages and extracted characters, close native handles,
+  check identical whole-record fidelity for each engine, never auto-select
+  or repair extracted text. Add real English multi-page readback and limit
+  checks. No dependency or runtime service change; keep the existing
+  lossy marked-Arabic rejection guard.
+- NOT RUN: new project tests and exact worker probe locally (Git DNS blocked).
+  Require hosted CI, reproducible worker evidence and native viewer checks.
+  Issue #207 remains open; no claim of corrected PDF search/copy or release
+  readiness. No provider requests, service activation, merge or deployment.
+
+## Mini App browser gate — fixture route correction — 2026-12-04
+
+- FAIL: #243 exact head `f4963cd`, CI 47151210618: existing full
+  Python/native job passed; Chromium installed and launched, but catalog
+  scenario failed at the synthetic route allowlist (unexpected miniapp.test
+  request). Order-tracking scenario was skipped after the failure.
+- SOURCE FINDING: index.html loads /miniapp/publications.js, absent from
+  the synthetic fixture allowlist. Add exactly that asset; bind mocked API
+  and static paths to the synthetic HTTPS origin, and restrict Telegram
+  script interception to its declared URL. Keep unexpected requests failing.
+  No application behavior or existing assertions removed.
+- PASS: independent #244 exact head `d152a45`, CI 47152344793:
+  4521 tests, 15 subtests, one warning. PDF text-layer issue #207 remains open.
+- PENDING: new #243 exact-head browser/full CI. The original log did not
+  include the request path, so the identified missing asset is a likely
+  cause, not a confirmed sole cause. No real Telegram or device acceptance,
+  merge, deployment, activation or price change.
+
+## Integrated qualification — automated Mini App browser gate — 2026-12-03
+
+- BASE: PR #242 exact head `6eec6d20e05a5460522f47b6c77eaa062701a3a8`,
+  hosted CI 47139857907 PASS: 4516 tests and 15 subtests, one warning.
+- FACT: Verify workflow exercised Python/API and document worker but did not
+  invoke the existing optional Chromium browser scenarios.
+- CHANGE: add an independent, bounded CI browser job using the existing
+  synthetic catalog and order-tracking scripts, Python 3.12 and locked project
+  environment. Install Playwright 1.56.0 into runner temporary storage, not
+  application dependencies. Keep read-only workflow permissions, synthetic
+  configuration, no persisted checkout credentials and no provider calls.
+  Existing Python/native verification remains unchanged.
+- NOT RUN: exact new head hosted browser and full verification. Direct local
+  checkout blocked by GitHub DNS. Browser tooling installation uses network
+  on the disposable runner; this is not an offline supply-chain qualification.
+- LIMIT: synthetic Telegram/API and Chromium are not real Telegram iOS/Android
+  or human visual review. Axe checks, live provider/device acceptance, native
+  output review and issue #207 remain separate gates.
+- No main merge, production deployment, service activation or pricing change.
+
+## December integrated qualification candidate — 2026-12-03
+
+- BASE: current draft #223 head `e8946f6923a5d59ff6789dc0d64be5834e2ed5dd`, including separately
+  merged #241 (CI 47115929265 PASS). Base combined CI 47138649489 was running.
+- IMPORT SOURCES: exact non-roadmap blobs from independently qualified
+  drafts, subject to base-tree overlap checks. Preserve each append-only
+  roadmap entry once, below this record.
+
+  - #221: `18d9676b1993a347a402b3b874c314c227d578fd`; CI 46819359588 PASS.
+  - #230: `54025dfe7e238ce4633857dcad28984be633e2ae`; CI 46955989075 PASS.
+  - #231: `cc9b810f179d3bc487d6149a5e472f98f0a020d5`; CI 46993499615 PASS.
+  - #232: `acfd363984c87210ce63c8088f4e1c691a26cf56`; CI 46993678807 PASS.
+  - #234: `ccbc96df063fa2b9547b21d74044aee4a4a01ff3`; CI 47091105734 PASS.
+  - #235: `dc632553ee0ed940ccbeff6fae32c52e5a1184ce`; CI 47091484374 PASS.
+  - #237: `1909ebd89d2f7db0cfeb3eb6b3857f6296b79465`; CI 47101864533 PASS.
+  - #238: `bcd3a68f419ac5c5c3c779670223ee186320fc9e`; CI 47102857611 PASS.
+  - #239: `f2efc21e4c16d9f064e8035a125f86d4de2d15cc`; CI 47105211747 PASS.
+  - #240: `58ca7b34d59f74e9ef3624615dfcf297d43888b7`; CI 47115621156 PASS.
+
+- Separate integration snapshot, not a merge to main or original PR branches.
+  Individual CI does not establish combined qualification.
+- Legacy #214/#212/#211/#210/#209/#208/#205/#191 require reconciliation:
+  many files already match or have evolved in the stacked source. Do not
+  blindly replay old patches; retain all original PRs for review.
+- PENDING: exact integrated CI; actual browser/device/visual acceptance;
+  Arabic PDF text-layer issue #207; real provider/model and budget evidence;
+  customer intake/delivery qualification for the new internal builders.
+  Business documents pilot remains admin-only and disabled by default.
+  No production changes, provider selection, customer price changes,
+  activation, tag or release authorized.
+
+## Job application kit V1 — literal source-bound documents — 2026-12-03
+
+- BASE: qualified #223 head `9512ca68bf4c0654f30bf7f154bcdee813690533`.
+  #237 corrected test code head `60e5bbc` passed CI 47101781760:
+  4392 tests, 15 subtests, one warning. Later documentation head CI pending.
+  #238 formatting-corrected head under CI; #239 exact Ruff diff applied.
+- CHANGE: bounded internal job-application composition using existing
+  validated CV inputs, section order, localized headings and native resume
+  layout. Return three typed Word plans: literal CV, cover letter using
+  explicitly selected career source IDs, and interview preparation prompts
+  from supplied role requirements. Preserve source facts and optional
+  motivation; never turn requirements into candidate qualifications,
+  invent answers or calculate a suitability/ATS score. No translation.
+- TESTS: 12 cases for Arabic/English native documents, exact selected
+  evidence, omission of missing experience, privacy of contacts in
+  companion plans, invalid references, mutated input and language limits.
+  New candidate tests NOT_RUN here.
+- SCOPE: single-language internal pilot, not a new registered service
+  or replacement for existing AI CV formatting. No provider requests,
+  new dependencies, price or activation changes. Require exact-head CI,
+  actual DOCX/PDF and mobile review, then intake and delivery qualification.
+  No merge or deploy; reconcile independent drafts before release.
+
+## Native data analysis formatting correction — 2026-12-03
+
+- CI 47103418801 passed lint but stopped at two formatting differences
+  in the numeric and group-label rejection tests. Applied the exact Ruff
+  diff without changing assertions or builder logic. Retest pending.
+
+## Native data analysis V1 — explicit grouping and editable workbook — 2026-12-03
+
+- BASE: #223 `9512ca68bf4c0654f30bf7f154bcdee813690533` passed
+  CI 47097734091. #237 fixture correction under CI. #238 lint passed,
+  stopped at two Ruff formatting differences, corrected separately.
+- CHANGE: extend the existing CSV review workbook with an Analysis sheet.
+  Explicit exact category/value columns; 1–500 records and up to 12 groups.
+  Canonical signed decimals with at most eight integer and three fractional
+  digits, summed exactly as integer thousandths. Reject missing/ambiguous
+  values and excess groups rather than silently dropping records.
+  Keep complete literal Source/Data and existing Review/Columns sheets,
+  first-seen grouping order, count and total; use native chart references
+  with string category labels so leading-zero identifiers remain labels.
+  Calculated totals are a static snapshot, not automatically recalculated.
+- TESTS: 22 focused cases for workbook readback, exact arithmetic, negative
+  and zero values, literal source safety, chart associations, invalid
+  columns/values and group limits. Actual project tests NOT_RUN here.
+  Independent openpyxl API smoke confirmed string category references
+  and numeric values survive native workbook save/reopen.
+- SCOPE: internal builder only, validated CSV records; arbitrary uploaded
+  XLSX ingestion, semantic analysis, richer dashboards and public intake
+  remain future work. No provider calls, new dependencies, activation,
+  price or financial changes. Require exact-head CI and native app review.
+  No merge or production deployment.
+
+## Professional catalog formatting correction — 2026-12-03
+
+- FAIL: CI 47102151289 passed lint, stopped at two Ruff formatting differences.
+  Both exact diagnostic edits applied. No runtime or assertion changes.
+  Corrected head qualification pending.
+
+## Professional business catalog V1 — reports, profiles and price lists — 2026-12-03
+
+- BASE: #223 head `9512ca68bf4c0654f30bf7f154bcdee813690533` passed CI
+  47097734091. #237 service pilot failed three lifecycle setup checks
+  (4389 passed); corrected test fixture scope separately, retest pending.
+- CHANGE: three bounded native Word plans reuse business source validation
+  and approved design. Reports keep supplied section order, paragraphs
+  and recommendations. Company profiles keep supplied overview, offerings,
+  optional credentials and contacts. Grouped price lists retain each
+  item, optional description and explicit two-decimal SAR price, including
+  zero; no inferred taxes, discounts, totals or claims.
+- TESTS: 15 new cases for Arabic/English labels, native document/table
+  readback, source immutability, missing optional claims, malformed prices,
+  empty groups, mutated source and control-character rejection.
+- SCOPE: internal builders only; no new service registration, pricing,
+  provider calls, dependencies or public activation. New tests NOT_RUN
+  here. Require exact-head CI, visual review, and customer intake/delivery
+  qualification. Price lists can support food menus but are not a fully
+  designed digital menu or publishing service. No merge or deploy.
+
+## Business document pilot — lifecycle fixture correction — 2026-12-03
+
+- FAIL: hosted CI 47098910088: 4389 passed, 3 failed, 15 subtests passed.
+  All three failures occurred in prepare() because prior tests had enabled
+  the pilot row. The existing disposable DB fixture is scoped to tests/
+  and did not cover app/services/business_documents/test_service.py.
+- CHANGE: move all four database lifecycle cases and their existing setup
+  to tests/test_business_documents_flow.py; retain the pure contract tests
+  and shared synthetic input factory in the plugin. Preserve all original
+  assertions, including disabled default, exact capture, zero provider
+  usage, unauthorized admission and failure release. No runtime changes.
+- PENDING: corrected exact-head hosted CI. No activation, merge or deploy.
+
+## Business documents — administrative service pilot V1 — 2026-12-03
+
+- PASS: #236 head `44e6168`, [CI 47094849214](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/47094849214),
+  4375 tests, 15 subtests, one warning. Separately merged into draft #223 at
+  `9512ca68bf4c0654f30bf7f154bcdee813690533`, identical tree confirmed.
+  Combined CI 47097734091 was in progress. Main unchanged.
+- CHANGE: register one administrative-only, default-disabled pilot with
+  quotation/proposal choice and conditional localized intake. Reuse existing
+  native business plans and paired Word/PDF delivery, including prepared
+  preview behavior and existing cleanup/capture mechanisms. Validate the
+  input contract and parse source records before reservation and execution.
+  Preserve explicit dates, terms and source facts; no AI or invented taxes.
+  Test-credit seed price SAR 3.00 is provisional and not a commercial
+  price or a Stars price. Existing DB-owned prices/enabled flags unchanged.
+- TESTS: add 17 cases for registry audience/default, malformed inputs,
+  CRLF and exact zero price, native pair delivery for both document types,
+  single capture, zero provider holds/usage, failure release and non-admin
+  or invalid request rejection before reservation. New tests NOT_RUN here.
+- PENDING: exact-head CI and real Telegram/visual/Arabic PDF acceptance.
+  Pilot remains excluded from public portfolio and bulk public activation;
+  require explicit owner approval before any activation or public promotion.
+  No change to existing public services, billing, provider configuration
+  or dependencies. No merge or production deployment.
+  #230/#231/#232/#234/#235 remain to reconcile in integrated qualification.
+
+## Mini App V2 — catalog discovery and accessible controls — 2026-12-03
+
+- PASS: combined #223 head `7b858d858bd63ca13bbd9ad901aac8fbd9867c36`
+  completed [CI 47086607081](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/47086607081):
+  4350 tests, 15 subtests, one warning. Main unchanged.
+- #234 failed CI 47087217593 at one Ruff formatting diagnostic; exact
+  formatting corrected separately at `ccbc96d`. pytest was not run on
+  the rejected head; corrected head CI remains required.
+- CHANGE: compact category browsing, 16px search input and 44px clear/filter
+  touch targets; localized in-memory availability filter and live result
+  counts. Keep paused services discoverable by default; partial direct-mode
+  availability stays visible. Search group labels in both languages,
+  independently of current UI language. Clear private catalog query,
+  category/filter and scroll on authorization loss.
+- TESTS: extend existing synthetic browser scenario for mixed availability,
+  focus restoration, language switch, unchanged request counts and
+  authorization reset. Keep existing navigation, payment and unsafe-link
+  checks. No hard-coded service slugs, local persistence or new APIs.
+- PENDING: actual browser/RTL/light-dark/accessibility and exact-head CI
+  qualification. The browser script is optional in existing CI; a Python
+  CI pass alone does not establish browser acceptance. No changes to
+  payment, authentication enforcement, service activation or prices.
+  No new dependencies, merge or production deployment in this round.
+  Reconcile pending #230/#231/#232/#234 before combined release.
+
+## Native document quality V1 — parallel PDF/OCR/image improvement — 2026-12-03
+
+- PASS: #233 head `2fbf9ed` completed [CI 47026044668](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/47026044668).
+  Full pytest: 4350 passed, 15 subtests passed, 1 warning. Separately merged
+  into #223 at `7b858d858bd63ca13bbd9ad901aac8fbd9867c36`; compare confirms
+  identical files. Exact combined CI 47086607081 was in progress. Main unchanged.
+- PDF: measure native text wrapping against SimpleDocTemplate frame content
+  width, including its two six-point internal paddings, for all text roles.
+  Keep existing shaping, protected tokens and source content. This is not
+  a solution to the Arabic PDF text layer issue #207.
+- OCR: reject a noncontiguous reappearance of a TSV line identifier instead
+  of silently emitting separated fragments as duplicate lines. Retain engine
+  ordering, confidence thresholds, size limits and existing review/fallback.
+- IMAGE: reuse one validated pixel source for contrast and sharpen candidates
+  in a single native preparation call; keep public builder compatibility,
+  output bytes, evidence order, original source delivery and AI review policy.
+  Calculate validation luminance extrema from one conversion.
+- TESTS: five focused regression cases for actual PDF wrap width, OCR line
+  integrity, and equivalence of both enhancement candidates with one source
+  decode. Adapt cached-delivery regression to guard the new builder binding.
+- PENDING: new candidate tests NOT_RUN here; exact-head CI, native OCR and
+  PDF rendering regression, representative visual/device/provider acceptance.
+  No new dependencies, model calls, price, contract or activation changes.
+  No merge or production deployment. Reconcile pending #230/#231/#232.
+
+## Presentation model comparison V1 — archived synthetic trials — 2026-12-03
+
+- BASE: independent qualified #223 tree `b5c143d5ca0d7fe47dfa6fcef741ea4f5dcf727e`.
+  #230 passed CI and remains draft. #231 stopped at Ruff formatting;
+  exact reported formatting corrected separately on its own branch.
+- CHANGE: compare two complete archived trial batches on presentation-v1
+  synthetic cases using the existing source-bound fixture evaluator.
+  Require distinct configuration fingerprint labels, exact case coverage,
+  positive finite Decimal reported costs, a per-case budget and at most
+  five reported provider calls per case. Recommend further review only if
+  both batches pass every fixture and budget and the alternative costs less.
+- TESTS: add 19 cases covering cheaper accurate and inaccurate candidates,
+  case completeness, per-case budget, invalid usage, identity and redacted
+  reports. No external calls, dependencies, payment or runtime changes.
+- LIMITATIONS: archive fingerprints and usage are caller-reported, not
+  authenticated telemetry. This exact-reference dataset is small and not
+  a general semantic judge. Always report production_qualified=false,
+  usage_evidence_verified=false, semantic/visual review NOT_RUN.
+  No new routing permission or actual savings claimed.
+- PENDING: new candidate tests NOT_RUN here; exact-head CI, reconcile
+  #230/#231 and benchmark scope, then operator-approved isolated live
+  trials with verified usage and expanded representative source cases.
+  No merge, production deployment or model selection changes.
+
+## Model routing V1 — formatting correction — 2026-12-03
+
+- FAIL: hosted CI 46984701585 passed lint and dependency installation, but
+  Ruff format rejected one parameterized test decorator. pytest was skipped.
+- CHANGE: apply the exact hosted formatting diff, without changing test
+  assertions, route policy, configuration or cost accounting.
+- PENDING: exact corrected head CI. No runtime integration or merge.
+  Independent fixture comparison can be developed on the qualified #223 base.
+
+## Multi-model routing V1 — offline qualified route comparison — 2026-12-03
+
+- PASS: #230 head `54025df` completed [hosted CI 46955989075](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46955989075).
+  Full pytest: 4354 passed, 15 subtests passed, 1 warning. #230 remains a
+  separate draft. Base #223 `b5c143d5ca0d7fe47dfa6fcef741ea4f5dcf727e`
+  passed hosted CI 46955331468; main remains `ab0defd`.
+- FACT: the existing gateway uses one provider instance for generation,
+  review and repair, with per-call upper-bound reservations, usage settlement
+  and uncertain exposure tracking. Do not replace or bypass that lifecycle.
+- CHANGE: independent offline comparison of trusted, explicitly qualified
+  route profiles using each adapter's existing local upper_bound calculation.
+  Consider at most eight alternatives, only for initial text generation and
+  an exact versioned task within its reviewed UTF-8 request envelope. Keep
+  baseline for images, translation, repair, review, ties or no saving.
+  Reject invalid bounds and ambiguous profile identities before selection.
+  Return profile identifiers and Decimal bound differences, not source data.
+- TESTS: add 23 cases for qualification, request identity, pinned operations,
+  deterministic ties, Unicode payload limits, invalid estimates and no
+  provider execution. No external dependency or new live provider call.
+- LIMITATIONS: profiles require trusted qualification evidence for the
+  actual model/configuration and workload. Byte envelope is not a context
+  guarantee. Reservation-bound differences are not measured invoice savings.
+  This module is not connected to runtime, budget accounting, configuration
+  or service delivery; existing model selection is unchanged. No actual
+  cheaper-model performance or independent reviewer quality proven.
+- NEXT: exact-head CI, reconcile independent #230, qualify actual profiles
+  on synthetic Arabic/English fixtures with explicit provider/cost approval,
+  then review bounded gateway integration without relaxing existing limits.
+  New candidate tests NOT RUN here. No merge, deployment or production changes.
+
+## Visual Quality V1 — bounded synthetic presentation probe — 2026-12-02
+
+- PASS: #229 head `5f06928` completed [hosted CI 46951356103](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46951356103).
+  Full pytest: 4339 passed, 15 subtests passed, 1 warning. #229 was merged
+  separately into draft #223 at `b5c143d5ca0d7fe47dfa6fcef741ea4f5dcf727e`;
+  compare confirms identical files. Exact merge CI 46955331468 was in progress.
+  main remains `ab0defd`.
+- CHANGE: add diagnostic geometry checks for builder-owned PPTX bounds and
+  content rectangle overlap (intentional card accents excluded from overlap).
+  Add PDF page count, landscape ratio and near-uniform raster checks for
+  at most six pages, reusing the existing bounded PDF preview subprocess.
+  No external tools, dependencies, additional model calls or runtime hooks.
+- PROBE: `uv run python -m app.ops.presentation_visual_probe` builds a fixed
+  four-slide Arabic/English synthetic deck across three approved themes;
+  checks native source retention and chart geometry; exports the default
+  deck with the existing LibreOffice renderer and rasterizes each PDF page.
+  Reports counts and issue codes, no customer text or persistent artifacts.
+- TESTS: add 15 cases covering three themes, known rectangle faults, uniform
+  and varied raster images, page count/aspect/budget, and actual paired export.
+- LIMITATIONS: native bounds do not prove glyph fit; raster variation does
+  not prove visual fidelity. Human review, PDF text-layer review (#207),
+  chart PDF export, nondefault-theme PDF export, device and provider review
+  are NOT_RUN. This is a diagnostic pilot, not a customer delivery gate.
+- NOT RUN: new candidate tests here. Require exact-head CI and actual visual
+  acceptance before service integration or release. No merge, deployment,
+  pricing, service activation or provider changes in this round.
+
+## AI Skills & Professional Services Platform V2 — 2026-12-02
+
+- DECISION: Owner approved the strategic direction: specialized reusable skills,
+  bounded multi-model routing, professional design, post-render quality and
+  high-value services. Retain existing platform and payment architecture.
+  See [architecture decision](../docs/AI_SKILLS_PLATFORM_V2.md).
+- FACT: main is `ab0defd`; stacked draft PRs #216–#220 remain unmerged.
+  Exact-head hosted checks for #220 (`7a69aad`) passed; its PR reports
+  4,257 local tests and 15 subtests. Isolated live-provider/device acceptance
+  and Arabic PDF copy/search issue #207 remain outstanding. #218 includes #214;
+  reconcile older drafts by diff rather than duplicate application.
+- PLAN 1: Close the current stack, resolve remaining quality defects, verify
+  actual source-bound provider/native/device acceptance, then seek merge/release
+  approval separately. Do not claim production qualification from CI alone.
+- PLAN 2: Establish synthetic baseline evaluations and the smallest typed skill
+  registry/workflow with a PowerPoint planning pilot. Preserve current gateway,
+  single-repair policy and all resource, financial and security gates.
+- PLAN 3: Add measured multi-model capability routing, budgeted independent review
+  and reusable design/layout components; compare baseline and candidate outputs.
+- PLAN 4: Improve PowerPoint, then Word/Excel and data analysis, with editable
+  charts, Arabic typography and render-based checks. Benchmark OCR/document
+  engines (PaddleOCR, Docling) in isolation before dependency adoption.
+- PLAN 5: Qualify premium service bundles, then Mini App request routing, samples
+  and previews, and complete commercial acceptance. No new service activation,
+  price, payment, provider or production changes in this design round.
+- NOT RUN: runtime tests, live AI, VPS deployment and device acceptance for this
+  documentation-only decision. Existing AGENTS.md remains binding; no autonomous
+  agent loops or unrestricted tools. Implementation proceeds in bounded PRs.
+ 
+## Training kit V1 — native role-separated learning materials — 2026-12-03
+
+- BASE: qualified #223 head `9512ca68bf4c0654f30bf7f154bcdee813690533`.
+  #237 exact corrected head passed CI 47101864533; #238 exact corrected
+  head passed CI 47102857611. #239 exact corrected head passed CI
+  47105211747: 4397 tests, 15 subtests, one warning.
+  #240 stopped at one Ruff formatting difference; corrected at
+  `58ca7b34d59f74e9ef3624615dfcf297d43888b7`, CI 47115621156 pending.
+- CHANGE: internal typed training kit composes editable trainer guide,
+  learner guide and PowerPoint plan from explicitly supplied audience,
+  objectives, lesson points, exercises and optional assessments.
+  Bound lessons and assessment counts, source size and slide text.
+  Dedicated answer and trainer-note fields render only in trainer guide;
+  learner receives exercises and questions, and deck receives objectives
+  and lesson points. No generated answers, inferred content or translation.
+  This is role-specific composition, not a security classification of
+  arbitrary text copied by the caller into public fields.
+- TESTS: 13 targeted cases for native DOCX/PPTX readback, source fidelity,
+  lesson order, separation of dedicated trainer-only fields, missing
+  assessments, malformed and mutated inputs. New tests NOT_RUN here.
+- SCOPE: internal plans only; no registered service, provider requests,
+  dependencies, prices, activation or production changes. Require CI,
+  native layout review and safe separate delivery before service promotion.
+- NEXT: prioritize reconciliation of independently qualified branches
+  and shared roadmap entries; combined release-candidate verification
+  before further expansion. No merge or deployment in this round.
+
+## Business documents V1 — quotation and proposal foundation — 2026-12-03
+
+- PASS: corrected #234 head `ccbc96d`, hosted CI 47091105734:
+  4355 tests and 15 subtests passed, one warning. Mini App #235 head
+  `dc63255` hosted CI 47091484374 also passed; actual browser acceptance
+  is still required. Both are independent drafts, not deployed.
+- BASE: qualified #223 head `7b858d858bd63ca13bbd9ad901aac8fbd9867c36`.
+- CHANGE: typed Arabic/English quotation and business proposal plans
+  reuse the existing native Word renderer and professional table design.
+  Quotation retains supplied parties, reference, issue date, optional
+  validity and terms. Explicit quantities and two-decimal SAR strings;
+  integer halala multiplication/addition, no automatic tax or fees.
+  Document explicitly distinguishes a quotation from a tax invoice.
+  Proposal renders supplied objective, deliverables, optional exclusions,
+  schedule and terms without inventing commitments. Both revalidate
+  inputs before planning and preserve native editable document structure.
+- TESTS: add 25 targeted cases for native DOCX source and row fidelity,
+  exact totals, strict quantities/prices/dates, missing or unsupported
+  inputs and optional sections. Tests NOT_RUN here. Require exact-head CI
+  and real DOCX/PDF visual and mobile review.
+- SCOPE: builder foundation only, not registered or enabled services.
+  No fabricated tax/legal claims, invoice compliance promises, AI calls,
+  new dependencies, prices or financial policy changes.
+  Next: reviewed customer input contract, default-disabled plugin,
+  delivery/credit failure tests and portfolio qualification. Reconcile
+  pending #230/#231/#232/#234/#235 and roadmap entries before integration.
+  No merge or production deployment.
+
+## Office professional tables V1 — parallel Word/Excel improvement — 2026-12-03
+
+- PASS: #230 visual probe 46955989075, #231 corrected routing 46993499615,
+  #232 archived model comparison 46993678807. #232 full pytest: 4358
+  passed, 15 subtests passed, 1 warning. All remain independent drafts;
+  base #223 is `b5c143d5ca0d7fe47dfa6fcef741ea4f5dcf727e`.
+  Main unchanged; reconcile the independent roadmap entries at integration.
+- WORD: reuse the existing reviewed palettes for explicitly designed standard
+  documents: modern/evergreen, classic/executive, editorial/editorial.
+  Use contrast-tested header fill/text and alternating body shading.
+  Set native 10pt complex-script size and header weight in all Word tables.
+  Retain neutral default colors, existing widths, RTL, repeated headers,
+  editable rows, native source strings and current resume design behavior.
+- EXCEL: estimate the visible representation of supported native numeric,
+  percent, date and Boolean formats for width and row-height measurement.
+  Include thousands separators, percent conversion and scientific display
+  rather than measuring raw values alone. Keep stored values, types, formulas
+  policy, filters, source evidence and existing width/height limits unchanged.
+- TESTS: add 11 targeted cases for themes and both Word rendering paths,
+  neutral default, native complex-script properties, formatted Excel widths
+  and preserved data/types. Actual new candidate tests and visual/device
+  review NOT_RUN here; no new provider call or dependency.
+- PENDING: exact-head CI, combined integration and real output review.
+  No price, service contract, activation, main merge or production deployment.
+  Actual alternative-model qualification remains separately gated.
+
+## Presentation Design Skill V1 — bounded native orchestration — 2026-12-02
+
+- PASS: combined #223 head `dad9793acefad28918170f674638cc0662ede8eb`
+  completed [hosted CI 46940628164](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46940628164).
+  Full pytest: 4325 passed, 15 subtests passed, 1 warning; lint, format,
+  migrations, Compose and document worker qualification also passed.
+  Operator's isolated QA reported 84 passed and 25 database setup errors
+  (connection to intentionally closed port 1), reference baseline PASS.
+  Hosted disposable database run resolves that qualification gap.
+- CHANGE: register presentation.design as a bounded internal skill that
+  validates a typed Deck, maps an explicit trusted purpose to an approved
+  theme, reports measured layout kinds and builds the complete native deck.
+  An optional explicit slide/column selection can produce one independent
+  editable chart preview without removing any source table or adding slides
+  to the delivered deck. Reject invalid purpose, index, columns and records
+  before rendering. No AI call, automatic intent inference or new dependency.
+- TESTS: add 14 checks for closed registry, purpose mapping, source preservation,
+  native layout, explicit chart association and invalid input rejection.
+  Update the existing exact registry membership assertion for the new skill.
+- NOT RUN: new candidate tests and actual visual/device/provider review.
+  This pilot is not wired to customer services, renderer delivery or payment
+  paths; it does not change the V9 contract. Main unchanged. Require exact-head
+  CI, actual chart/PDF review and #207 gates before release.
+
+## Combined presentation qualification — operator formatting follow-up — 2026-12-02
+
+- FACT (operator-reported): isolated candidate `63eae01` fetched, Python
+  3.12.3 locked environment installed 77 packages and Ruff lint passed.
+  Ruff format rejected one assertion wrapping in
+  tests/test_pptx_native_charts_unit.py (709 other files already formatted).
+  The command stopped before pytest and the evaluation baseline.
+- CHANGE: apply exactly the reported formatting diff; no assertion or
+  runtime logic changes. Reuse the isolated checkout and locked environment
+  after verifying the new head, unchanged dependency files and clean source.
+- PENDING: corrected candidate lint, format, combined tests and reference
+  baseline. Full CI and actual PDF/device/provider qualification remain gates.
+  No service activation, merge or deployment authorized.
+
+## Combined presentation qualification — 2026-12-02
+
+- FACT: #226 and #227 were separately merged into draft #223, now at
+  `bf85003a8c089d337188b7bcbaf0674abd0ee79a`. main remains `ab0defd`.
+- FAIL: hosted #226 verification [46937285986](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46937285986):
+  locked install and lint passed; format rejected one CardFrame call in
+  app/builders/pptx_layout.py. pytest and subsequent checks were skipped.
+- CHANGE: apply exactly the diagnostic formatting on a separate repair branch.
+  No logic, tests, workflow, dependency, pricing or production changes.
+- LOCAL API SMOKE: Python 3.13.5 / python-pptx 1.0.2 serialized and reopened
+  a synthetic horizontal chart with reversed category axis, 0.00 data-label
+  format, native fill and two embedded workbook rows; text IDs 00123/00017
+  and amounts 125.50/28.75 retained their associations and workbook formats.
+  This is an API prototype only, not execution of repository tests.
+- PENDING: isolated Python 3.12 QA of exact corrected combined candidate,
+  including prior presentation checks, new layout and chart tests, native
+  reference evaluation, Ruff lint and formatting. Full hosted CI, actual
+  PDF/Office/device qualification, provider review and #207 remain required.
+  Do not integrate chart preview into service or extend the dependency stack
+  before these targeted checks pass. No merge or deployment in this round.
+
+## Presentation Layout V1 — shared geometry and five-card layout — 2026-12-02
+
+- FACT (operator-reported): isolated checkout of combined #223 head
+  `e708679ed5ddd5c3103f4521635b5bfc951e1fb2` passed locked Python 3.12
+  installation (77 packages), Ruff lint/format (707 files), 34 targeted
+  design/skill/evaluation tests, all three native reference cases and source
+  integrity. No production changes or live AI. Hosted CI remains absent;
+  full suite, provider, semantic, PDF visual and device reviews NOT_RUN.
+- CHANGE: use one card geometry source for native rendering and text
+  measurement; account for the actual 0.28-inch horizontal inset and bold
+  agenda text. Add a five-point arrangement with two paired rows and a
+  full-width fifth card. Preserve RTL order, existing protected-value fallback,
+  font minima and source text. No new AI call, customer option or dependency.
+- TESTS: add 18 parameterized checks for nonoverlap, bounds, mirrored five-card
+  ordering, native editability, protected-value fallback and unknown layouts.
+  Existing source-bound and readability checks are unchanged.
+- NOT RUN: new candidate tests locally; direct Git DNS unavailable. Isolated
+  targeted QA of the prior candidate supports development, not release approval.
+  Require full qualification, including #207 and actual rendering, before merge
+  to main or deployment. No pricing, provider or production changes.
+
+## Professional Design V1 — CI scheduling follow-up — 2026-12-02
+
+- FACT: #225 is open, draft and mergeable, at `44bb596`; main remains
+  `ab0defd`. No Actions run, check run or commit status exists for that
+  candidate. Combined commit status is pending with zero statuses. The cause
+  of the missing scheduling event is UNKNOWN, not a test failure.
+- FACT: current Verify workflow runs on pull_request and pushes to main/master;
+  no manual workflow_dispatch trigger. Direct local Git still fails DNS
+  resolution; local Python is 3.13.5, outside the pinned 3.12 runtime.
+- CHANGE: record this evidence only, on the existing draft, generating a new
+  head/synchronize event for normal CI. No changes to workflow permissions,
+  test assertions, runtime code, service activation or payment policy.
+- PENDING: confirm an actual exact-head run and result. Do not merge or start
+  dependent layout/chart implementation until this design candidate is qualified.
+  If CI is not scheduled, diagnose repository Actions settings/events through
+  authorized access. Provider, device and #207 gates remain open.
+
+## Native Charts V1 — source-selected editable bar chart pilot — 2026-12-02
+
+- FACT: #226 was merged separately into #223 at `a32d74e`, with identical
+  files to its head `dc8f492`. No exact-head CI or new layout QA evidence
+  yet. #225 hosted verification 46935915817 was observed in progress.
+- SCOPE: develop independent chart preview on previously targeted-QA-passing
+  `e708679`, without depending on unqualified layout changes. The current
+  #223 base is ahead; reconcile and verify the combined tree before integration.
+- CHANGE: select two explicitly named columns from a typed source table.
+  Render one native horizontal bar chart, using a reviewed theme, exact category
+  order and an embedded editable spreadsheet. Keep leading-zero categories as
+  text and use a uniform decimal display format. Reject ambiguous numeric
+  values, unsafe labels, duplicates, unknown columns and all-zero series.
+  No automatic selection, aggregation, fabricated data, unit conversion,
+  customer-facing options or changes to current service/render paths.
+- TESTS: add 21 focused cases for native chart cache, workbook associations and
+  number formats, unsafe labels, invalid values and explicit selection.
+  LOCAL SMOKE: python-pptx 1.0.2 under Python 3.13 independently serialized
+  a two-record bar chart with text identifiers and decimal amount formats;
+  reopened workbook preserved both associations. This was an API prototype,
+  not an execution of the new repository module or test suite.
+- NOT RUN: candidate repository tests, PDF and device rendering. Retain full
+  qualification and #207 gates. No new dependencies, live AI, production changes
+  or merge authorization. Next: qualify layouts and charts together, then
+  consider explicit chart intent and service integration.
+
+## Professional Design V1 — closed presentation theme palettes — 2026-12-02
+
+- PASS: corrected #224 head `3a0fcf5` passed hosted verification 46907441059.
+  FACT: #224 was merged into #223's branch at `755cb5c` by a separate
+  repository action; compare shows identical files to the passing head.
+  main remains `ab0defd`. No separate exact merge-commit CI run was found.
+- CHANGE: centralize immutable presentation color tokens; add evergreen
+  (existing default), executive and editorial presets. Native PPTX builder
+  accepts only registered names from trusted callers; preserve default colors,
+  current font/layout/RTL/source fidelity and service input/output contracts.
+  No new model choice, automatic theme selection or customer-facing settings.
+- CHECK: independent arithmetic for nine text/background pairs per palette
+  yielded minimum contrast ratios 5.53, 5.94 and 6.31 respectively.
+  Add regression tests for contrast, serialized palette application, native
+  table associations, editable content and isolation between builds.
+- NOT RUN: new repository tests and native/visual theme qualification locally
+  (direct Git DNS blocked and Python 3.13 differs from project 3.12).
+  Hosted CI, real PDF/Office rendering and human review still required.
+  See docs/PRESENTATION_DESIGN.md. No provider calls, price, service activation,
+  new dependencies, main merge or production changes in this round.
+- NEXT: layout components and source-bound native charts, then design skill
+  and visual review. #207 and isolated live-provider/device gates stay open.
+
+## AI Evaluation V1 — hosted formatting correction — 2026-12-02
+
+- FAIL: hosted run [46904379669](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46904379669)
+  at `d44714a`. Dependency installation and Ruff lint passed. Ruff format
+  rejected one list comprehension in app/evaluations/presentation.py; pytest
+  and subsequent qualification steps did not run.
+- CHANGE: apply exactly the two-line comprehension wrapping printed by the
+  hosted Ruff diagnostic. No evaluation logic, test assertions, dependencies,
+  workflow or service changes. Direct Git connectivity remains DNS-blocked
+  locally; a local python-pptx row-iteration smoke check passed, not the suite.
+- PENDING: exact-head hosted CI and reference baseline. Do not start a
+  dependent design implementation until the evaluation candidate is qualified.
+  No merge, provider calls or production changes.
+
+## AI Evaluation V1 — synthetic presentation baseline — 2026-12-02
+
+- PASS: #223 exact head `7803140` passed hosted verification 46887105222.
+  Stack remains draft; no production activation or live provider/device acceptance.
+- CHANGE: add offline presentation reference dataset and evaluation module with
+  Arabic payment restrictions, English record/quantity association and mixed
+  language untrusted instruction cases. Validate with existing source-bound
+  schema, count exact fixture records/rows and reject additions and omissions.
+  Reopen native PPTX bytes to verify text and table associations independently
+  of the plan. Record provider, semantic, PDF visual and device review as NOT_RUN.
+- CHANGE: add positive and adverse regression checks including missing negation,
+  swapped quantities, invented identifier, instruction copying, unsupported
+  unnumbered facts and corrupted native table associations.
+- RUN: `uv run python -m app.evaluations.presentation` on a qualified environment;
+  see docs/PRESENTATION_EVALUATIONS.md. The literal fixture oracle is deliberately
+  narrow; no general semantic grading or calibrated commercial score yet.
+- NOT RUN: new repository tests and reference baseline locally (direct Git clone
+  remains DNS-blocked; local Python is 3.13 vs project 3.12). Hosted candidate
+  verification required. No AI calls, pricing, database, payment, service
+  activation, production or new dependencies. Next: measured model/visual
+  evaluation and typed design planning, retaining #207 and release gates.
+
+## AI Skills V1 — source-bound presentation planning pilot — 2026-12-02
+
+- FACT: #221 architecture decision and #222 diagnostic passed hosted verification
+  (46819359588 and 46872245446). Both are still drafts. #207, actual worker text
+  probe, real-provider and target-device acceptance remain open; no release.
+- CHANGE: isolate a first reviewed, versioned `presentation.plan` skill under
+  app/skills and an explicit read-only registry. V9 PowerPoint invokes the skill
+  for the existing source-bound planning and continuation validation. Keep
+  the exact prompt/source envelope, one job-scoped gateway invocation for
+  generation, zero on confirmation, existing validators and render/delivery
+  path. Gateway still controls review/repair/accounting; no new tools, provider
+  configuration, dependencies, runtime discovery or autonomous agent loops.
+- CHANGE: extend network-client architecture checks to the skills package; add
+  focused tests for registry immutability, request equivalence, resume without
+  AI, null/forged continuation and invented source value rejection.
+- SCOPE: behavior-preserving extraction, not a proven visual or AI quality
+  improvement. Stack on exact #222 head `8e2405d` to reuse V9 integration; the
+  independent #221 roadmap additions must be reconciled on integration.
+- NOT RUN: local full repository tests (direct Git DNS unavailable), hosted
+  candidate verification, isolated provider acceptance and device checks.
+  Existing service version, prices, enabled flags, data/payment boundaries,
+  provider call limits and production remain unchanged. Next: baseline
+  evaluations and typed design planning before adding new model capabilities.
+
+## Arabic PDF text-layer diagnostic — 2026-12-02
+
+- FACT: #221 V2 architecture documentation and stacked #216–#220 passed hosted
+  CI; all remain unmerged. #207 and live-provider/device qualification remain open.
+- REPRODUCED independently: a synthetic four-paragraph RTL DOCX with diacritics,
+  negation, amount, deadline, bracketed reference and contact was exported locally
+  with LibreOffice 25.2.3.2 using DejaVu Sans, Noto Naskh Arabic and Noto Sans
+  Arabic. Default, tagged and PDF/UA exports (nine combinations) all retained
+  text-layer defects in pypdf and Poppler 25.06.0. This was a simplified DOCX
+  fixture, not the actual platform worker; no visual qualification is inferred.
+- CHANGE: add operator-only `python -m app.ops.pdf_text_probe` using the actual
+  typed Word/PDF renderer and both pypdf and platform visitor extraction. Check
+  whole synthetic records exactly once in source order, allowing only canonical
+  Unicode normalization and whitespace wrapping. English control and Arabic
+  mixed cases; nonzero exit if either reader fails. No customer data, AI, DB,
+  provider calls or persistent artifacts. Pure diagnostic regression tests
+  cover missing negation, duplicates, order, diacritics and protected values.
+- NOT RUN: full repository and worker probe locally (Git clone DNS blocked);
+  exact-head hosted tests and qualified-worker probe required. Diagnostic is
+  not a text-layer repair or a release gate waiver. Existing PDF conversion
+  restrictions, pricing, activation, financial and production policy unchanged.
+
+## Saudi riyal amounts in Arabic PDFs — 2026-12-02
+
+- REPRODUCED: Arabic PDF rendering placed `SAR` before an amount and could put its minus sign after the digits.
+- CHANGE: Keep signed, grouped and decimal SAR amounts left-to-right and wrap the value and currency together. Apply the same rule to titles, headings, paragraphs and bullets.
+- PASS locally: 59 targeted regression tests. Compared rendered before/after samples containing `125.50 SAR`, `-1,250.75 SAR`, `0 SAR`, an ISO date and leading-zero identifiers.
+- OPEN: Copy/search fidelity for Arabic meeting minutes remains tracked in #207. A fixture-specific replacement-text experiment recovered four notes in PDFium but left extra zero-width characters and did not recover the notes in pypdf. This round changes the PDF builder's visible amount order only.
+
+## PDF text from printable forms — 2026-12-02
+
+- REPRODUCED: pypdf visitor callbacks record text from a printable Form XObject, then append the same text when the parent receives the form result. Nested and repeated placements could send inflated record and amount counts into PDF-to-Word, CV import and PDF-table source checks.
+- CHANGE: Discard an exact callback echo only within one drawing. Keep real repetitions, preserve RTL normalization, and enforce the existing source character limit after removing echoes. A bounded intermediate buffer covers the possible echo and keeps an over-limit error from being swallowed by a recursive visitor.
+- PASS locally: 263 targeted PDF-to-Word, Excel table, CV, native Word/PDF and governance tests. The nested-form example produced an editable Word file with one copy of each printed line.
+- PASS locally: Replayed the generated, marked-Arabic minutes PDF from #207 through the actual order and worker path. It returned the documented error, released the reserved test credit and made no provider call. Arabic copy/search remains an open PDF text-layer issue.
+
+## Portfolio qualification candidate — 2026-12-02
+
+- FACT: Main baseline `ab0defd`. Foundation #216 at `c505343`, paired delivery #217 at `a852594`, and Excel/PDF table follow-up #214 at `40f25e3` each passed their hosted verification, including document-worker qualification. The new #217 head `f7cc789` adds a real one-slide Impress readiness check and keeps the previous office and preview gates. Track its [exact-head run](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46767196373).
+- CHANGE: The combined candidate includes #214, protects dates and contacts at Source cell boundaries, and adds an editable CSV column coverage chart with no provider dependency. Reviewers can compare the chart to the existing typed profile counts.
+- CHANGE: Add bounded local OCR padding for tightly cropped light pages with ink at the edge, compact the JSON envelopes sent to the AI provider, and rank bilingual Mini App search by title relevance. Extend the existing QR service with a single PNG or a numbered PNG ZIP while retaining printable PDF as the default. Prices, payment policy and activation settings remain under the existing controls.
+- PASS locally: 11 provider-free acceptance cases across nine services. Zero provider calls, active orders and reserved credit after the run. Seven-page Arabic PowerPoint/PDF pair from a fixed validated plan passed exact token checks and local visual review. OCR recovered the leading zeros and amounts in both tightly cropped regression samples. Chromium passed bilingual search, category filtering and width checks at 390 px and 1280 px with synthetic Telegram data.
+- OPEN: #207 Arabic copy/search remains reproducible in a synthetic Word/PDF minutes pair. The editable Word retains the source notes. Full hosted verification of this integration, isolated live provider acceptance, and real Telegram/Microsoft Office viewer checks are release gates. Keep this candidate in draft pending those results and owner authorization.
+
+## PowerPoint v9 paired delivery — 2026-12-01
+
+- PASS: Foundation PR #216 revision `c505343` completed hosted verification [46713384189](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46713384189): 4,224 tests, 15 subtests, lint, migration drift, Compose and a source-bound non-root worker export without network access.
+- CHANGE (stacked draft): Deliver editable `result.pptx` and `result.pdf` together from one validated deck; use the job-scoped native renderer and existing office-export requirement. No new AI stage, price change, database migration or enablement change.
+- CHANGE: Advance the result contract to v9. Preserve cached single-file historical results via generic delivery recovery; old unprepared orders follow the existing version-mismatch settlement policy. Add coverage for paired retry bytes, failure cleanup and historical replay.
+- CHANGE: Require both files and exact seven-page PDF in existing live acceptance. Check literal identifiers, amounts, dates and contact in the PDF; the full Arabic restriction remains required in the editable deck and in separate visual/semantic review of every companion page. PDF logical extraction alone is not proof of Arabic visual fidelity.
+- FAIL on `b49a18e` (workflow [46718949383](https://github.com/n923760-rgb/telegram-services-platform/actions/runs/46718949383)): 4,229 passed, 3 failed, 15 subtests passed; lint and format passed. Three successful-generation cases in two older test modules lacked the newly required injected presentation renderer. Correct their test runtimes and require the paired artifact contract while retaining source fidelity and settlement assertions. No production logic or guard relaxed.
+- NOT RUN: Corrected exact-head verification, live provider acceptance, device review, deployment. Existing office-export capability probe does not independently detect Impress; qualify the exact document-worker image before rollout.
+
+## PowerPoint companion PDF renderer foundation — 2026-12-01
+
+- FACT: PR #213 records a non-passing Telegram/iOS preview of the editable PPTX; the PDF exported from that same presentation displayed the affected slides without the observed dark rectangles. Native PowerPoint remains a separate viewer qualification.
+- CHANGE (draft): Add a typed deck-to-PPTX/PDF native renderer using the shared worker slot, private profile, bounded launcher, fixed Impress export filter and exact slide/page count gate. Install Impress in the document-worker target only; retain existing Writer behavior.
+- CHANGE: Exercise real 1/7/30-slide exports, exact per-page source markers, editable table and RTL date checks, invalid uploads, incorrect page count, timeout cleanup, and a network-disabled non-root worker export in hosted verification.
+- PASS on `18d6c9b` (PR #216 workflow 46677848826): 4,224 tests and 15 subtests, lint/format, migration drift, Compose validation and document-worker image build with Impress. Source-bound worker verification passed before the final inline qualification script failed to compile.
+- FAIL: The inline worker qualification had a top-level await outside the async function. Replace only that call with asyncio.run; preserve the same native assertions and all existing checks. Require exact-head hosted rerun before accepting the foundation.
+- NOT RUN: Completed non-root worker qualification on the correction, production deployment and real Telegram/mobile/PowerPoint acceptance. Local synthetic feasibility evidence is not qualification of the actual builder.
+- SCOPE: No service runtime wiring, artifact contract/version, prices, enabled flags, payment policy, provider calls, migration, merge or deployment. A later reviewed slice must integrate paired delivery, compatibility, caching, financial settlement and service acceptance.
+
+
+## Smart Excel source reading order — 2026-11-24
+
+- FACT: LibreOffice Calc reordered parts of ISO dates and a date-leading email in a mixed Arabic source line for QA #213.
+- CHANGE: Show a reading column with directional isolation for dates and contacts in mixed source text. Keep the original text in column C and retain native row references. The sheet explains how to unhide C for exact copying.
+- PASS locally: The original QA source lines rendered with intact dates and date-leading email in Calc. Reopening XLSX confirmed exact original text in C.
+- PASS on mobile: The owner confirmed that the date-leading email and ISO date remained readable in Microsoft Excel and that the workbook opened from Telegram on iPhone. Desktop Excel remains unverified.
+
+## PDF table heading review — 2026-11-24
+
+- FACT: In QA #213, the proposed headings in `tables_labels` matched the first source row. The Data sheet repeated the header under its column labels, and the Source sheet retained every extracted cell.
+- CHANGE: Explain this exact match in the Arabic and English confirmation when it fits the existing message limit. Point to the existing first-row-as-headings option for files where every table starts with a header. Keep every extracted row in suggested-headings exports.
+- PENDING: Telegram client confirmation and Microsoft Excel checks. Automatic cell reading order did not resolve the separate smart Excel Source rendering issue in LibreOffice.
+
 ## Resume layouts and existing-CV editing — 2026-11-24
 
 - CHANGE: Offer Arabic and English single-column Word/PDF resumes, plus a one-page editable bilingual layout with Arabic on the right and English on the left. Longer bilingual resumes retain the separate-pages option.

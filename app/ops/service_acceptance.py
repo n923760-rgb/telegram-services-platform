@@ -347,7 +347,8 @@ def inspect_output(name, data, case):
         raise ServiceError("acceptance_output_invalid")
     if suffix not in {".png", ".jpg", ".jpeg", ".pdf"} and not text.strip():
         raise ServiceError("acceptance_output_invalid")
-    if any(token not in text for token in case.tokens):
+    tokens = case.pdf_tokens if suffix == ".pdf" and case.pdf_tokens is not None else case.tokens
+    if any(token not in text for token in tokens):
         raise ServiceError("acceptance_source_token_missing")
     if name in case.changed_text_files:
         # Only fixtures with known errors or an actual language change opt in.

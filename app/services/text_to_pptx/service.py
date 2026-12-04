@@ -1,19 +1,15 @@
 from decimal import Decimal
 
-from pydantic import ValidationError
-
-from app.builders import pptx
 from app.core.i18n import tr
 from app.services.base import BaseService, InputField, InputSchema, Result, ServiceError
-from app.services.protected_values import ProtectedValues
-from app.services.text_editing.schema import CONTACT_TOKEN
-from app.services.text_to_pptx.prompt import DECK, REFERENCE_CONTEXT, SLIDE_COUNT
-from app.services.text_to_pptx.restrictions import restriction_instruction
-from app.services.text_to_pptx.schema import Inputs, source_language, source_plan_schema
+from app.services.document_results import deck_pdf_result
+from app.services.text_to_pptx.schema import Inputs
+from app.skills.registry import PRESENTATION_PLANNING
 
 
 class TextToPptx(BaseService):
-    version = "8"
+    version = "9"
+    worker_requirements = ("office_export", "presentation_export")
     slug = "text_to_pptx"
     menu_order = 40
     category = "documents"
@@ -44,30 +40,13 @@ class TextToPptx(BaseService):
 
     async def run(self, inputs):
         values = Inputs.parse(inputs)
-        protected = ProtectedValues(values.text, CONTACT_TOKEN)
-        schema = source_plan_schema(values.text, values.slide_count, protected=protected)
         continuation = inputs.get("__continuation")
-        if "__continuation" in inputs:
-            try:
-                plan = schema.model_validate(continuation)
-            except ValidationError:
-                raise ServiceError("provider_invalid") from None
-        else:
-            if self.runtime.ai is None:
-                raise ServiceError("provider_config")
-            prompt = DECK + protected.instruction() + restriction_instruction(values.text)
-            language = source_language(values.text)
-            if language:
-                prompt += f"\nKeep the source prose in {language}. Do not translate it."
-            if protected.values:
-                prompt += "\n" + REFERENCE_CONTEXT
-            if values.slide_count is not None:
-                prompt += "\n\n" + SLIDE_COUNT.format(count=values.slide_count)
-            plan = await self.runtime.ai.extract(schema, protected.request(), prompt)
-            try:
-                plan = schema.model_validate(plan.model_dump(mode="json"))
-            except (ValidationError, ValueError):
-                raise ServiceError("provider_invalid") from None
+        plan = await PRESENTATION_PLANNING.run(
+            values,
+            ai=None if "__continuation" in inputs else self.runtime.ai,
+            resume="__continuation" in inputs,
+            continuation=continuation,
+        )
         if plan.missing_information:
             raise ServiceError("needs_information")
         reviews = {}
@@ -94,13 +73,7 @@ class TextToPptx(BaseService):
                 needs_confirmation=True,
                 continuation=plan.model_dump(mode="json"),
             )
-        content = pptx.build(plan.deck)
-        artifact = self.runtime.storage.save(
-            "result.pptx",
-            content,
-            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        )
-        return Result(preview=preview, preview_localizations=reviews, artifacts=[artifact])
+        return await deck_pdf_result(self.runtime, plan.deck, reviews=reviews)
 
 
 SERVICE = TextToPptx
