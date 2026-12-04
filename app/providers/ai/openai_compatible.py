@@ -11,7 +11,6 @@ from app.providers.ai.base import AIProvider, AIResponse, Usage
 from app.providers.ai.usage_audit import response_audit
 from app.services.base import ServiceError
 
-
 logger = logging.getLogger(__name__)
 
 
