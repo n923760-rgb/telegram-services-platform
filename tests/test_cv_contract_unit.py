@@ -5,7 +5,12 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from app.services.cv_formatting.schema import CV_VALIDATION_CODES, Inputs, revision_schema
+from app.services.cv_formatting.schema import (
+    CV_VALIDATION_CODES,
+    ImportedInputs,
+    Inputs,
+    revision_schema,
+)
 from tests.cv_fixtures import inputs, revision
 
 
@@ -14,10 +19,10 @@ def database():
     yield
 
 
-@pytest.mark.parametrize("language", ["ar", "en", "bilingual"])
+@pytest.mark.parametrize("language", ["ar", "en", "bilingual", "bilingual_split"])
 @pytest.mark.parametrize("summary", [False, True])
 def test_request_json_schema_exposes_exact_sections_ids_and_counts(language, summary):
-    source = inputs() | {"language": language}
+    source = inputs() | {"language": language, "headline": "منسق عمليات"}
     if not summary:
         source.pop("summary")
     values = Inputs.parse(source)
@@ -30,12 +35,23 @@ def test_request_json_schema_exposes_exact_sections_ids_and_counts(language, sum
     assert order["minItems"] == order["maxItems"] == len(expected_sections)
     segments = schema["$defs"]["CvSourceBody"]["properties"]["segments"]
     assert segments["minItems"] == segments["maxItems"] == len(values.segments())
-    assert set(schema["$defs"]["CvSourceSegment"]["properties"]["id"]["enum"]) == set(
-        values.segments()
-    )
+    segment = schema["$defs"]["CvSourceSegment"]
+    assert set(segment["properties"]["id"]["enum"]) == set(values.segments())
+    paragraph_ids = ["contact:1", "contact:2", "headline:1"]
+    if summary:
+        paragraph_ids.append("summary:1")
+    assert segment["if"] == {"properties": {"id": {"enum": paragraph_ids}}}
+    assert segment["then"] == {"properties": {"presentation": {"const": "paragraph"}}}
+    assert set(segment["properties"]["presentation"]["enum"]) == {"paragraph", "lead", "bullet"}
     assert schema["properties"]["bodies"]["minItems"] == len(values.targets())
     assert "diagnostic_categories" not in schema["properties"]
     assert model.model_validate(revision(source)).bodies[0].language == values.targets()[0]
+
+
+def test_import_without_header_or_profile_has_no_paragraph_condition():
+    values = ImportedInputs(language="en", full_name="Sam Example", skills="Scheduling")
+    segment = revision_schema(values).model_json_schema()["$defs"]["CvSourceSegment"]
+    assert "if" not in segment and "then" not in segment
 
 
 def test_request_schema_does_not_leak_ids_between_requests():

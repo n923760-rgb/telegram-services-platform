@@ -4,6 +4,7 @@ from collections import Counter
 from typing import Annotated, ClassVar, Literal
 
 from pydantic import (
+    ConfigDict,
     Field,
     StringConstraints,
     ValidationError,
@@ -288,9 +289,22 @@ def revision_schema(values):
     if values.summary is None:
         names.add("summary")
 
+    paragraph_ids = {
+        key
+        for key, segment in source.items()
+        if segment["field"] in {"contact", "headline", "summary"}
+    }
     SourceSegment = create_model(
         "CvSourceSegment",
         __base__=RevisedSegment,
+        __config__=ConfigDict(
+            json_schema_extra={
+                "if": {"properties": {"id": {"enum": sorted(paragraph_ids)}}},
+                "then": {"properties": {"presentation": {"const": "paragraph"}}},
+            }
+            if paragraph_ids
+            else None,
+        ),
         id=(Literal[tuple(source)], Field(description="Use each allowed source ID exactly once.")),
     )
     summary_refs = tuple(
@@ -379,10 +393,7 @@ def revision_schema(values):
                             "cv_source_tokens",
                             "preserve per-source numeric, phone, email and URL tokens",
                         )
-                    if (
-                        original["field"] in {"contact", "headline", "summary"}
-                        and segment.presentation != "paragraph"
-                    ):
+                    if segment.id in paragraph_ids and segment.presentation != "paragraph":
                         raise PydanticCustomError(
                             "cv_paragraph_role", "header and profile text must remain paragraphs"
                         )

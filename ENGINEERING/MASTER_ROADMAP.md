@@ -1000,6 +1000,17 @@
 - CHANGE: Explain this exact match in the Arabic and English confirmation when it fits the existing message limit. Point to the existing first-row-as-headings option for files where every table starts with a header. Keep every extracted row in suggested-headings exports.
 - PENDING: Telegram client confirmation and Microsoft Excel checks. Automatic cell reading order did not resolve the separate smart Excel Source rendering issue in LibreOffice.
 
+## CV paragraph role contract — 2026-12-04
+
+- FACT: Isolated OpenCode acceptance on `9c82c8a` recorded `cv_paragraph_role`
+  in `cv_ar` and `cv_bilingual`. The four failed CV cases also recorded
+  `provider_failed`. The underlying transport cause is unverified.
+- CHANGE: Bind contact, headline and supplied summary IDs to the paragraph
+  role in the provider-facing schema, and make that rule explicit for every
+  language in the prompt. Preserve the validator, source fidelity and call limits.
+- QUALIFICATION: Require isolated live CV reruns and review both editable Word
+  and PDF outputs after hosted CI. Production provider remains paused.
+
 ## Resume layouts and existing-CV editing — 2026-11-24
 
 - CHANGE: Offer Arabic and English single-column Word/PDF resumes, plus a one-page editable bilingual layout with Arabic on the right and English on the left. Longer bilingual resumes retain the separate-pages option.
