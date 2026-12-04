@@ -197,9 +197,9 @@ def test_literal_pdf_word_preserves_order_repeated_records_and_source_page_numbe
     source = extract_source(PdfReader(BytesIO(stream.getvalue()), strict=True))
     assert source.page_count == 4
     assert source.prompt_text == (
-        "[Page 1]\\nOrder 00123\\n\\n[Page 2]\\nOrder 00017\\n\\n[Page 4]\\nOrder 00123"
+        "[Page 1]\nOrder 00123\n\n[Page 2]\nOrder 00017\n\n[Page 4]\nOrder 00123"
     )
-    assert source.source_text == "Order 00123\\n\\nOrder 00017\\n\\nOrder 00123"
+    assert source.source_text == "Order 00123\n\nOrder 00017\n\nOrder 00123"
     output = Document(BytesIO(convert_literal(stream.getvalue())))
     assert [p.text for p in output.paragraphs] == ["Order 00123", "Order 00017", "Order 00123"]
 
