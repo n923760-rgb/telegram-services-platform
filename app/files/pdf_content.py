@@ -29,6 +29,17 @@ def _has_marked_arabic(operands, resources):
 
 
 def has_image_content(page, reader, *, reject_marked_arabic=False):
+    return _inspect_content(
+        page, reader, reject_marked_arabic=reject_marked_arabic, stop_at_image=True
+    )
+
+
+def reject_marked_arabic_diacritics(page, reader):
+    """Apply the replacement-text guard to text imports that accept images."""
+    _inspect_content(page, reader, reject_marked_arabic=True, stop_at_image=False)
+
+
+def _inspect_content(page, reader, *, reject_marked_arabic, stop_at_image):
     content = page.get_contents()
     if content is None:
         return False
@@ -45,7 +56,7 @@ def has_image_content(page, reader, *, reject_marked_arabic=False):
             budget -= 1
             if budget < 0:
                 raise ValueError("PDF content inspection limit")
-            if operator == b"INLINE IMAGE":
+            if operator == b"INLINE IMAGE" and stop_at_image:
                 return True
             if (
                 reject_marked_arabic
@@ -67,7 +78,9 @@ def has_image_content(page, reader, *, reject_marked_arabic=False):
                 raise ValueError("invalid PDF drawing object")
             subtype = target.get("/Subtype")
             if subtype == "/Image":
-                return True
+                if stop_at_image:
+                    return True
+                continue
             if subtype != "/Form":
                 raise ValueError("unsupported PDF drawing object")
             if id(target) in ancestors:

@@ -16,6 +16,17 @@
   automatically stop a batch, switch model, establish invoice costs or
   authorize production resume. No merge or deployment.
 
+## Isolated provider failure evidence — 2026-12-04
+
+- #257 merged as `4d1af3e` and records safe failure categories in worker
+  logs. The isolated results JSON did not include those categories.
+- Record the call number, generation or review stage, fixed failure
+  category and numeric HTTP status when present in isolated acceptance.
+  Keep response bodies, URLs, input, secrets and exception details out of the
+  report. Preserve the existing error key, transient flags and cost holds.
+- Diagnose provider failures from the archived report of a fresh isolated CV
+  run. Model qualification requires live provider evidence.
+
 ## Smart AI Gateway V6 — integrated quality-aware shadow review — 2026-12-04
 
 - BASE: #250 exact head `00d62dd`, combined document quality CI
@@ -335,6 +346,16 @@
   or human visual review. Axe checks, live provider/device acceptance, native
   output review and issue #207 remain separate gates.
 - No main merge, production deployment, service activation or pricing change.
+
+## Isolated acceptance stops on uncertain provider cost — 2026-12-04
+
+- FACT: The isolated OpenCode sweep on `9c82c8a` continued after four CV cases
+  left uncertain provider holds. Each hold still needs reconciliation.
+- CHANGE: After the first case with an uncertain hold, continue provider-free
+  cases and count unattempted AI cases as `not_run`. Retain the attempted case
+  and its accounting evidence. Finish the existing report and wallet checks.
+- SCOPE: Isolated acceptance only. The worker, customer flows, retry limits
+  and provider accounting are outside this change. Live retest is pending.
 
 ## December integrated qualification candidate — 2026-12-03
 
@@ -940,6 +961,17 @@
   Existing service version, prices, enabled flags, data/payment boundaries,
   provider call limits and production remain unchanged. Next: baseline
   evaluations and typed design planning before adding new model capabilities.
+
+## Arabic text fidelity in CV PDF import — 2026-12-04
+
+- A synthetic CV with a portrait and nested Arabic replacement text sent
+  fallback glyph text to the CV classifier. PDF-to-Word already rejects
+  this marked diacritic encoding before calling the provider.
+- Reuse the bounded inspection for CV import and scan past images to find
+  affected spans. Text-selectable CVs with a portrait still import, and
+  affected users receive the existing option to paste the CV text. Keep
+  unreadable CV inputs out of service outage counts.
+- Issue #207 remains open for faithful Arabic PDF copy, search and extraction.
 
 ## Arabic PDF text-layer diagnostic — 2026-12-02
 

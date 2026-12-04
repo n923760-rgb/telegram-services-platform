@@ -37,7 +37,7 @@ from app.ops.costs import uncertain_call
 from app.orders.engine import confirm_structure, fail_locked, register, submit
 from app.orders.locking import lock_order
 from app.providers.ai.gateway import AI
-from app.providers.ai.openai_compatible import OpenAICompatible
+from app.providers.ai.openai_compatible import OpenAICompatible, ProviderRequestFailure
 from app.providers.ai.review import QualityReview
 from app.providers.ai.validation import validation_categories
 from app.providers.runtime import runtime_for, storage
@@ -140,7 +140,7 @@ def pptx_token_diagnostics(content, source):
 
 
 class DiagnosticAI(AI):
-    """Observe validation in isolated acceptance only; never record model/source text."""
+    """Observe validation and provider failures during isolated acceptance."""
 
     def __init__(self, *args, diagnostics, pptx_source=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -188,7 +188,19 @@ class DiagnosticAI(AI):
                             diagnostics[-1][flag] = value
                 return candidate
 
-        return await super()._extract(ObservedSchema, *args, **kwargs)
+        try:
+            return await super()._extract(ObservedSchema, *args, **kwargs)
+        except ProviderRequestFailure as error:
+            event = {
+                "call": provider.calls,
+                "stage": stage,
+                "outcome": "provider_failed",
+                "category": error.category,
+            }
+            if error.status_code is not None:
+                event["http_status"] = error.status_code
+            diagnostics.append(event)
+            raise
 
 
 def selected_cases(templates, names=None):
@@ -644,6 +656,31 @@ async def run_case(case, adapter, backend, output):
         }
 
 
+async def record_cases(templates, path, report, run):
+    for template in templates:
+        try:
+            if report["stop"] and registry.types[template.slug].needs_ai(template.inputs):
+                continue
+            row = await run(template)
+        except Exception as exc:
+            row = {
+                "case": template.name,
+                "service": template.slug,
+                "status": "FAIL",
+                "error": exc.key if isinstance(exc, ServiceError) else "acceptance_runtime_failed",
+            }
+        report["cases"].append(row)
+        if report["stop"] is None and any(
+            hold["status"] == "uncertain" for hold in row.get("holds", ())
+        ):
+            report["stop"] = {"reason": "uncertain_provider_cost", "case": template.name}
+        save_report(path, report)
+        console = {key: row.get(key) for key in ("case", "status", "error", "provider_calls")}
+        if row["status"] == "FAIL" and row.get("diagnostics"):
+            console["diagnostics"] = row["diagnostics"]
+        print(json.dumps(console), flush=True)
+
+
 async def execute(case_names=None, *, native_only=False):
     root = isolated(native_only=native_only)
     output = root / "results"
@@ -684,6 +721,7 @@ async def execute(case_names=None, *, native_only=False):
         "status": "RUNNING",
         "native_only": native_only,
         "cases": [],
+        "stop": None,
         "selected_cases": [case.name for case in templates],
         "services": len({case.slug for case in templates}),
         "host": urlsplit(config().ai_base_url).hostname,
@@ -694,23 +732,11 @@ async def execute(case_names=None, *, native_only=False):
     }
     path = output / "report.json"
     save_report(path, report)
-    for template in templates:
-        try:
-            case = materialize(template, owned, data)
-            row = await run_case(case, adapter, backend, output)
-        except Exception as exc:
-            row = {
-                "case": template.name,
-                "service": template.slug,
-                "status": "FAIL",
-                "error": exc.key if isinstance(exc, ServiceError) else "acceptance_runtime_failed",
-            }
-        report["cases"].append(row)
-        save_report(path, report)
-        console = {key: row.get(key) for key in ("case", "status", "error", "provider_calls")}
-        if row["status"] == "FAIL" and row.get("diagnostics"):
-            console["diagnostics"] = row["diagnostics"]
-        print(json.dumps(console), flush=True)
+
+    async def run(template):
+        return await run_case(materialize(template, owned, data), adapter, backend, output)
+
+    await record_cases(templates, path, report, run)
     async with sessions() as db:
         funds = await balance(db, OWNER)
         active = await db.scalar(select(func.count(Order.id)).where(Order.status.in_(ACTIVE)))
@@ -729,9 +755,12 @@ async def execute(case_names=None, *, native_only=False):
             Decimal("0"),
         )
     )
-    report["failed"] = len(templates) - report["passed"]
+    report["failed"] = len(report["cases"]) - report["passed"]
+    report["not_run"] = len(templates) - len(report["cases"])
     report["status"] = (
-        "PASS" if not report["failed"] and not active and funds.reserved == 0 else "REVIEW_REQUIRED"
+        "PASS"
+        if not (report["failed"] or report["stop"] or active or funds.reserved)
+        else "REVIEW_REQUIRED"
     )
     save_report(path, report)
     print(
@@ -743,6 +772,8 @@ async def execute(case_names=None, *, native_only=False):
                     "services",
                     "passed",
                     "failed",
+                    "not_run",
+                    "stop",
                     "provider_calls",
                     "conservative_call_bounds_sar",
                     "calculated_usage_sar",

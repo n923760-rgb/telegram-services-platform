@@ -19,6 +19,7 @@ from app.services.base import ServiceError
 from app.wallet.ledger import balance
 from app.workers.runner import deliver_failures, execute_job
 from tests.cv_fixtures import inputs, revision
+from tests.test_cv_import_and_split_unit import cv_pdf
 from tests.test_file_layers import Provider
 from tests.test_foundation import fund, job_for
 from tests.test_real_services import Delivery
@@ -232,3 +233,31 @@ async def test_cv_provider_pause_blocks_before_reservation(tmp_path, monkeypatch
         assert await db.scalar(select(func.count(CostHold.id))) == 0
         assert (await balance(db, 1)).reserved == 0
     assert provider.calls == 0
+
+
+async def test_lossy_pdf_rejection_releases_credit_without_counting_as_outage(
+    tmp_path, monkeypatch
+):
+    storage, delivery, price, provider = await prepare(tmp_path, monkeypatch, responses=[])
+    async with sessions.begin() as db:
+        db.add(Setting(key="CIRCUIT_MIN_SAMPLES", value={"value": 1}))
+    pdf = cv_pdf(["Sam Example", "Career fallback 00123"], portrait=True, replacement="يُراجع")
+    source = storage.save(1, "source.pdf", pdf, "application/pdf")
+    oid = await submit(
+        1,
+        "cv_formatting",
+        {"language": "ar", "mode": "edit_pdf", "source_pdf": source.key},
+        price,
+        "cv-lossy-pdf",
+    )
+    ctx = {"delivery": delivery}
+    await execute_job(ctx, str(await job_for(oid)))
+    await deliver_failures(ctx)
+    async with sessions() as db:
+        assert (await db.get(Order, oid)).status == "failed"
+        assert (await db.get(Service, "cv_formatting")).enabled
+        assert await db.scalar(select(func.count(CostHold.id))) == 0
+        funds = await balance(db, 1)
+        assert (funds.available, funds.reserved) == (1000, 0)
+    assert provider.calls == 0 and not delivery.files
+    assert delivery.errors == [(1, oid, "cv_source_unreadable")]
