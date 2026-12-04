@@ -1,3 +1,24 @@
+## Smart AI Gateway V5 — paired operational benchmark review — 2026-12-04
+
+- BASE: #252 head `0b4914f` includes merged #253 exact head
+  `e03c922`, CI 47284263433 PASS. Compare reports no source differences
+  between these heads; merged-head CI 47287104028 pending at selection.
+  #254 local conversion remains separate pending qualification.
+- CHANGE: extend existing archived presentation trials with optional
+  elapsed milliseconds and failed-call counts. Validate bounds and
+  compare matching cases for fixture quality, budget, cost, call count,
+  latency and failure regressions. An aggregate saving cannot hide a
+  single-case regression. Missing observations are NOT_RUN, not zero.
+  Retain legacy fixture-only recommendation; stricter operational
+  review is explicitly separate and never enables a production route.
+- TESTS: sixteen cases for complete observations, per-case regressions,
+  absent/invalid metrics, failure precedence, unqualified baseline and
+  equal cost. Exact repository tests and live measurement NOT_RUN here.
+- LIMIT: archive measurements are caller-supplied, not authenticated
+  usage or timing evidence; no actual provider comparison, broader
+  multilingual dataset, runtime selection, new calls or financial changes.
+  No merge to main, activation or deployment.
+
 ## Smart AI Gateway V3 — lossless repair payload optimization — 2026-12-04
 
 - BASE: qualified #252 exact head `f488e0b`, CI 47226274448 PASS.
