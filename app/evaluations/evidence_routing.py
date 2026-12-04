@@ -7,7 +7,14 @@ the provider identity, verify billing evidence or authorize production routing.
 from dataclasses import dataclass
 from decimal import Decimal
 
-from app.evaluations.model_comparison import FINGERPRINT, ModelTrial, assess, compare
+from app.evaluations.ai_archive_native import inspect_archive_native
+from app.evaluations.model_comparison import (
+    FINGERPRINT,
+    ModelTrial,
+    assess,
+    compare,
+    compare_operational,
+)
 from app.providers.ai.job_estimate import TextStage, compare_job
 from app.providers.ai.routing import RouteProfile
 
@@ -38,10 +45,12 @@ def recommend(
     stages: tuple[TextStage, ...],
     budget_sar: Decimal,
     case_budget_sar: Decimal,
+    strict_review: bool = False,
 ) -> dict:
     """Require task eligibility, archived fixture quality and lower reported cost."""
     if (
-        not isinstance(baseline, ArchivedRoute)
+        type(strict_review) is not bool
+        or not isinstance(baseline, ArchivedRoute)
         or type(alternatives) is not tuple
         or len(alternatives) > 8
         or any(not isinstance(item, ArchivedRoute) for item in alternatives)
@@ -56,6 +65,7 @@ def recommend(
     original = assess(baseline.trial, case_budget_sar=case_budget_sar)
     eligible = []
     evidence = {}
+    native_baseline = inspect_archive_native(baseline.trial) if strict_review else None
     for item in sorted(alternatives, key=lambda value: value.profile.profile_id):
         comparison = compare(baseline.trial, item.trial, case_budget_sar=case_budget_sar)
         name = item.profile.profile_id
@@ -63,6 +73,15 @@ def recommend(
             evidence[name] = "task_not_qualified"
         elif not comparison["candidate_for_further_review"]:
             evidence[name] = "archived_evidence_insufficient"
+        elif strict_review and not compare_operational(
+            baseline.trial, item.trial, case_budget_sar=case_budget_sar
+        )["candidate_for_operational_review"]:
+            evidence[name] = "operational_evidence_insufficient"
+        elif strict_review and (
+            native_baseline["status"] != "PASS"
+            or inspect_archive_native(item.trial)["status"] != "PASS"
+        ):
+            evidence[name] = "native_quality_insufficient"
         else:
             evidence[name] = "eligible_for_cost_comparison"
             eligible.append(item.profile)
@@ -86,6 +105,9 @@ def recommend(
             and estimate.generation_profile != baseline.profile.profile_id
         ),
         "evidence": evidence,
+        "strict_review": strict_review,
+        "rendered_review": "NOT_RUN",
+        "human_review": "NOT_RUN",
         "usage_evidence_verified": False,
         "configuration_binding_verified": False,
         "production_qualified": False,
