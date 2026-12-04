@@ -314,10 +314,6 @@ def inspect_output(name, data, case):
                 raise ServiceError("acceptance_document_text_count")
         if case.docx_text_counts:
             details["document_text_counts_checked"] = len(case.docx_text_counts)
-        if case.docx_numeric_counts is not None:
-            if Counter(NUMERIC_TOKEN.findall(text)) != dict(case.docx_numeric_counts):
-                raise ServiceError("acceptance_document_numeric_count")
-            details["document_numeric_counts_checked"] = len(case.docx_numeric_counts)
     elif suffix == ".xlsx":
         book = load_workbook(BytesIO(data), data_only=False)
         if not set(case.required_sheets).issubset(book.sheetnames):
@@ -368,6 +364,10 @@ def inspect_output(name, data, case):
     tokens = case.pdf_tokens if suffix == ".pdf" and case.pdf_tokens is not None else case.tokens
     if any(token not in text for token in tokens):
         raise ServiceError("acceptance_source_token_missing")
+    if suffix in {".docx", ".pdf"} and case.document_numeric_counts is not None:
+        if Counter(NUMERIC_TOKEN.findall(text)) != dict(case.document_numeric_counts):
+            raise ServiceError("acceptance_document_numeric_count")
+        details["document_numeric_counts_checked"] = len(case.document_numeric_counts)
     if name in case.changed_text_files:
         # Only fixtures with known errors or an actual language change opt in.
         # Whitespace-only changes do not demonstrate editing/translation value.

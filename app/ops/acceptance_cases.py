@@ -38,7 +38,7 @@ class Case:
     xlsx_data_rows: tuple[tuple[str | int | float | datetime | None, ...], ...] = ()
     single_pdf_qr_payload: str | None = None
     pdf_tokens: tuple[str, ...] | None = None
-    docx_numeric_counts: tuple[tuple[str, int], ...] | None = None
+    document_numeric_counts: tuple[tuple[str, int], ...] | None = None
 
 
 def representative_cases(result):
@@ -391,7 +391,7 @@ def cases(assets):
             {"mode": "edit_pdf", "language": "en", "source_pdf": assets["pdf_cv"]},
             ("sam@example.invalid", "2024", "2023", "00017"),
             docx_text_counts=(("Work experience", 1), ("Certifications and licenses", 1)),
-            docx_numeric_counts=(("2024", 1), ("17", 1), ("2023", 1), ("00017", 1)),
+            document_numeric_counts=(("2024", 1), ("17", 1), ("2023", 1), ("00017", 1)),
             review_checks=(
                 "Compare the rewrite with the uploaded PDF. Verify the duties read naturally and "
                 "retain the stated 17 records per week, dates, employer and credential.",

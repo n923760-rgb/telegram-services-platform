@@ -6,6 +6,7 @@ from openpyxl import Workbook
 from openpyxl.worksheet.table import Table
 from pptx import Presentation
 from pypdf import PdfReader, PdfWriter
+from reportlab.pdfgen.canvas import Canvas
 
 from app.ops.acceptance_cases import Case, cases, source_cv_pdf, source_pdf
 from app.ops.service_acceptance import ASSETS, inspect_output
@@ -28,33 +29,40 @@ def pdf_bytes(count, rotation=0):
     return output.getvalue()
 
 
+@pytest.mark.parametrize("extension", ["docx", "pdf"])
 @pytest.mark.parametrize(
     "replacement",
     [None, "", "17 additional 17", "117", "017"],
     ids=["exact", "quantity-missing", "quantity-duplicated", "quantity-changed", "zero-added"],
 )
-def test_imported_cv_word_distinguishes_quantity_from_credential(replacement):
+def test_imported_cv_pair_distinguishes_quantity_from_credential(extension, replacement):
     case = next(case for case in cases(ASSETS) if case.name == "cv_edit_pdf")
-    doc = Document()
     # Use the real selectable PDF fixture. The import path intentionally drops
     # section headings before classification, so restore the expected Word headings.
-    doc.add_paragraph("Work experience")
-    doc.add_paragraph("Certifications and licenses")
-    for line in pdf_lines(source_cv_pdf()):
-        if replacement is not None:
-            line = line.replace("17 inventory", f"{replacement} inventory")
-        doc.add_paragraph(line)
+    lines = ["Work experience", "Certifications and licenses", *pdf_lines(source_cv_pdf())]
+    if replacement is not None:
+        lines = [line.replace("17 inventory", f"{replacement} inventory") for line in lines]
     output = BytesIO()
-    doc.save(output)
+    if extension == "docx":
+        doc = Document()
+        for line in lines:
+            doc.add_paragraph(line)
+        doc.save(output)
+    else:
+        pdf = Canvas(output)
+        for index, line in enumerate(lines):
+            pdf.drawString(60, 750 - 22 * index, line)
+        pdf.save()
 
+    filename = f"cv.{extension}"
     if replacement is None:
         assert (
-            inspect_output("cv.docx", output.getvalue(), case)["document_numeric_counts_checked"]
+            inspect_output(filename, output.getvalue(), case)["document_numeric_counts_checked"]
             == 4
         )
     else:
         with pytest.raises(ServiceError, match="acceptance_document_numeric_count"):
-            inspect_output("cv.docx", output.getvalue(), case)
+            inspect_output(filename, output.getvalue(), case)
 
 
 def test_direct_card_acceptance_checks_clickable_destination():

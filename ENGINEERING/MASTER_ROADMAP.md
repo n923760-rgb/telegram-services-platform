@@ -962,6 +962,14 @@
   provider call limits and production remain unchanged. Next: baseline
   evaluations and typed design planning before adding new model capabilities.
 
+## Numeric fidelity in the imported CV PDF companion — 2026-12-05
+
+- The approved Word checker detected numeric changes, while the companion
+  PDF still accepted a missing weekly quantity when the credential survived.
+- Apply the same exact token check to both delivered formats for the imported
+  English CV fixture. Keep the existing acceptance case and provider call budget.
+- Arabic PDF copy and search fidelity remains tracked in #207.
+
 ## Numeric fidelity in imported CV acceptance — 2026-12-05
 
 - The CV edit fixture contains the weekly quantity `17` and the credential
