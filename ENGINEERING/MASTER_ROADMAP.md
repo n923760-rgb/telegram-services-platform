@@ -1,3 +1,124 @@
+## Smart AI Gateway V6 — integrated quality-aware shadow review — 2026-12-04
+
+- BASE: #250 exact head `00d62dd`, combined document quality CI
+  47222010459 PASS. Current #242 `9f0c968` contains #251 V1
+  with no source differences from its qualified head; merged-head CI pending
+  at review. No main changes.
+- IMPORT: exact V1/V2/V3/V5 non-roadmap blobs from #255 `bf694a0`;
+  exact V4-only blobs from #254 `1c64b65`. Blob equality checked at import;
+  #254 and #255 were still in CI when selected, so this is an unqualified
+  integration candidate, not an approved release. Preserve source roadmap
+  entries once below.
+- CHANGE: optional strict shadow review combines existing archived fixture
+  assessment, per-case operational comparison, current cost envelope and
+  native readback of the same synthetic PPTX plans. Reuse native source,
+  geometry, estimated text-fit and evergreen design checks. Missing or
+  regressing operational evidence and failed native diagnostics exclude
+  alternatives. Default legacy shadow behavior retained.
+- TESTS: six focused cases (including a real changed-source archive rejection
+  and mocked strict decision branches). Exact combined repository tests and
+  complete real native archive acceptance NOT_RUN here.
+- LIMIT: archived measurements remain unauthenticated; rendered and human
+  review NOT_RUN; native PDF-to-Word pilot remains internal. No production
+  routing, provider requests, price changes, activation, merge or deployment.
+  Combined CI and operator/provider/device acceptance required.
+
+## Smart AI Gateway V5 — paired operational benchmark review — 2026-12-04
+
+- BASE: #252 head `0b4914f` includes merged #253 exact head
+  `e03c922`, CI 47284263433 PASS. Compare reports no source differences
+  between these heads; merged-head CI 47287104028 pending at selection.
+  #254 local conversion remains separate pending qualification.
+- CHANGE: extend existing archived presentation trials with optional
+  elapsed milliseconds and failed-call counts. Validate bounds and
+  compare matching cases for fixture quality, budget, cost, call count,
+  latency and failure regressions. An aggregate saving cannot hide a
+  single-case regression. Missing observations are NOT_RUN, not zero.
+  Retain legacy fixture-only recommendation; stricter operational
+  review is explicitly separate and never enables a production route.
+- TESTS: sixteen cases for complete observations, per-case regressions,
+  absent/invalid metrics, failure precedence, unqualified baseline and
+  equal cost. Exact repository tests and live measurement NOT_RUN here.
+- LIMIT: archive measurements are caller-supplied, not authenticated
+  usage or timing evidence; no actual provider comparison, broader
+  multilingual dataset, runtime selection, new calls or financial changes.
+  No merge to main, activation or deployment.
+
+## Smart AI Gateway V3 — lossless repair payload optimization — 2026-12-04
+
+- BASE: qualified #252 exact head `f488e0b`, CI 47226274448 PASS.
+- FACT: provider schema and review envelopes already use compact JSON.
+  Repair envelopes still use ASCII-only JSON, expanding Arabic characters.
+- CHANGE: serialize compact Unicode JSON for repair; escape isolated
+  surrogates via UTF-8 backslash replacement before transport. Preserve
+  decoded source, rejected candidate, diagnostic categories and existing
+  16384-character rejected-candidate cutoff. No instruction, schema,
+  call/repair cap, reservation policy or provider selection changes.
+- EVIDENCE: independent local serialization check PASS; a synthetic Arabic
+  repair envelope shrank from 11136 to 4731 UTF-8 bytes (57.52 percent),
+  with identical decoded JSON. This is not a measured token/billing saving.
+- TESTS: nine cases for Arabic, whitespace, escaped strings, emoji, malformed
+  Unicode/control characters and exact candidate cutoff. Exact repository
+  tests pending hosted CI; live provider quality/usage NOT_RUN.
+  No new dependency, paid request, merge, activation or deployment.
+
+## Smart AI Gateway V2 — evidence-aware shadow routing — 2026-12-04
+
+- BASE: #251 exact head `e57fc44`, CI 47222302386 PASS.
+  Independent quality integration #250 `00d62dd`, CI 47222010459 PASS.
+- CHANGE: combine existing archived presentation fixture comparator and
+  whole-job cost estimator. Require explicit matching configuration
+  fingerprints, task eligibility, complete passing fixture batches, lower
+  reported archive cost and lower current bound within scenario budget.
+  Keep baseline when evidence is insufficient; pin repair/review stages.
+- TESTS: eight cases for eligible, unqualified, inaccurate, uneconomic,
+  over-budget, mismatched/duplicate fingerprint and absent alternatives.
+  Exact-head hosted CI pending.
+- LIMIT: trusted caller supplies profile/configuration binding; identity,
+  usage evidence and live provider qualification are not verified. Shadow
+  recommendations only, no new provider calls, runtime switching, savings
+  claims, reservations, price changes, merge or deployment.
+
+## Smart AI Gateway V1 — whole-job cost scenarios — 2026-12-04
+
+- BASE: qualified #242 exact head `6eec6d2` CI 47139857907 PASS.
+  Keep independent of #250 combined quality candidate while its CI runs.
+- CHANGE: compose the existing offline route comparator across an explicit
+  bounded text scenario (generation followed by up to four repair/review
+  stages). Sum baseline and suggested Decimal upper bounds, retain pinned
+  repair/review routes, report budget fit and the bound difference.
+  No provider requests, reservations, runtime routing or pricing changes.
+- TESTS: eleven cases including pinned review/repair, full-job budget
+  overrun despite a cheaper generation route, unqualified alternative,
+  invalid budgets and stage sequences. Hosted exact-head CI pending.
+- LIMIT: supplied scenario is not a prediction of actual calls or savings;
+  provider rate assumptions and route qualification still require evidence.
+  Image/audio and runtime admission remain unchanged. No merge/deployment.
+
+## Smart AI Gateway V4 — local literal PDF-to-Word pilot — 2026-12-04
+
+- BASE: qualified #252 exact head `f488e0b` CI 47226274448 PASS.
+  Independent #253 V3 exact head `e03c922` under qualification.
+- CHANGE: extract shared guarded PDF source processing from the existing
+  AI service without changing page order, source markers, extraction budget,
+  refusal behavior or AI contract. Add an internal text-only DOCX path
+  that reuses this extractor and the native Word builder, then checks exact
+  editable body readback. No AI, storage or billing calls in this pilot.
+- LIMITS: <=10 MiB PDF, existing 200-page and 50000-character extraction
+  guards, <=100 nonempty paragraphs of <=12000 characters each. Reflow
+  extracted text only; no reconstruction of original layout/tables, no OCR,
+  and no bypass of marked Arabic, image, form or layer guards. Blank pages
+  do not become invented text; original pagination is not preserved.
+- TESTS: nine new cases for exact text, repeated records and ordering,
+  shared rejection paths, readback mismatch and paragraph limits.
+  Independent local PDF fixture smoke PASS (4 pages with blank page 3,
+  exact repeated records and 12001-character extraction fixture).
+  Exact repository tests and actual pilot rendering NOT_RUN locally.
+- Existing service remains AI-required and unchanged in price, activation
+  and public input schema. Pilot is not registered or customer-facing;
+  hosted qualification and representative Arabic text-layer review required.
+  No new dependencies, merge, live provider calls or deployment.
+
 ## V6 integration correction and V5 incorporation — 2026-12-04
 
 - #250 initial CI 47215798201: browser job PASS; existing verification
