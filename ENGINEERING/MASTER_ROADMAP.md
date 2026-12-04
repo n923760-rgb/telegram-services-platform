@@ -322,9 +322,9 @@
 
 - FACT: The isolated OpenCode sweep on `9c82c8a` continued after four CV cases
   left uncertain provider holds. Each hold still needs reconciliation.
-- CHANGE: Stop the selected sweep after the first case with an uncertain hold.
-  Retain the attempted case and its accounting evidence, and count remaining
-  selected cases as `not_run`. Finish the existing report and wallet checks.
+- CHANGE: After the first case with an uncertain hold, continue provider-free
+  cases and count unattempted AI cases as `not_run`. Retain the attempted case
+  and its accounting evidence. Finish the existing report and wallet checks.
 - SCOPE: Isolated acceptance only. The worker, customer flows, retry limits
   and provider accounting are outside this change. Live retest is pending.
 

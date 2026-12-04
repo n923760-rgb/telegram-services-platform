@@ -144,8 +144,9 @@ def test_selected_case_subset_is_explicit_complete_and_canonical():
 
 
 @pytest.mark.parametrize("hold_status", ["settled", "uncertain"])
-async def test_batch_stops_before_next_case_only_on_uncertain_hold(tmp_path, hold_status):
-    templates = acceptance.selected_cases(cases(acceptance.ASSETS), ["cv_ar", "cv_en"])
+async def test_uncertain_hold_skips_remaining_ai_cases_but_runs_native(tmp_path, hold_status):
+    by_name = {case.name: case for case in cases(acceptance.ASSETS)}
+    templates = [by_name[name] for name in ("cv_ar", "cv_en", "text_pdf_direct")]
     attempted = []
 
     async def run(case):
@@ -164,14 +165,17 @@ async def test_batch_stops_before_next_case_only_on_uncertain_hold(tmp_path, hol
     report = json.loads(path.read_text())
     assert report["cases"][0]["holds"] == [{"status": hold_status, "reserved_sar": "0.02"}]
     assert [row["case"] for row in report["cases"]] == attempted
+    assert report["cases"][-1]["case"] == "text_pdf_direct"
+    assert report["cases"][-1]["status"] == "PASS"
     service = next(
         row for row in report["service_readiness"]["services"] if row["service"] == "cv_formatting"
     )
     if hold_status == "uncertain":
-        assert attempted == ["cv_ar"] and "cv_en" in service["not_run_cases"]
+        assert attempted == ["cv_ar", "text_pdf_direct"] and "cv_en" in service["not_run_cases"]
         assert report["stop"] == {"reason": "uncertain_provider_cost", "case": "cv_ar"}
     else:
-        assert attempted == ["cv_ar", "cv_en"] and "cv_en" in service["passed_cases"]
+        assert attempted == ["cv_ar", "cv_en", "text_pdf_direct"]
+        assert "cv_en" in service["passed_cases"]
         assert report["stop"] is None
 
 

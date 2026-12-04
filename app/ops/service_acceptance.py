@@ -647,6 +647,8 @@ async def run_case(case, adapter, backend, output):
 async def record_cases(templates, path, report, run):
     for template in templates:
         try:
+            if report["stop"] and registry.types[template.slug].needs_ai(template.inputs):
+                continue
             row = await run(template)
         except Exception as exc:
             row = {
@@ -656,15 +658,15 @@ async def record_cases(templates, path, report, run):
                 "error": exc.key if isinstance(exc, ServiceError) else "acceptance_runtime_failed",
             }
         report["cases"].append(row)
-        if any(hold["status"] == "uncertain" for hold in row.get("holds", ())):
+        if report["stop"] is None and any(
+            hold["status"] == "uncertain" for hold in row.get("holds", ())
+        ):
             report["stop"] = {"reason": "uncertain_provider_cost", "case": template.name}
         save_report(path, report)
         console = {key: row.get(key) for key in ("case", "status", "error", "provider_calls")}
         if row["status"] == "FAIL" and row.get("diagnostics"):
             console["diagnostics"] = row["diagnostics"]
         print(json.dumps(console), flush=True)
-        if report["stop"]:
-            break
 
 
 async def execute(case_names=None, *, native_only=False):

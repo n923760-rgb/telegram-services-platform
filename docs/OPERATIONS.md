@@ -137,10 +137,11 @@ reserves at most SAR 5 in cumulative conservative call bounds and permits at mos
 exceed a calculated reservation; actual reported usage is preserved and blocks
 further AI. Transient failures are not autonomously retried by the worker; unknown
 exposure remains held. Production's old unknown holds are not touched.
-The isolated sweep stops after the first case with an uncertain provider hold.
-The report records the triggering case in `stop`, counts the unattempted selected
-cases in `not_run`, and retains the hold for reconciliation. A completed case
-with a settled provider cost can fail validation without stopping the sweep.
+After the first case with an uncertain provider hold, the isolated sweep skips
+remaining AI cases and continues provider-free cases. The report records the
+triggering case in `stop`, counts the skipped selected cases in `not_run`, and
+retains the hold for reconciliation. A case with a settled provider cost can
+fail validation without stopping the sweep.
 
 The wrapper prints a private backup directory, separate DB name and results ZIP;
 review report.json and the files individually. Exit 1 can mean REVIEW_REQUIRED,
