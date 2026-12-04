@@ -64,5 +64,7 @@ def repair_input(schema, source, candidate, error):
     data = {"source": source, "validation_categories": validation_categories(schema, error)}
     if len(candidate) <= MAX_REPAIR_CANDIDATE:
         data["invalid_candidate"] = candidate
-    # Escapes also safely represent malformed Unicode from a rejected candidate.
-    return json.dumps(data, ensure_ascii=True)
+    # Keep ordinary Arabic/Unicode readable while escaping isolated surrogates
+    # from malformed candidates. The decoded JSON contract stays unchanged.
+    compact = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return compact.encode("utf-8", errors="backslashreplace").decode("utf-8")
