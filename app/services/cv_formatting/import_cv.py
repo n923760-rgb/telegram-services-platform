@@ -5,6 +5,7 @@ from io import BytesIO
 from typing import Literal
 
 from pydantic import Field, ValidationError, model_validator
+from pydantic_core import PydanticCustomError
 from pypdf import PdfReader
 
 from app.builders.schema import StrictModel
@@ -14,7 +15,12 @@ from app.files.pdf_forms import has_form_declaration, has_widget
 from app.files.pdf_layers import has_layer_declaration
 from app.files.pdf_text import extract_page_text
 from app.services.base import ServiceError
-from app.services.cv_formatting.schema import ImportedInputs
+from app.services.cv_formatting.schema import (
+    CV_NAME_LIMIT,
+    SPLIT_CV_SEGMENT_LIMIT,
+    SPLIT_CV_TEXT_LIMIT,
+    ImportedInputs,
+)
 from app.services.documents import DocumentInputs
 
 IMPORT = """Classify every CV source line using one label per line, in its original order.
@@ -67,7 +73,11 @@ class EditRequest(StrictModel):
     @model_validator(mode="after")
     def one_source(self):
         if self.mode == "edit_text" and self.source_text is not None and self.source_pdf is None:
-            source_lines(self.source_text)
+            lines = source_lines(self.source_text)
+            if self.language == "bilingual_split" and split_source_too_long(lines):
+                raise PydanticCustomError(
+                    "cv_split_source_too_long", "CV source exceeds split limits"
+                )
         elif self.mode != "edit_pdf" or self.source_pdf is None or self.source_text is not None:
             raise ValueError("choose one CV source")
         return self
@@ -76,7 +86,12 @@ class EditRequest(StrictModel):
     def parse(cls, inputs):
         try:
             return cls.model_validate({k: v for k, v in inputs.items() if not k.startswith("__")})
-        except ValidationError:
+        except ValidationError as error:
+            if any(
+                item["type"] == "cv_split_source_too_long"
+                for item in error.errors(include_input=False, include_context=False)
+            ):
+                raise ServiceError("cv_split_source_too_long") from None
             raise ServiceError("input_invalid") from None
 
 
@@ -89,6 +104,16 @@ def source_lines(text):
     if not 2 <= len(lines) <= 160 or len(text) > 9000:
         raise ValueError("CV source size")
     return lines
+
+
+def split_source_too_long(lines):
+    # Classification assigns one line to the name. Reserve the greatest
+    # possible name length to reject only sources that cannot fit any valid split.
+    longest_name = max((len(line) for line in lines if len(line) <= CV_NAME_LIMIT), default=0)
+    return (
+        len(lines) - 1 > SPLIT_CV_SEGMENT_LIMIT
+        or sum(map(len, lines)) - longest_name > SPLIT_CV_TEXT_LIMIT
+    )
 
 
 def pdf_lines(data):
@@ -120,6 +145,12 @@ async def import_cv(runtime, request):
         if request.mode == "edit_text"
         else pdf_lines(runtime.storage.read(request.source_pdf))
     )
+    if (
+        request.mode == "edit_pdf"
+        and request.language == "bilingual_split"
+        and split_source_too_long(lines)
+    ):
+        raise ServiceError("cv_split_source_too_long")
 
     class Classification(StrictModel):
         fields: list[ImportField] = Field(min_length=len(lines), max_length=len(lines))

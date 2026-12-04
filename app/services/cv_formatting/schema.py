@@ -24,6 +24,9 @@ from app.services.text_editing.schema import CONTACT_TOKEN
 from app.services.translation import NUMERIC_TOKEN
 
 Text = Annotated[str, StringConstraints(strip_whitespace=False)]
+CV_NAME_LIMIT = 120
+SPLIT_CV_SEGMENT_LIMIT = 22
+SPLIT_CV_TEXT_LIMIT = 2000
 
 
 class CvContent(StrictModel):
@@ -35,7 +38,7 @@ class CvContent(StrictModel):
     research: Text | None = Field(default=None, min_length=1, max_length=2000)
     publications: Text | None = Field(default=None, min_length=1, max_length=2000)
     certifications: Text | None = Field(default=None, min_length=1, max_length=2000)
-    full_name: str = Field(min_length=1, max_length=120)
+    full_name: str = Field(min_length=1, max_length=CV_NAME_LIMIT)
     contact: Text = Field(min_length=1, max_length=500)
     summary: Text | None = Field(default=None, min_length=1, max_length=1000)
     experience: Text | None = Field(default=None, min_length=1, max_length=4000)
@@ -202,8 +205,9 @@ class Inputs(CvContent):
         if len(self.segments()) > 160:
             raise ValueError("CV source segment limit")
         if self.language == "bilingual_split" and (
-            len(self.segments()) > 22
-            or sum(len(segment["text"]) for segment in self.segments().values()) > 2000
+            len(self.segments()) > SPLIT_CV_SEGMENT_LIMIT
+            or sum(len(segment["text"]) for segment in self.segments().values())
+            > SPLIT_CV_TEXT_LIMIT
         ):
             raise ValueError("split CV source limit")
         return self
@@ -242,7 +246,7 @@ class ProfileSummary(StrictModel):
 
 class CvBody(StrictModel):
     language: Literal["ar", "en"]
-    full_name: str = Field(min_length=1, max_length=120)
+    full_name: str = Field(min_length=1, max_length=CV_NAME_LIMIT)
     segments: list[RevisedSegment] = Field(min_length=1, max_length=160)
     summary: ProfileSummary | None = None
 
