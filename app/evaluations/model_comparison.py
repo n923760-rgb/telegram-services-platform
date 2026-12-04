@@ -16,6 +16,8 @@ class Trial:
     candidate: dict
     cost_sar: Decimal
     provider_calls: int
+    elapsed_ms: int | None = None
+    failed_calls: int | None = None
 
 
 @dataclass(frozen=True)
@@ -53,6 +55,17 @@ def assess(batch: ModelTrial, *, case_budget_sar: Decimal) -> dict:
             or trial.cost_sar <= 0
             or type(trial.provider_calls) is not int
             or not 1 <= trial.provider_calls <= 5
+            or (
+                trial.elapsed_ms is not None
+                and (type(trial.elapsed_ms) is not int or not 1 <= trial.elapsed_ms <= 3600000)
+            )
+            or (
+                trial.failed_calls is not None
+                and (
+                    type(trial.failed_calls) is not int
+                    or not 0 <= trial.failed_calls <= trial.provider_calls
+                )
+            )
         ):
             raise ValueError("invalid archived trial")
         score = evaluate_plan(case, trial.candidate)
@@ -64,6 +77,8 @@ def assess(batch: ModelTrial, *, case_budget_sar: Decimal) -> dict:
                 "within_budget": within_budget,
                 "cost_sar": str(trial.cost_sar),
                 "provider_calls": trial.provider_calls,
+                "elapsed_ms": trial.elapsed_ms,
+                "failed_calls": trial.failed_calls,
             }
         )
         total += trial.cost_sar
@@ -97,4 +112,70 @@ def compare(baseline: ModelTrial, alternative: ModelTrial, *, case_budget_sar: D
             original["fixture_passed"] and candidate["fixture_passed"] and difference > 0
         ),
         "production_qualified": False,
+    }
+
+
+def compare_operational(
+    baseline: ModelTrial, alternative: ModelTrial, *, case_budget_sar: Decimal
+) -> dict:
+    """Compare paired archive metrics, not live timings or verified billing.
+
+    The stricter operational review is separate from the existing fixture
+    recommendation. Missing measurements never count as zero or a pass.
+    """
+    report = compare(baseline, alternative, case_budget_sar=case_budget_sar)
+    cases = []
+    incomplete = False
+    regression = False
+    for original, candidate in zip(
+        report["baseline"]["cases"], report["alternative"]["cases"], strict=True
+    ):
+        codes = []
+        if not candidate["fixture_passed"]:
+            codes.append("fixture_quality")
+        if not candidate["within_budget"]:
+            codes.append("case_budget")
+        if Decimal(candidate["cost_sar"]) > Decimal(original["cost_sar"]):
+            codes.append("cost_increase")
+        if candidate["provider_calls"] > original["provider_calls"]:
+            codes.append("call_increase")
+        missing = []
+        for metric in ("elapsed_ms", "failed_calls"):
+            if original[metric] is None or candidate[metric] is None:
+                missing.append(metric)
+            elif candidate[metric] > original[metric]:
+                codes.append(metric + "_increase")
+        incomplete |= bool(missing)
+        regression |= bool(codes)
+        cases.append(
+            {
+                "case": original["case"],
+                "cost_difference_sar": str(
+                    Decimal(original["cost_sar"]) - Decimal(candidate["cost_sar"])
+                ),
+                "call_difference": original["provider_calls"] - candidate["provider_calls"],
+                "elapsed_difference_ms": (
+                    original["elapsed_ms"] - candidate["elapsed_ms"]
+                    if "elapsed_ms" not in missing
+                    else None
+                ),
+                "failed_call_difference": (
+                    original["failed_calls"] - candidate["failed_calls"]
+                    if "failed_calls" not in missing
+                    else None
+                ),
+                "regressions": codes,
+                "missing_metrics": missing,
+            }
+        )
+    status = "FAIL" if regression else "NOT_RUN" if incomplete else "PASS"
+    return {
+        **report,
+        "operational_review": status,
+        "operational_cases": cases,
+        "candidate_for_operational_review": (
+            status == "PASS" and report["candidate_for_further_review"]
+        ),
+        "timing_evidence_verified": False,
+        "failure_evidence_verified": False,
     }
