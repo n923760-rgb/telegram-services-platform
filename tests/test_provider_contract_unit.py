@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from app.core.settings import Config
 from app.providers.ai.openai_compatible import OpenAICompatible
+from app.services.base import ServiceError
 
 
 def configuration(url, field="auto"):
@@ -110,3 +111,54 @@ async def test_excess_reported_usage_is_not_clamped_or_hidden():
 def test_invalid_token_parameter_is_rejected():
     with pytest.raises(ValidationError):
         configuration("https://api.deepseek.com", "arbitrary_customer_key")
+
+
+@pytest.mark.parametrize("status", [400, 401, 402, 403, 429, 500, 503])
+async def test_http_failure_logs_only_status_and_preserves_error(status, caplog):
+    def transport(request):
+        return httpx.Response(status, text="private-provider-body")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+        provider = OpenAICompatible(client)
+        provider.cfg = configuration("https://api.deepseek.com")
+        with pytest.raises(ServiceError) as error:
+            await provider.extract_from_text({}, "private-source", "private-prompt")
+
+    assert error.value.key == "provider_failed"
+    assert error.value.transient == (status == 429 or status >= 500)
+    assert f"ai_provider_http_failure status={status}" in caplog.messages
+    for secret in (
+        "private-provider-body", "private-source", "private-prompt", "test-only-not-a-secret"
+    ):
+        assert secret not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("failure", "category"),
+    [
+        ("timeout", "timeout"),
+        ("connect", "http_transport"),
+        ("invalid_json", "response_processing"),
+    ],
+)
+async def test_transport_failure_diagnostics_are_redacted(failure, category, caplog):
+    def transport(request):
+        if failure == "timeout":
+            raise httpx.ReadTimeout("private-exception", request=request)
+        if failure == "connect":
+            raise httpx.ConnectError("private-exception", request=request)
+        return httpx.Response(200, text="private-response-not-json")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+        provider = OpenAICompatible(client)
+        provider.cfg = configuration("https://api.deepseek.com")
+        with pytest.raises(ServiceError) as error:
+            await provider.extract_from_text({}, "private-source", "private-prompt")
+
+    assert error.value.key == "provider_failed"
+    assert error.value.transient is True
+    assert f"ai_provider_transport_failure category={category}" in caplog.messages
+    for secret in (
+        "private-exception", "private-response-not-json", "private-source", "private-prompt"
+    ):
+        assert secret not in caplog.text
