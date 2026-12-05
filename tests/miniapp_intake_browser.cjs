@@ -58,9 +58,12 @@ async function scenario(status, detail) {
     assert(all(root).some(node => node.textContent === "Edit details"));
     assert.equal(all(root).find(node => node.id === "confirm-request").disabled, true);
     const notice = all(root).find(node => node.className === "availability").textContent;
-    assert.equal(notice, detail === "input_invalid"
-      ? "Check the field value or file type and size, then try again."
-      : "The draft or service terms changed. Refresh it or continue in bot chat.");
+    const expected = {
+      input_invalid: "Check the field value or file type and size, then try again.",
+      cv_split_source_too_long: "The source is too long for a one-page CV in two columns. Shorten the text or choose separate pages for the two languages.",
+      stale_button: "The draft or service terms changed. Refresh it or continue in bot chat.",
+    };
+    assert.equal(notice, expected[detail]);
   } else {
     assert.equal(checkbox.disabled, true);
     assert(!all(root).some(node => node.textContent === "Edit details"));
@@ -71,6 +74,7 @@ async function scenario(status, detail) {
 }
 (async () => {
   await scenario(409, "input_invalid");
+  await scenario(409, "cv_split_source_too_long");
   await scenario(409, "stale_button");
   await scenario(503, "input_retry");
   console.log("Intake rejection correction and uncertain retry: PASS");

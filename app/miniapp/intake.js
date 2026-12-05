@@ -33,6 +33,8 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       fallback: "ارجع للمحادثة وأرسل /resume لاستكمال المسودة.",
       failure: "تعذر حفظ التعديل. يمكنك إعادة المحاولة بنفس العملية.",
       invalid: "راجع قيمة الحقل أو نوع الملف وحجمه، ثم حاول مجددًا.",
+      splitCvTooLong:
+        "المحتوى أطول من الحد المسموح للسيرة بعمودين في صفحة واحدة. اختصر النص أو اختر النسخة الثنائية بصفحات منفصلة.",
       expired: "أعد فتح التطبيق من قائمة البوت للمتابعة.",
       denied:
         "تعذر الوصول للحساب. افتح محادثة البوت وأرسل /start، أو تواصل مع الدعم.",
@@ -79,6 +81,8 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       fallback: "Return to chat and send /resume to continue the draft.",
       failure: "Could not save the change. You can retry the same operation.",
       invalid: "Check the field value or file type and size, then try again.",
+      splitCvTooLong:
+        "The source is too long for a one-page CV in two columns. Shorten the text or choose separate pages for the two languages.",
       expired: "Reopen the app from the bot menu to continue.",
       denied:
         "Cannot access this account. Open bot chat and send /start, or contact support.",
@@ -425,6 +429,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
           error =
             {
               input_invalid: "invalid",
+              cv_split_source_too_long: "splitCvTooLong",
               insufficient: "funds",
               concurrent_limit: "concurrent",
               provider_config: "paused",

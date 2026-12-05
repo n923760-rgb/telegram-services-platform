@@ -27,6 +27,16 @@ Text = Annotated[str, StringConstraints(strip_whitespace=False)]
 CV_NAME_LIMIT = 120
 SPLIT_CV_SEGMENT_LIMIT = 22
 SPLIT_CV_TEXT_LIMIT = 2000
+SPLIT_CV_SOURCE_ERROR = "cv_split_source_too_long"
+
+
+def cv_input_error(error: ValidationError):
+    if any(
+        item["type"] == SPLIT_CV_SOURCE_ERROR
+        for item in error.errors(include_input=False, include_context=False)
+    ):
+        return ServiceError(SPLIT_CV_SOURCE_ERROR)
+    return ServiceError("input_invalid")
 
 
 class CvContent(StrictModel):
@@ -101,8 +111,8 @@ class CvContent(StrictModel):
             return cls.model_validate(
                 {key: value for key, value in inputs.items() if not key.startswith("__")}
             )
-        except ValidationError:
-            raise ServiceError("input_invalid") from None
+        except ValidationError as error:
+            raise cv_input_error(error) from None
 
     def ordered_names(self):
         orders = {
@@ -202,14 +212,14 @@ class Inputs(CvContent):
 
     @model_validator(mode="after")
     def total_lines(self):
-        if len(self.segments()) > 160:
+        segments = self.segments()
+        if len(segments) > 160:
             raise ValueError("CV source segment limit")
         if self.language == "bilingual_split" and (
-            len(self.segments()) > SPLIT_CV_SEGMENT_LIMIT
-            or sum(len(segment["text"]) for segment in self.segments().values())
-            > SPLIT_CV_TEXT_LIMIT
+            len(segments) > SPLIT_CV_SEGMENT_LIMIT
+            or sum(len(segment["text"]) for segment in segments.values()) > SPLIT_CV_TEXT_LIMIT
         ):
-            raise ValueError("split CV source limit")
+            raise PydanticCustomError(SPLIT_CV_SOURCE_ERROR, "CV source exceeds split limits")
         return self
 
 

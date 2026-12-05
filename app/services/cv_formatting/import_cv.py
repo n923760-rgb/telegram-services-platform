@@ -18,8 +18,10 @@ from app.services.base import ServiceError
 from app.services.cv_formatting.schema import (
     CV_NAME_LIMIT,
     SPLIT_CV_SEGMENT_LIMIT,
+    SPLIT_CV_SOURCE_ERROR,
     SPLIT_CV_TEXT_LIMIT,
     ImportedInputs,
+    cv_input_error,
 )
 from app.services.documents import DocumentInputs
 
@@ -75,9 +77,7 @@ class EditRequest(StrictModel):
         if self.mode == "edit_text" and self.source_text is not None and self.source_pdf is None:
             lines = source_lines(self.source_text)
             if self.language == "bilingual_split" and split_source_too_long(lines):
-                raise PydanticCustomError(
-                    "cv_split_source_too_long", "CV source exceeds split limits"
-                )
+                raise PydanticCustomError(SPLIT_CV_SOURCE_ERROR, "CV source exceeds split limits")
         elif self.mode != "edit_pdf" or self.source_pdf is None or self.source_text is not None:
             raise ValueError("choose one CV source")
         return self
@@ -87,12 +87,7 @@ class EditRequest(StrictModel):
         try:
             return cls.model_validate({k: v for k, v in inputs.items() if not k.startswith("__")})
         except ValidationError as error:
-            if any(
-                item["type"] == "cv_split_source_too_long"
-                for item in error.errors(include_input=False, include_context=False)
-            ):
-                raise ServiceError("cv_split_source_too_long") from None
-            raise ServiceError("input_invalid") from None
+            raise cv_input_error(error) from None
 
 
 def source_lines(text):
@@ -150,7 +145,7 @@ async def import_cv(runtime, request):
         and request.language == "bilingual_split"
         and split_source_too_long(lines)
     ):
-        raise ServiceError("cv_split_source_too_long")
+        raise ServiceError(SPLIT_CV_SOURCE_ERROR)
 
     class Classification(StrictModel):
         fields: list[ImportField] = Field(min_length=len(lines), max_length=len(lines))

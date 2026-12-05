@@ -268,6 +268,9 @@ async def test_oversized_split_import_does_not_contact_provider(tmp_path, monkey
     async with sessions.begin() as db:
         db.add(Setting(key="CIRCUIT_MIN_SAMPLES", value={"value": 1}))
     lines = ["Sam Example", *["Career note"] * 23]
+    created = inputs() | {"language": "bilingual_split", "experience": "\n".join(lines[1:])}
+    with pytest.raises(ServiceError, match="cv_split_source_too_long"):
+        await submit(1, "cv_formatting", created, price, "cv-split-create")
     request = {"language": "bilingual_split", "mode": "edit_text", "source_text": "\n".join(lines)}
     with pytest.raises(ServiceError, match="cv_split_source_too_long"):
         await submit(1, "cv_formatting", request, price, "cv-split-text")
