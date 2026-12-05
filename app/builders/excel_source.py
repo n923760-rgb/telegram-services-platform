@@ -1,6 +1,7 @@
 """Native source references stay inside each sortable record; raw source stays separate."""
 
 from copy import copy
+from datetime import datetime
 from decimal import Decimal
 from io import BytesIO
 
@@ -31,6 +32,116 @@ def _source_parts(line):
         start = split
 
 
+def _language_and_columns(table):
+    language = "ar" if is_rtl(" ".join([table.title, *table.columns])) else "en"
+    header = tr("excel_source_reference", language)
+    columns = [*table.columns]
+    while header.casefold() in {name.casefold() for name in columns}:
+        header += "_"
+    return language, [*columns, header]
+
+
+def _quote_format(quote, kind):
+    literal = quote[:-1] if kind == "percent" else quote
+    precision = max(0, -Decimal(literal).as_tuple().exponent)
+    return (
+        ("0" if kind == "percent" else "#,##0")
+        + ("." + "0" * precision if precision else "")
+        + ("%" if kind == "percent" else "")
+    )
+
+
+def _source_rows(lines):
+    rows = []
+    for i, line in enumerate(lines, 1):
+        parts = list(_source_parts(line))
+        for j, part in enumerate(parts, 1):
+            visible = (
+                INLINE_LTR.sub(lambda match: "\u2066" + match[0] + "\u2069", part)
+                if excel._reading_rtl(part)
+                else part
+            )
+            rows.append((f"L{i:03d}", f"{j}/{len(parts)}", part, visible))
+    return rows
+
+
+def _cell_matches(cell, expected, kind=None, quote=None):
+    if expected is None:
+        return cell.value is None and cell.data_type != "f"
+    if kind == "date":
+        return (
+            cell.data_type == "d"
+            and cell.value == datetime.fromisoformat(expected)
+            and cell.number_format == "yyyy-mm-dd"
+        )
+    if isinstance(expected, bool):
+        return cell.data_type == "b" and cell.value is expected
+    if type(expected) in (int, float):
+        return (
+            cell.data_type == "n"
+            and type(cell.value) in (int, float)
+            and Decimal(str(cell.value)) == Decimal(str(expected))
+            and (quote is None or cell.number_format == _quote_format(quote, kind))
+        )
+    return cell.data_type == "s" and cell.value == expected
+
+
+def _table_matches(sheet, name, headers, rows):
+    ref = f"A3:{get_column_letter(len(headers))}{rows + 3}"
+    return (
+        sheet.max_row == rows + 3
+        and sheet.max_column == len(headers)
+        and set(sheet.tables) == {name}
+        and sheet.tables[name].ref == ref
+        and [column.name for column in sheet.tables[name].tableColumns] == headers
+        and all(_cell_matches(sheet.cell(3, i), header) for i, header in enumerate(headers, 1))
+    )
+
+
+def inspect_source_workbook(content, table, lines, row_ids, quotes):
+    """Verify the generated editable workbook against the approved data and literal source."""
+    book = load_workbook(BytesIO(validate(content, "xlsx")))
+    try:
+        if book.sheetnames != ["Data", "Source"]:
+            return False
+        language, headers = _language_and_columns(table)
+        data, source = book["Data"], book["Source"]
+        if not _cell_matches(data["A1"], table.title) or not _table_matches(
+            data, "Records", headers, len(table.rows)
+        ):
+            return False
+        for r, (row, row_id, row_quotes) in enumerate(
+            zip(table.rows, row_ids, quotes, strict=True), 4
+        ):
+            if not _cell_matches(data.cell(r, len(headers)), f"L{row_id:03d}"):
+                return False
+            for c, (value, quote) in enumerate(zip(row, row_quotes, strict=True), 1):
+                kind = table.column_formats[c - 1].kind if table.column_formats else "number"
+                if not _cell_matches(data.cell(r, c), value, kind, quote):
+                    return False
+        source_rows = _source_rows(lines)
+        mixed = any(raw != visible for _, _, raw, visible in source_rows)
+        source_headers = [
+            tr("excel_source_reference", language),
+            tr("excel_source_part", language),
+            tr("excel_source_text", language),
+        ] + ([tr("excel_source_display_text", language)] if mixed else [])
+        if not _table_matches(source, "SourceLines", source_headers, len(source_rows)):
+            return False
+        for r, row in enumerate(source_rows, 4):
+            for c, value in enumerate(row if mixed else row[:3], 1):
+                if not _cell_matches(source.cell(r, c), value):
+                    return False
+        return not any(
+            cell.data_type == "f" or cell.hyperlink
+            for sheet in book
+            for row in sheet
+            for cell in row
+        )
+    finally:
+        book.close()
+
+
 def build(table, lines, row_ids, quotes):
     if not 1 <= len(lines) <= 200 or any(len(line) > 4000 for line in lines):
         raise ValueError("source line limits")
@@ -38,16 +149,12 @@ def build(table, lines, row_ids, quotes):
         raise ValueError("source row limits")
     if row_ids != sorted(set(row_ids)) or any(not 1 <= i <= len(lines) for i in row_ids):
         raise ValueError("source row IDs")
-    language = "ar" if is_rtl(" ".join([table.title, *table.columns])) else "en"
-    header = tr("excel_source_reference", language)
-    columns = [*table.columns]
-    while header.casefold() in {name.casefold() for name in columns}:
-        header += "_"
+    language, columns = _language_and_columns(table)
     formats = [fmt.model_dump() for fmt in table.column_formats]
     augmented = Table.model_validate(
         {
             "title": table.title,
-            "columns": [*columns, header],
+            "columns": columns,
             "rows": [row + [f"L{i:03d}"] for row, i in zip(table.rows, row_ids, strict=True)],
             "column_formats": formats + [{"kind": "text"}] if formats else [],
         }
@@ -78,30 +185,13 @@ def build(table, lines, row_ids, quotes):
                 cell.data_type = "s"
             if quote is None or type(cell.value) not in (int, float):
                 continue
-            literal = quote[:-1] if kind == "percent" else quote
-            precision = max(0, -Decimal(literal).as_tuple().exponent)
-            cell.number_format = (
-                ("0" if kind == "percent" else "#,##0")
-                + ("." + "0" * precision if precision else "")
-                + ("%" if kind == "percent" else "")
-            )
+            cell.number_format = _quote_format(quote, kind)
             letter = get_column_letter(c)
             data.column_dimensions[letter].width = min(
                 60, max(data.column_dimensions[letter].width, excel._display_width(quote) + 2)
             )
     excel.configure_print(data)
-    source_rows = []
-    for i, line in enumerate(lines, 1):
-        parts = list(_source_parts(line))
-        for j, part in enumerate(parts, 1):
-            # Isolate LTR tokens in the presentation copy only. Keep the
-            # literal text in column C for copying and source verification.
-            visible = (
-                INLINE_LTR.sub(lambda match: "\u2066" + match[0] + "\u2069", part)
-                if excel._reading_rtl(part)
-                else part
-            )
-            source_rows.append((f"L{i:03d}", f"{j}/{len(parts)}", part, visible))
+    source_rows = _source_rows(lines)
     mixed = any(raw != visible for _, _, raw, visible in source_rows)
     last_column = "D" if mixed else "C"
     source = book.create_sheet("Source")
