@@ -962,6 +962,16 @@
   provider call limits and production remain unchanged. Next: baseline
   evaluations and typed design planning before adding new model capabilities.
 
+## CV import and draft correction — 2026-12-05
+
+- Recognize standalone section headings with either colon style and
+  optional spaces. Keep lines that carry career information.
+- Reject an imported name selection that contains a phone number, email
+  address or URL, or has no letters. Keep the existing classification
+  repair allowance and record a fixed, content-free diagnostic code.
+- Let Mini App users edit a draft after a confirmation conflict even
+  when its response body has no readable JSON error detail.
+
 ## Early size check for imported two-column CVs — 2026-12-05
 
 - Reject imported CV sources that exceed the one-page bilingual split

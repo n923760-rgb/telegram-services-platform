@@ -37,7 +37,12 @@ async function scenario(status, detail) {
     fetch: async (url, options) => {
       calls.push({ url, body: JSON.parse(options.body) });
       if (url.endsWith("/confirm"))
-        return { ok: false, status, json: async () => ({ detail }) };
+        return {
+          ok: false, status, json: async () => {
+            if (detail === null) throw new SyntaxError("non-JSON response");
+            return { detail };
+          },
+        };
       return { ok: true, json: async () => ({ draft }) };
     },
   };
@@ -63,7 +68,7 @@ async function scenario(status, detail) {
       cv_split_source_too_long: "The source is too long for a one-page CV in two columns. Shorten the text or choose separate pages for the two languages.",
       stale_button: "The draft or service terms changed. Refresh it or continue in bot chat.",
     };
-    assert.equal(notice, expected[detail]);
+    assert.equal(notice, Object.hasOwn(expected, detail) ? expected[detail] : expected.stale_button);
   } else {
     assert.equal(checkbox.disabled, true);
     assert(!all(root).some(node => node.textContent === "Edit details"));
@@ -76,6 +81,8 @@ async function scenario(status, detail) {
   await scenario(409, "input_invalid");
   await scenario(409, "cv_split_source_too_long");
   await scenario(409, "stale_button");
+  await scenario(409, null);
+  await scenario(409, "constructor");
   await scenario(503, "input_retry");
   console.log("Intake rejection correction and uncertain retry: PASS");
 })().catch(error => { console.error(error); process.exitCode = 1; });

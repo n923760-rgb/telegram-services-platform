@@ -7,6 +7,7 @@ import pytest
 from docx import Document
 from docx.oxml.ns import qn
 from PIL import Image
+from pydantic import ValidationError
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
@@ -14,7 +15,7 @@ from app.builders.word import build
 from app.providers.documents.rendering import WordFiles
 from app.providers.storage import LocalStorage, OwnedStorage
 from app.services.base import ServiceError
-from app.services.cv_formatting.import_cv import pdf_lines
+from app.services.cv_formatting.import_cv import EditRequest, import_cv, pdf_lines, source_lines
 from app.services.cv_formatting.service import CvFormatting
 from tests.cv_fixtures import inputs, planned
 from tests.word_pdf_fixtures import renderer
@@ -142,6 +143,37 @@ async def test_lossy_arabic_cv_is_rejected_even_after_portrait_before_provider(t
 def test_cv_with_selectable_text_and_portrait_remains_readable():
     lines = ["Sam Example", "Spreadsheet records 00123"]
     assert pdf_lines(cv_pdf(lines, portrait=True, replacement=lines[1])) == lines
+
+
+def test_cv_import_ignores_heading_punctuation_but_keeps_inline_content():
+    lines = ["سامي المثال", "المهارات ：", "Excel", "Education :", "Education: Diploma"]
+    assert source_lines("\n".join(lines)) == [lines[0], lines[2], lines[4]]
+    assert pdf_lines(cv_pdf(["Sam Example", "Skills :", "Excel"])) == ["Sam Example", "Excel"]
+
+
+@pytest.mark.parametrize(
+    "invalid_name", ["١", "sam@example.invalid", "Mobile 0500123456", "https://example.invalid"]
+)
+async def test_cv_import_rejects_page_numbers_and_contacts_as_names(invalid_name):
+    request = EditRequest.parse(
+        {
+            "language": "ar",
+            "mode": "edit_text",
+            "source_text": f"{invalid_name}\nسامي المثال\nExcel",
+        }
+    )
+
+    async def extract(schema, _source, _prompt):
+        wrong = {"fields": ["full_name", "additional", "skills"]}
+        with pytest.raises(ValidationError) as error:
+            schema.model_validate(wrong)
+        assert error.value.errors()[0]["type"] == "cv_import_name"
+        corrected = schema.model_validate({"fields": ["additional", "full_name", "skills"]})
+        assert corrected.as_inputs().full_name == "سامي المثال"
+        return SimpleNamespace(model_dump=lambda: wrong)
+
+    with pytest.raises(ServiceError, match="provider_invalid"):
+        await import_cv(SimpleNamespace(ai=SimpleNamespace(extract=extract)), request)
 
 
 @pytest.mark.parametrize("mode", ["edit_text", "edit_pdf"])

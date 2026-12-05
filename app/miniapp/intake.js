@@ -421,22 +421,23 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
                     : "failure";
         if (response.status < 500) retry = null;
         if (confirming && response.status === 409) {
-          const detail = (await response.json()).detail;
           // A definitive rejection permits correction; uncertain failures retain
           // the original confirmation operation for receipt recovery.
           confirmAttempted = false;
           agreed = false;
-          error =
-            {
-              input_invalid: "invalid",
-              cv_split_source_too_long: "splitCvTooLong",
-              insufficient: "funds",
-              concurrent_limit: "concurrent",
-              provider_config: "paused",
-              service_ai_unavailable: "paused",
-              cost_cap: "paused",
-              user_cost_cap: "paused",
-            }[detail] || "conflict";
+          const detail = (await response.json().catch(() => null))?.detail;
+          const rejection = {
+            input_invalid: "invalid",
+            cv_split_source_too_long: "splitCvTooLong",
+            insufficient: "funds",
+            concurrent_limit: "concurrent",
+            provider_config: "paused",
+            service_ai_unavailable: "paused",
+            cost_cap: "paused",
+            user_cost_cap: "paused",
+          };
+          if (typeof detail === "string" && Object.hasOwn(rejection, detail))
+            error = rejection[detail];
         }
         return;
       }
