@@ -242,3 +242,14 @@ def test_literal_pdf_word_refuses_corrupt_serialized_package(monkeypatch):
     )
     with pytest.raises(ServiceError, match="pdf_text_unreadable"):
         convert_literal(pdf_bytes("Order 00123"))
+
+
+async def test_ai_pdf_word_rejects_corrupt_output_before_storage(tmp_path, monkeypatch):
+    service, artifact, store, ai = configured_service(tmp_path, pdf_bytes())
+    monkeypatch.setattr(
+        "app.services.pdf_to_word.service.word.build", lambda *args, **kwargs: b"invalid docx"
+    )
+    with pytest.raises(ServiceError, match="pdf_text_unreadable"):
+        await service.run({"pdf": artifact.key})
+    ai.extract.assert_awaited_once()
+    assert store.storage.usage(1)[1] == 1
