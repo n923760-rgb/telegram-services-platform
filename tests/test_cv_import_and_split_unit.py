@@ -144,6 +144,38 @@ def test_cv_with_selectable_text_and_portrait_remains_readable():
     assert pdf_lines(cv_pdf(lines, portrait=True, replacement=lines[1])) == lines
 
 
+@pytest.mark.parametrize("mode", ["edit_text", "edit_pdf"])
+@pytest.mark.parametrize("entries", [["Career note"] * 23, ["x" * 100] * 22])
+async def test_impossible_split_fails_before_classification(mode, entries, tmp_path):
+    storage = OwnedStorage(LocalStorage(tmp_path), 1)
+    lines = ["Sam Example", *entries]
+    request = {"language": "bilingual_split", "mode": mode}
+    if mode == "edit_text":
+        request["source_text"] = "\n".join(lines)
+        with pytest.raises(ServiceError, match="cv_split_source_too_long"):
+            CvFormatting.needs_ai(request)
+        assert CvFormatting.needs_ai(request | {"language": "bilingual"})
+    else:
+        artifact = storage.save("input.pdf", cv_pdf(lines), "application/pdf")
+        request["source_pdf"] = artifact.key
+
+    async def unexpected(*args):
+        pytest.fail("oversized split input must not reach AI")
+
+    service = CvFormatting()
+    service.runtime = SimpleNamespace(ai=SimpleNamespace(extract=unexpected), storage=storage)
+    with pytest.raises(ServiceError, match="cv_split_source_too_long"):
+        await service.run(request)
+
+
+def test_split_text_allows_exact_limits_excluding_the_name():
+    # Twenty-two content lines totaling exactly 2000 characters.
+    lines = ["Sam Example", *(["a" * 90] * 21), "b" * 110]
+    assert CvFormatting.needs_ai(
+        {"language": "bilingual_split", "mode": "edit_text", "source_text": "\n".join(lines)}
+    )
+
+
 async def test_split_cv_uses_editable_columns_and_one_rendered_page():
     source = inputs("ar") | {"language": "bilingual_split"}
     doc = planned(source)

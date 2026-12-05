@@ -50,6 +50,7 @@ async def evaluate(slug, notifier=None):
                                     "pdf_text_unreadable",
                                     "pdf_text_too_long",
                                     "cv_source_unreadable",
+                                    "cv_split_source_too_long",
                                     "pdf_tools_form",
                                     "pdf_tools_layers",
                                     "pdf_tools_limit",

@@ -261,3 +261,35 @@ async def test_lossy_pdf_rejection_releases_credit_without_counting_as_outage(
         assert (funds.available, funds.reserved) == (1000, 0)
     assert provider.calls == 0 and not delivery.files
     assert delivery.errors == [(1, oid, "cv_source_unreadable")]
+
+
+async def test_oversized_split_import_does_not_contact_provider(tmp_path, monkeypatch):
+    storage, delivery, price, provider = await prepare(tmp_path, monkeypatch, responses=[])
+    async with sessions.begin() as db:
+        db.add(Setting(key="CIRCUIT_MIN_SAMPLES", value={"value": 1}))
+    lines = ["Sam Example", *["Career note"] * 23]
+    created = inputs() | {"language": "bilingual_split", "experience": "\n".join(lines[1:])}
+    with pytest.raises(ServiceError, match="cv_split_source_too_long"):
+        await submit(1, "cv_formatting", created, price, "cv-split-create")
+    request = {"language": "bilingual_split", "mode": "edit_text", "source_text": "\n".join(lines)}
+    with pytest.raises(ServiceError, match="cv_split_source_too_long"):
+        await submit(1, "cv_formatting", request, price, "cv-split-text")
+    source = storage.save(1, "source.pdf", cv_pdf(lines), "application/pdf")
+    oid = await submit(
+        1,
+        "cv_formatting",
+        {"language": "bilingual_split", "mode": "edit_pdf", "source_pdf": source.key},
+        price,
+        "cv-split-pdf",
+    )
+    ctx = {"delivery": delivery}
+    await execute_job(ctx, str(await job_for(oid)))
+    await deliver_failures(ctx)
+    async with sessions() as db:
+        assert (await db.get(Service, "cv_formatting")).enabled
+        assert await db.scalar(select(func.count(Order.id))) == 1
+        assert await db.scalar(select(func.count(CostHold.id))) == 0
+        funds = await balance(db, 1)
+        assert (funds.available, funds.reserved) == (1000, 0)
+    assert provider.calls == 0 and not delivery.files
+    assert delivery.errors == [(1, oid, "cv_split_source_too_long")]

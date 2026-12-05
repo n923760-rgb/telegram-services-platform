@@ -238,6 +238,7 @@
   "cv_source_text_review": "Original CV text",
   "cv_source_unreadable": "The CV text could not be read. Try a text-selectable PDF or paste the text directly.",
   "cv_split_too_long": "The CV is too long for one page in two columns. Shorten it or use separate pages for the two languages.",
+  "cv_split_source_too_long": "The source is too long for a one-page CV in two columns. Shorten the text or choose separate pages for the two languages.",
   "cv_preview_split": "One-page bilingual CV with two columns. For automated recruitment forms, use a single-column Arabic or English CV.",
   "cv_full_name": "Enter the name to display at the top, on one line.",
   "cv_contact": "Enter contact details to display: phone, email, city or professional link. Do not include a national ID or full home address.",

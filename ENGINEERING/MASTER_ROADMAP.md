@@ -962,6 +962,16 @@
   provider call limits and production remain unchanged. Next: baseline
   evaluations and typed design planning before adding new model capabilities.
 
+## Early size check for imported two-column CVs — 2026-12-05
+
+- Reject imported CV sources that exceed the one-page bilingual split
+  limits even after accounting for the candidate's name.
+- Check pasted text at intake and PDF text after extraction. Give the
+  customer the separate-pages option before any provider classification call.
+- Use the same guidance for the creation form and show it in Mini App
+  confirmation, where the user can edit the draft before a credit hold.
+- Keep the final render check for drafts that pass the input limits.
+
 ## Numeric fidelity in the imported CV PDF companion — 2026-12-05
 
 - The approved Word checker detected numeric changes, while the companion
