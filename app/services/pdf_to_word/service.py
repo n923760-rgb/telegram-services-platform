@@ -1,6 +1,7 @@
 from decimal import Decimal
 from io import BytesIO
 
+from docx import Document as OpenWord
 from pydantic import ValidationError
 from pypdf import PdfReader
 
@@ -52,6 +53,10 @@ class PdfToWord(BaseService):
             opening_title(plan.document, source_text),
             include_title=include_conversion_title(plan.document, source_text),
         )
+        try:
+            OpenWord(BytesIO(content))
+        except Exception:
+            raise ServiceError("pdf_text_unreadable") from None
         artifact = self.runtime.storage.save(
             "result.docx",
             content,
