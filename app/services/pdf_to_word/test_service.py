@@ -253,3 +253,73 @@ async def test_ai_pdf_word_rejects_corrupt_output_before_storage(tmp_path, monke
         await service.run({"pdf": artifact.key})
     ai.extract.assert_awaited_once()
     assert store.storage.usage(1)[1] == 1
+
+
+@pytest.mark.parametrize("mutation", ["missing", "negation", "extra"])
+async def test_ai_pdf_word_rejects_changed_native_paragraph(tmp_path, monkeypatch, mutation):
+    from app.builders import word
+
+    source = "Order 00123 is not approved."
+    service, artifact, store, ai = configured_service(tmp_path, pdf_bytes(source))
+    ai.extract.return_value = WordPlan.model_validate(
+        {"document": {"title": "Order", "sections": [{"paragraphs": [source]}]}}
+    )
+    build = word.build
+
+    def changed(*args, **kwargs):
+        document = Document(BytesIO(build(*args, **kwargs)))
+        paragraph = document.paragraphs[-1]
+        if mutation == "missing":
+            paragraph._p.getparent().remove(paragraph._p)
+        elif mutation == "negation":
+            paragraph.text = source.replace("not approved", "approved")
+        else:
+            document.add_paragraph("Invented information")
+        output = BytesIO()
+        document.save(output)
+        return output.getvalue()
+
+    monkeypatch.setattr(word, "build", changed)
+    with pytest.raises(ServiceError, match="pdf_text_unreadable"):
+        await service.run({"pdf": artifact.key})
+    ai.extract.assert_awaited_once()
+    assert store.storage.usage(1)[1] == 1
+
+
+async def test_ai_pdf_word_rejects_swapped_native_table_cells(tmp_path, monkeypatch):
+    from app.builders import word
+    from app.ops.acceptance_cases import source_pdf
+
+    service, artifact, store, ai = configured_service(tmp_path, source_pdf())
+    ai.extract.return_value = WordPlan.model_validate(
+        {
+            "document": {
+                "title": "ID Amount Note",
+                "sections": [
+                    {
+                        "tables": [
+                            {
+                                "columns": ["ID", "Amount", "Note"],
+                                "rows": [["00123", "125.50", "Example"], ["00017", "0", "Pending"]],
+                            }
+                        ]
+                    }
+                ],
+            }
+        }
+    )
+    build = word.build
+
+    def changed(*args, **kwargs):
+        document = Document(BytesIO(build(*args, **kwargs)))
+        first, second = document.tables[0].cell(1, 1), document.tables[0].cell(2, 1)
+        first.text, second.text = second.text, first.text
+        output = BytesIO()
+        document.save(output)
+        return output.getvalue()
+
+    monkeypatch.setattr(word, "build", changed)
+    with pytest.raises(ServiceError, match="pdf_text_unreadable"):
+        await service.run({"pdf": artifact.key})
+    ai.extract.assert_awaited_once()
+    assert store.storage.usage(1)[1] == 1

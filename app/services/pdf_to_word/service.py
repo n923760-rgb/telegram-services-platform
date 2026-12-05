@@ -1,11 +1,11 @@
 from decimal import Decimal
 from io import BytesIO
 
-from docx import Document as OpenWord
 from pydantic import ValidationError
 from pypdf import PdfReader
 
 from app.builders import word
+from app.builders.word_content import inspect_word_content
 from app.core.i18n import tr, translations
 from app.services.base import BaseService, InputField, InputSchema, Result, ServiceError
 from app.services.pdf_to_word.layout import include_conversion_title, opening_title
@@ -49,12 +49,12 @@ class PdfToWord(BaseService):
             plan = schema.model_validate(plan.model_dump(mode="json"))
         except (ValidationError, ValueError):
             raise ServiceError("provider_invalid") from None
-        content = word.build(
-            opening_title(plan.document, source_text),
-            include_title=include_conversion_title(plan.document, source_text),
-        )
+        document = opening_title(plan.document, source_text)
+        include_title = include_conversion_title(plan.document, source_text)
+        content = word.build(document, include_title=include_title)
         try:
-            OpenWord(BytesIO(content))
+            if not inspect_word_content(document, content, include_title=include_title)["passed"]:
+                raise ValueError("native Word content mismatch")
         except Exception:
             raise ServiceError("pdf_text_unreadable") from None
         artifact = self.runtime.storage.save(

@@ -6,7 +6,7 @@ import pytest
 from docx import Document
 
 from app.builders.word import build
-from app.builders.word_schema import WordDocument
+from app.builders.word_schema import WordDesign, WordDocument
 from app.evaluations.word_content_fidelity import inspect_word_content
 
 
@@ -111,3 +111,29 @@ def test_unexpected_appended_content_detected():
     result = changed(lambda document: document.add_paragraph("Invented approval."))
     assert not result["passed"]
     assert {"code": "block_count"} in result["issues"]
+
+
+@pytest.mark.parametrize("columns", [False, True])
+def test_native_resume_readback(columns):
+    from app.builders.word_content import inspect_word_content as inspect_native_content
+
+    plan = source()
+    plan.layout = "resume"
+    plan.design = WordDesign(theme="modern")
+    plan.resume_columns = columns
+    plan.sections[1].page_break_before = columns
+    plan = WordDocument.model_validate(plan.model_dump())
+    assert inspect_native_content(plan, build(plan))["passed"]
+
+
+def test_native_line_break_representation():
+    plan = WordDocument(
+        title="Order",
+        sections=[
+            {
+                "paragraphs": ["First\rSecond\r\nThird"],
+                "tables": [{"columns": ["Notes"], "rows": [["One\rTwo"]]}],
+            }
+        ],
+    )
+    assert inspect_word_content(plan, build(plan))["passed"]
