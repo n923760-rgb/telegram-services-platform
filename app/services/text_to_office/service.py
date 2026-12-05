@@ -4,6 +4,7 @@ from pydantic import ValidationError
 
 from app.builders import word
 from app.builders.excel_source import build as source_workbook
+from app.builders.excel_source import inspect_source_workbook
 from app.core.i18n import tr
 from app.services.base import BaseService, InputField, InputSchema, Result, ServiceError
 from app.services.document_fidelity import CONTACT_TOKEN, source_document_schema
@@ -147,12 +148,15 @@ class TextToOffice(BaseService):
             name = "result.docx"
             mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         else:
-            content = source_workbook(
-                plan.table,
-                values.lines(),
-                [row.source_id for row in plan.evidence],
-                [row.quotes for row in plan.evidence],
-            )
+            lines = values.lines()
+            row_ids = [row.source_id for row in plan.evidence]
+            quotes = [row.quotes for row in plan.evidence]
+            try:
+                content = source_workbook(plan.table, lines, row_ids, quotes)
+                if not inspect_source_workbook(content, plan.table, lines, row_ids, quotes):
+                    raise ValueError("native workbook content mismatch")
+            except Exception:
+                raise ServiceError("provider_invalid") from None
             name = "result.xlsx"
             mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         artifact = self.runtime.storage.save(name, content, mime)
