@@ -39,7 +39,10 @@ def convert_literal(data: bytes) -> bytes:
         raise ServiceError("pdf_text_unreadable") from None
     # Compare literal serialized body text, not just numeric tokens. No generated
     # title or synthetic source page markers may enter the editable body.
-    restored = OpenWord(BytesIO(content))
+    try:
+        restored = OpenWord(BytesIO(content))
+    except Exception:
+        raise ServiceError("pdf_text_unreadable") from None
     if restored.tables or [p.text for p in restored.paragraphs] != paragraphs:
         raise ServiceError("pdf_text_unreadable")
     return content

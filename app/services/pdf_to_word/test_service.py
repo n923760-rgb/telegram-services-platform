@@ -234,3 +234,11 @@ def test_literal_pdf_word_refuses_changed_serialized_body(monkeypatch):
 def test_literal_pdf_word_refuses_oversized_extracted_paragraph():
     with pytest.raises(ServiceError, match="pdf_text_too_long"):
         convert_literal(pdf_bytes("x" * 12001))
+
+
+def test_literal_pdf_word_refuses_corrupt_serialized_package(monkeypatch):
+    monkeypatch.setattr(
+        "app.services.pdf_to_word.literal.word.build", lambda *args, **kwargs: b"invalid docx"
+    )
+    with pytest.raises(ServiceError, match="pdf_text_unreadable"):
+        convert_literal(pdf_bytes("Order 00123"))
