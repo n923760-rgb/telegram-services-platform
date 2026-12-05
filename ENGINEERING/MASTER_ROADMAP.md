@@ -3740,3 +3740,10 @@ Hosted evidence and CI correction: [report](REPORTS/2026-10-04-compose-ci.md).
 - FACT: On the current local Linux worker, two-page Arabic and English ruled-table fixtures failed in the bounded Camelot child. Instrumenting the synthetic run found an OpenCV allocation failure in contour detection under the existing 1 GiB address-space limit. OpenCV reported nine pthreads despite the BLAS/OpenMP settings.
 - CHANGE: Limit OpenCV to one thread in the table-extraction child. Keep the child memory limit, deadlines, extraction options and service contract intact.
 - PASS LOCALLY: 87 targeted tests and Ruff, including real two-page Arabic and English lattice and stream extraction with exact native cell strings.
+
+## AI PDF-to-Word serialized content gate — 2026-12-05
+
+- FACT: Main `aedfc3f` includes #266 CV intake/recovery and #267/#268 corrupt Word readback handling. Opening a valid DOCX alone cannot detect missing prose, negation changes or swapped table cells.
+- CHANGE: Reuse the builder-owned ordered body/table readback before storing AI PDF-to-Word output, using the exact post-cleanup plan and title policy. Keep the synthetic evaluation API, native resume layout support, price, provider-call bounds and default gate unchanged.
+- LIMIT: This is a plan-to-native-file content check, not semantic source-to-plan or visual fidelity assurance. Real provider/Telegram acceptance and Arabic PDF replacement-text reconstruction remain separate.
+- PASS LOCALLY: 45 focused service/readback tests; repository-wide Ruff and formatting checks. NOT RUN successfully here: 32 additional title/architecture tests blocked during fixture setup by unavailable disposable PostgreSQL; hosted CI required.
