@@ -96,3 +96,16 @@ def inspect_word_content(
         "semantic_review": "NOT_RUN",
         "rendered_review": "NOT_RUN",
     }
+
+
+def inspect_literal_word_paragraphs(data: bytes, paragraphs: list[str]) -> bool:
+    """Read exact native paragraph sequence, including whitespace-only chunks."""
+    document = Document(BytesIO(validate(data, "docx")))
+    actual = []
+    for element in document.element.body:
+        if element.tag == qn("w:p"):
+            actual.append(Paragraph(element, document).text)
+        elif element.tag != qn("w:sectPr"):
+            return False
+    # python-docx emits native line breaks for both CR and LF characters.
+    return actual == [text.replace("\r", "\n") for text in paragraphs]

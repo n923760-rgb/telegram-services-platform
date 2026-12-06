@@ -1,4 +1,4 @@
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from app.builders.schema import StrictModel
 
@@ -19,3 +19,16 @@ class Extracted(StrictModel):
             "Return an empty string when faithful transcription is not possible."
         ),
     )
+
+    @field_validator("text")
+    @classmethod
+    def valid_text(cls, value):
+        # The same transcription must remain representable in UTF-8 and Word XML.
+        if any(
+            (ord(char) < 32 and char not in "\t\r\n")
+            or 0xD800 <= ord(char) <= 0xDFFF
+            or ord(char) in {0xFFFE, 0xFFFF}
+            for char in value
+        ):
+            raise ValueError("invalid transcription characters")
+        return value
