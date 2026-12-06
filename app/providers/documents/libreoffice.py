@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from pypdf import PdfReader
 
 from app.builders.pptx import build as build_pptx
+from app.builders.pptx_content import inspect_pptx_content
 from app.builders.quality import validate
 from app.builders.schema import Deck
 from app.builders.word import aligned_resume_pdf_source, build
@@ -73,7 +74,12 @@ class LibreOfficeDocuments(DocumentRenderer, PresentationRenderer):
         except TimeoutError:
             raise DocumentError("document_render_busy", transient=True) from None
         try:
-            pptx = await asyncio.to_thread(build_pptx, deck)
+            try:
+                pptx = await asyncio.to_thread(build_pptx, deck)
+                if not await asyncio.to_thread(inspect_pptx_content, deck, pptx):
+                    raise ValueError("native presentation content mismatch")
+            except Exception:
+                raise DocumentError("document_render_invalid") from None
             pdf = await self._convert(pptx, source_kind="pptx")
             if len(PdfReader(BytesIO(pdf), strict=True).pages) != len(deck.slides):
                 raise DocumentError("document_render_invalid")

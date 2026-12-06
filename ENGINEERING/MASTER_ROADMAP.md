@@ -3747,3 +3747,10 @@ Hosted evidence and CI correction: [report](REPORTS/2026-10-04-compose-ci.md).
 - CHANGE: Reuse the builder-owned ordered body/table readback before storing AI PDF-to-Word output, using the exact post-cleanup plan and title policy. Keep the synthetic evaluation API, native resume layout support, price, provider-call bounds and default gate unchanged.
 - LIMIT: This is a plan-to-native-file content check, not semantic source-to-plan or visual fidelity assurance. Real provider/Telegram acceptance and Arabic PDF replacement-text reconstruction remain separate.
 - PASS LOCALLY: 45 focused service/readback tests; repository-wide Ruff and formatting checks. NOT RUN successfully here: 32 additional title/architecture tests blocked during fixture setup by unavailable disposable PostgreSQL; hosted CI required.
+
+## Native PowerPoint pair delivery integrity — 2026-12-06
+
+- FACT: Main `b82c7fb` includes #269 with successful hosted CI. A PPTX that opens successfully and a companion PDF with the right page count do not guarantee that every title, bullet, card or table cell is preserved in the editable file.
+- CHANGE: Read back each native slide's ordered role-bound content, footer and exact visual-order table cells before converting to PDF. Preserve source direction marks, expected renderer-inserted date marks and native soft breaks. Reject corrupted or mismatched PPTX without invoking PDF conversion. Keep the existing renderer error contract, prices, AI-call limits and delivery lifecycle.
+- PASS LOCALLY: 68 focused checks; 297 passed in the expanded 306-case presentation group. Nine real-render cases stopped at the unavailable LibreOffice executable (`document_render_unavailable`); hosted CI is required. Repository-wide Ruff and formatting checks passed.
+- LIMIT: This checks approved plan-to-editable-file fidelity, not AI understanding, PDF visual fidelity or customer-device rendering. Those remain separate qualification steps.
