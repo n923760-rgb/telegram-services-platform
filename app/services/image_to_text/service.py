@@ -1,8 +1,11 @@
 import asyncio
 from decimal import Decimal
 
+from pydantic import ValidationError
+
 from app.builders.schema import Document, Section
 from app.builders.word import build
+from app.builders.word_content import inspect_literal_word_paragraphs
 from app.core.i18n import tr
 from app.files.validation import image
 from app.providers.documents.base import DocumentError
@@ -58,6 +61,8 @@ class ImageToText(BaseService):
                     extracted = Extracted(
                         readable=True, confidence=recognized.confidence, text=recognized.text
                     )
+            except ValidationError:
+                raise ServiceError("ocr_unclear") from None
             except DocumentError as error:
                 # Invalid files, resource/security failures and other errors do not
                 # authorize an outbound fallback. Both engines share one order/price.
@@ -77,6 +82,11 @@ class ImageToText(BaseService):
             if self.runtime.ai is None:
                 raise ServiceError("provider_config")
             extracted = await self.runtime.ai.extract(Extracted, "", EXTRACT, images=review_images)
+        try:
+            # Recheck reviewed/native/injected results before either export.
+            extracted = Extracted.model_validate(extracted.model_dump())
+        except (ValidationError, AttributeError):
+            raise ServiceError("ocr_unclear") from None
         if not extracted.readable or extracted.confidence < 0.7 or not extracted.text.strip():
             raise ServiceError("ocr_unclear")
         text = extracted.text.strip()
@@ -101,6 +111,11 @@ class ImageToText(BaseService):
             # Finish rendering before saving either output. A failed render must
             # not leave a text export that no Result references for delivery.
             content = build(document)
+            try:
+                if not inspect_literal_word_paragraphs(content, [document.title, *paragraphs]):
+                    raise ValueError("native transcription mismatch")
+            except Exception:
+                raise ServiceError("provider_invalid") from None
             artifact = self.runtime.storage.save("result.txt", text.encode("utf-8"), "text/plain")
             try:
                 editable = self.runtime.storage.save(
