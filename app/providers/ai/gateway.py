@@ -41,7 +41,7 @@ class AI:
                     failure_context=failed,
                 )
             except ServiceError as error:
-                if error.key != "provider_invalid" or attempt:
+                if error.key != "provider_invalid" or attempt or failed.get("terminal"):
                     raise
                 if "input" in failed:
                     source = failed["input"]
@@ -182,7 +182,17 @@ class AI:
                 await pause_provider()
                 raise ServiceError("provider_usage")
             completion = response.usage.rates.get("completion")
-            if isinstance(completion, dict) and completion.get("finish_reason") == "length":
+            reason = completion.get("finish_reason") if isinstance(completion, dict) else None
+            if reason in ("content_filter", "tool_calls", "insufficient_system_resource"):
+                # Explicit non-completions cannot be delivered or repaired as malformed
+                # JSON, even when their partial content validates. Usage is already settled.
+                if failure_context is not None:
+                    failure_context["terminal"] = True
+                logger.warning(
+                    "ai_completion_rejected job=%s phase=%s reason=%s", self.job_id, phase, reason
+                )
+                raise ServiceError("provider_invalid")
+            if reason == "length":
                 # A truncated candidate is incomplete even if it happens to be valid JSON.
                 # Spend only the existing schema-repair allowance; do not pause on equality.
                 if attempt == attempts - 1:

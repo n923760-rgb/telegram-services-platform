@@ -157,3 +157,60 @@ async def test_truncated_valid_json_is_settled_then_uses_only_existing_repair(mo
                 await ai.extract(Outcome, "source", "extract")
     assert len(calls) == settle.await_count == 2
     pause.assert_not_awaited()
+
+
+@pytest.mark.parametrize("reason", ["content_filter", "tool_calls", "insufficient_system_resource"])
+@pytest.mark.parametrize("operation", ["plain", "generation", "review", "native_review"])
+async def test_terminal_completion_never_delivers_or_spends_repair(
+    monkeypatch, caplog, reason, operation
+):
+    reserve, settle, pause, uncertain = (
+        AsyncMock(return_value="hold"),
+        AsyncMock(),
+        AsyncMock(),
+        AsyncMock(),
+    )
+    monkeypatch.setattr(gateway, "reserve_call", reserve)
+    monkeypatch.setattr(gateway, "settle_call", settle)
+    monkeypatch.setattr(gateway, "pause_provider", pause)
+    monkeypatch.setattr(gateway, "uncertain_call", uncertain)
+    calls = []
+
+    def transport(request):
+        calls.append(1)
+        review = operation in ("review", "native_review")
+        generating = operation == "review" and len(calls) == 1
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop" if generating else reason,
+                        "message": {
+                            "content": '{"accepted":true,"issues":[]}'
+                            if review and not generating
+                            else '{"ok":true}',
+                            "refusal": "private provider response",
+                        },
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 20},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+        adapter = OpenAICompatible(client)
+        adapter.cfg = configuration("https://api.deepseek.com")
+        ai = AI(adapter, "job", 1, quality_review=operation != "plain")
+        with pytest.raises(ServiceError, match="provider_invalid"):
+            if operation == "native_review":
+                await ai.review_candidate(Outcome(ok=True), "private source")
+            else:
+                await ai.extract(Outcome, "private source")
+    expected = 2 if operation == "review" else 1
+    assert len(calls) == reserve.await_count == settle.await_count == expected
+    assert all(call.args[1] == adapter.cost(10, 20) for call in settle.await_args_list)
+    pause.assert_not_awaited()
+    uncertain.assert_not_awaited()
+    assert "private provider response" not in caplog.text
+    assert "private source" not in caplog.text
