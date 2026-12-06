@@ -1,0 +1,6 @@
+# Document image delivery integrity — 2026-12-06
+
+- FACT: Main `201255b` includes #272. Enhancement selected an AI-approved candidate but did not independently verify that the generated before/after preview contained the exact source and candidate pixels. A multi-frame image could silently be reduced to its first frame.
+- CHANGE: Reject multi-frame input in this single-document service. Verify both generated candidates' RGB PNG bounds, exact normalized source dimensions, metadata-free outputs, source format, and side-by-side thumbnail pixels before AI assessment. Revalidate the selected assessment and reject undefined choices before saving. Keep existing enhancement algorithms, thresholds, provider-call bounds, price, and rollback.
+- PASS LOCALLY: 41 image delivery, enhancement review, cleanup and qualification cases; repository-wide Ruff and formatting passed. Corruption, swapped comparison, cropped candidate, wrong source format, changed source preview and invalid assessment regression tests pass.
+- LIMIT: Verifies byte/pixel consistency, not semantic text preservation or live provider approval accuracy. Hosted qualification required. Draft until preceding PowerPoint branch is merged, to avoid repeated main-branch CI invalidation.

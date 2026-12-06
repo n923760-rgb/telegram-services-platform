@@ -24,6 +24,10 @@ def _source(data):
     # Keep source pixels without the old intermediate JPEG encode; never upscale.
     original = image_pixels(data, 10 * 1024 * 1024, max_side=2048)
     with Image.open(BytesIO(data)) as source:
+        # The single-document contract cannot faithfully enhance an animation
+        # or a multi-frame scan by silently choosing only its first frame.
+        if getattr(source, "n_frames", 1) != 1:
+            raise ValueError("multiple image frames")
         extension, mime = FORMATS[source.format]
     return original, extension, mime
 
@@ -100,3 +104,44 @@ def _outputs(original, processed):
             raise ValueError("output limit")
         outputs.append(payload)
     return outputs
+
+
+def _read_output(data, size):
+    if not data or len(data) > 10 * 1024 * 1024:
+        raise ValueError("invalid image output size")
+    with Image.open(BytesIO(data)) as picture:
+        if (
+            picture.format != "PNG"
+            or picture.mode != "RGB"
+            or picture.size != size
+            or getattr(picture, "n_frames", 1) != 1
+            or picture.info
+        ):
+            raise ValueError("invalid generated image")
+        picture.load()
+        return picture.copy()
+
+
+def inspect_candidates(
+    source, extension, mime, contrast, contrast_comparison, sharpen, sharpen_comparison
+):
+    """Check that native previews represent the exact source and candidate pixels."""
+    original, expected_extension, expected_mime = _source(source)
+    if (extension, mime) != (expected_extension, expected_mime):
+        return False
+    before = original.copy()
+    before.thumbnail((1024, 1024))
+    width, height = before.size
+    for enhanced, comparison in (
+        (contrast, contrast_comparison),
+        (sharpen, sharpen_comparison),
+    ):
+        after = _read_output(enhanced, original.size)
+        after.thumbnail((1024, 1024))
+        pair = _read_output(comparison, (width * 2, height))
+        if (
+            pair.crop((0, 0, width, height)).tobytes() != before.tobytes()
+            or pair.crop((width, 0, width * 2, height)).tobytes() != after.tobytes()
+        ):
+            return False
+    return True

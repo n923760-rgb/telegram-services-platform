@@ -1,7 +1,9 @@
 import asyncio
 from decimal import Decimal
 
-from app.builders.document_image import build_candidates
+from pydantic import ValidationError
+
+from app.builders.document_image import build_candidates, inspect_candidates
 from app.core.i18n import tr, translations
 from app.files.validation import image
 from app.services.base import BaseService, InputField, InputSchema, Result, ServiceError
@@ -55,11 +57,29 @@ class DocumentImageEnhancement(BaseService):
             raise ServiceError("input_invalid") from None
         if self.runtime.ai is None:
             raise ServiceError("provider_config")
+        try:
+            if not await asyncio.to_thread(
+                inspect_candidates,
+                source,
+                extension,
+                mime,
+                contrast,
+                contrast_comparison,
+                sharpen,
+                sharpen_comparison,
+            ):
+                raise ValueError("candidate preview mismatch")
+        except Exception:
+            raise ServiceError("provider_invalid") from None
         evidence = [
             await asyncio.to_thread(image, data, 10 * 1024 * 1024, max_side=2048)
             for data in (source, contrast, sharpen)
         ]
         verdict = await self.runtime.ai.extract(Assessment, "", ASSESS, images=evidence)
+        try:
+            verdict = Assessment.model_validate(verdict.model_dump())
+        except (ValidationError, AttributeError):
+            raise ServiceError("provider_invalid") from None
         if verdict.choice == "none":
             raise ServiceError("enhancement_not_improved")
         enhanced, comparison = (
