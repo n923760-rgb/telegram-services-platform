@@ -19,6 +19,10 @@ from app.providers.ai.job_estimate import TextStage, compare_job
 from app.providers.ai.routing import RouteProfile
 
 TASK = "presentation.plan:v1"
+# The existing gateway's longest quality-reviewed generation path: the first
+# review may need schema repair, followed by one generation correction and a
+# final review. This is a caller-supplied cost scenario, not a runtime estimate.
+MAXIMUM_CALL_PATH = ("generation", "review", "review", "repair", "review")
 
 
 @dataclass(frozen=True)
@@ -56,6 +60,12 @@ def recommend(
         or any(not isinstance(item, ArchivedRoute) for item in alternatives)
     ):
         raise ValueError("invalid archived routes")
+    if strict_review and (
+        type(stages) is not tuple
+        or any(not isinstance(stage, TextStage) for stage in stages)
+        or tuple(stage.phase for stage in stages) != MAXIMUM_CALL_PATH
+    ):
+        raise ValueError("strict review requires maximum call path")
     routes = (baseline, *alternatives)
     ids = {item.profile.profile_id for item in routes}
     fingerprints = {item.configuration_fingerprint for item in routes}
@@ -102,6 +112,7 @@ def recommend(
         "baseline_bound_sar": str(estimate.baseline_bound_sar),
         "candidate_bound_sar": str(estimate.suggested_bound_sar),
         "within_budget": estimate.within_budget,
+        "planned_calls": estimate.planned_calls,
         "candidate_for_further_review": (
             estimate.within_budget
             and original["fixture_passed"]
