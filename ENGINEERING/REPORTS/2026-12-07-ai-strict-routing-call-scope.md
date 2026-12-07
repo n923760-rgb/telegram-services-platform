@@ -1,0 +1,7 @@
+# Strict model route scenario scope — 2026-12-07
+
+- FACT: Main `8a6fa63` includes #273 (image delivery) and #274 (AI terminal response rejection). The latter combined CI run 47685648051 passed.
+- FACT: Strict offline presentation route comparison accepted a generation-only scenario as a candidate for further review, despite a quality-reviewed job potentially making five calls. This could hide the pinned baseline review and correction cost.
+- CHANGE: Strict mode requires the existing gateway's maximum-call sequence: generation, review, review schema repair, generation correction, final review. The existing phase labels express this as generation/review/review/repair/review. Fail before archive probes or cost calculations on incomplete or unreachable sequences; report the number of planned calls in both modes.
+- PASS: 128 focused gateway, route, comparison and operational benchmark tests, including incomplete/wrong-order paths and a synthetic budget case (0.04 SAR opening call, 0.52 SAR complete scenario, 0.51 SAR cap). Seven assertions failed on the original implementation before correction. Ruff lint/format and diff checks pass.
+- LIMIT: These are caller-provided synthetic payloads and cost bounds, not measured usage, maximum possible monetary exposure across all payloads, or verified provider performance. Non-strict mode remains an explicit scenario comparison. No actual model routing, service price, review policy, budget or production configuration changed. Hosted CI and live qualified model evidence remain separate.

@@ -31,12 +31,19 @@ def route(name, fingerprint, cost, *, elapsed=1000):
     return ArchivedRoute(profile, fingerprint * 64, trial)
 
 
-def compare(baseline, candidate, *, strict=True):
+def stages(*phases):
+    return tuple(TextStage(phase, {}, "Synthetic record", "Preserve facts") for phase in phases)
+
+
+MAXIMUM_PATH = stages("generation", "review", "review", "repair", "review")
+
+
+def compare(baseline, candidate, *, strict=True, calls=MAXIMUM_PATH, budget="0.60"):
     return recommend(
         baseline,
         (candidate,),
-        stages=(TextStage("generation", {}, "Synthetic record", "Preserve facts"),),
-        budget_sar=Decimal("0.50"),
+        stages=calls,
+        budget_sar=Decimal(budget),
         case_budget_sar=Decimal("0.75"),
         strict_review=strict,
     )
@@ -60,6 +67,8 @@ def test_complete_strict_review_remains_offline(monkeypatch):
     assert probe.call_count == 2
     assert report["candidate_profile"] == "economy"
     assert report["candidate_for_further_review"]
+    assert report["planned_calls"] == 5
+    assert report["candidate_bound_sar"] == "0.52"
     assert not report["production_qualified"]
     assert report["human_review"] == "NOT_RUN"
     candidate.profile.provider.extract_from_text.assert_not_called()
@@ -102,3 +111,43 @@ def test_legacy_shadow_review_does_not_require_native_probe(monkeypatch):
     monkeypatch.setattr("app.evaluations.evidence_routing.inspect_archive_native", probe)
     assert compare(baseline, candidate, strict=False)["candidate_profile"] == "economy"
     probe.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "phases",
+    [
+        ("generation",),
+        ("generation", "repair", "review"),
+        ("generation", "review", "repair", "review"),
+        ("generation", "repair", "review", "review", "review"),
+    ],
+)
+def test_strict_review_rejects_incomplete_or_unreachable_call_path(phases, monkeypatch):
+    original, economy = route("base", "a", "0.12"), route("economy", "b", "0.04")
+    probe = Mock(side_effect=AssertionError("invalid scenario should fail before native probe"))
+    monkeypatch.setattr("app.evaluations.evidence_routing.inspect_archive_native", probe)
+    with pytest.raises(ValueError, match="strict review requires maximum call path"):
+        compare(original, economy, calls=stages(*phases))
+    original.profile.provider.upper_bound.assert_not_called()
+    economy.profile.provider.upper_bound.assert_not_called()
+    probe.assert_not_called()
+
+
+def test_strict_review_full_path_budget_blocks_apparent_generation_savings(monkeypatch):
+    original, economy = route("base", "a", "0.12"), route("economy", "b", "0.04")
+    monkeypatch.setattr(
+        "app.evaluations.evidence_routing.inspect_archive_native",
+        Mock(return_value={"status": "PASS"}),
+    )
+    report = compare(original, economy, budget="0.51")
+    assert report["candidate_bound_sar"] == "0.52"
+    assert report["planned_calls"] == 5
+    assert not report["within_budget"]
+    assert not report["candidate_for_further_review"]
+
+
+def test_non_strict_single_call_still_reports_scope():
+    original, economy = route("base", "a", "0.12"), route("economy", "b", "0.04")
+    report = compare(original, economy, strict=False, calls=stages("generation"))
+    assert report["planned_calls"] == 1
+    assert report["candidate_for_further_review"]
