@@ -75,6 +75,31 @@ def _direction(paragraph, rtl):
         rtl_el.set(qn("w:val"), "1" if rtl and not INLINE_LTR.fullmatch(run.text) else "0")
 
 
+def _mirror_complex_typography(properties):
+    """Keep explicit Latin and complex-script font properties identical."""
+    if properties is None:
+        return
+    for plain, complex_script in (("b", "bCs"), ("i", "iCs"), ("sz", "szCs")):
+        source = properties.find(qn("w:" + plain))
+        if source is None:
+            continue
+        target = properties.find(qn("w:" + complex_script))
+        if target is None:
+            target = OxmlElement("w:" + complex_script)
+            source.addnext(target)
+        target.attrib.clear()
+        target.attrib.update(source.attrib)
+
+
+def _finalize_script_typography(document):
+    # Run after theme/resume styling so late direct overrides (including the
+    # compact name/contact header) cannot leave stale complex-script sizes.
+    for name in ("Normal", "Title", "Subtitle", "Heading 1", "Heading 2", "List Bullet"):
+        _mirror_complex_typography(document.styles[name].element.rPr)
+    for properties in document.element.body.iter(qn("w:rPr")):
+        _mirror_complex_typography(properties)
+
+
 def _heading(doc, text, level):
     style = "Title" if level == 0 else f"Heading {level}"
     paragraph = doc.add_paragraph(style=style)
@@ -410,6 +435,7 @@ def build(
             _resume_design(doc, data.design)
     else:
         _page_number_footer(doc)
+    _finalize_script_typography(doc)
     buffer = BytesIO()
     doc.save(buffer)
     return validate(buffer.getvalue(), "docx")
