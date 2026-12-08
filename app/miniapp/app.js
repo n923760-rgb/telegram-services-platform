@@ -9,6 +9,7 @@
   let lang = "ar";
   let tab = "services";
   let orderFilter = "all";
+  let orderQuery = "";
   let category = null;
   let query = "";
   let availableOnly = false;
@@ -41,11 +42,7 @@
         tg,
         back,
         chat: openBotChat,
-        orders: function () {
-          orderFilter = "all";
-          chooseTab("orders");
-          boot();
-        },
+        orders: openOrdersAndRefresh,
         denied: function () {
           clearPrivate();
           noticeKey = "failure";
@@ -61,11 +58,7 @@
           render();
           focus("service-start");
         },
-        orders: function () {
-          orderFilter = "all";
-          chooseTab("orders");
-          boot();
-        },
+        orders: openOrdersAndRefresh,
       })
     : null;
 
@@ -138,8 +131,15 @@
       activeOrders: "الجارية",
       closedOrders: "المنتهية",
       filterOrders: "تصفية الطلبات المعروضة",
+      actionOrders: "تحتاج إجراءً",
+      searchOrders: "ابحث برقم الطلب أو اسم الخدمة…",
+      clearOrderSearch: "مسح بحث الطلبات",
+      matchingOrders: "النتائج: {n}",
+      noOrderMatch: "لا توجد طلبات مطابقة ضمن الطلبات المحمّلة",
+      tryOrderSearch: "جرّب رقمًا أو اسمًا آخر، أو حدّث الطلبات.",
+      searchAllOrders: "البحث في كل الطلبات المحمّلة",
       noFilteredOrders: "لا توجد طلبات ضمن هذا التصنيف",
-      shownOrders: "الأعداد تخص الطلبات المعروضة فقط.",
+      shownOrders: "أعداد التصنيفات تخص الطلبات المحمّلة قبل البحث.",
       orderWindow: "نعرض أحدث {n} طلبات جارية وأحدث {n} طلبات أخرى.",
       orderAmount: "مبلغ الطلب",
       openChat: "فتح محادثة البوت",
@@ -256,8 +256,15 @@
       activeOrders: "In progress",
       closedOrders: "Finished",
       filterOrders: "Filter displayed orders",
+      actionOrders: "Action needed",
+      searchOrders: "Search by reference or service…",
+      clearOrderSearch: "Clear order search",
+      matchingOrders: "Results: {n}",
+      noOrderMatch: "No matching orders among the loaded orders",
+      tryOrderSearch: "Try another reference or service name, or refresh orders.",
+      searchAllOrders: "Search all loaded orders",
       noFilteredOrders: "No orders in this view",
-      shownOrders: "Counts cover displayed orders only.",
+      shownOrders: "Filter counts cover loaded orders before search.",
       orderWindow:
         "Showing up to {n} latest active and {n} other recent orders.",
       orderAmount: "Order amount",
@@ -499,6 +506,12 @@
     window.scrollTo(0, 0);
     focus("section-title");
   }
+  function openOrdersAndRefresh(reference) {
+    orderFilter = "all";
+    orderQuery = typeof reference === "string" ? reference.slice(0, 120) : "";
+    chooseTab("orders");
+    boot();
+  }
   function closeToBot() {
     if (tg && typeof tg.close === "function") tg.close();
   }
@@ -633,6 +646,7 @@
         const order = data.orders[0];
         const recent = button("", "recent-order", function () {
           orderFilter = "all";
+          orderQuery = String(order.reference || "").slice(0, 120);
           chooseTab("orders");
         });
         const copy = element("div", "");
@@ -887,6 +901,21 @@
       ? orderStates[order.status]
       : ["unknown", "orderUnknown"];
   }
+  function matchesOrderFilter(order, filter) {
+    if (filter === "all") return true;
+    if (filter === "action")
+      return ["awaiting_payment", "waiting_confirmation"].includes(order.status);
+    return orderState(order)[0] === filter;
+  }
+  function matchingOrders() {
+    const term = normalize(orderQuery);
+    return data.orders.filter(order => {
+      if (!matchesOrderFilter(order, orderFilter)) return false;
+      if (!term) return true;
+      const searchable = [order.reference, order.name_ar, order.name_en].map(normalize);
+      return searchable.some(field => term.split(" ").every(token => field.includes(token)));
+    });
+  }
   function openBotChat() {
     try {
       if (
@@ -992,11 +1021,12 @@
       filters.setAttribute("aria-label", t("filterOrders"));
       for (const [key, label] of [
         ["all", "allOrders"],
+        ["action", "actionOrders"],
         ["active", "activeOrders"],
         ["closed", "closedOrders"],
       ]) {
         const count = data.orders.filter(
-          (order) => key === "all" || orderState(order)[0] === key,
+          (order) => matchesOrderFilter(order, key),
         ).length;
         const filter = button(
           t(label) + " · " + count,
@@ -1033,15 +1063,63 @@
       );
       screen.appendChild(empty);
     } else {
+      const search = element("div", "search-box order-search");
+      const input = element("input", "");
+      input.id = "order-search";
+      input.type = "search";
+      input.maxLength = 120;
+      input.autocomplete = "off";
+      input.value = orderQuery;
+      input.placeholder = t("searchOrders");
+      input.setAttribute("aria-label", t("searchOrders"));
       const list = element("div", "order-list");
-      const filtered = data.orders.filter(
-        (order) =>
-          orderFilter === "all" || orderState(order)[0] === orderFilter,
-      );
-      for (const order of filtered) list.appendChild(orderCard(order));
-      if (!filtered.length)
-        list.appendChild(element("p", "card empty", t("noFilteredOrders")));
-      screen.appendChild(list);
+      const status = element("p", "sub order-results-count");
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      status.setAttribute("aria-atomic", "true");
+      const clear = button("", "icon-button clear-search", () => {
+        orderQuery = "";
+        input.value = "";
+        clear.hidden = true;
+        drawResults();
+        input.focus();
+      });
+      clear.id = "order-search-clear";
+      clear.appendChild(icon("close"));
+      clear.setAttribute("aria-label", t("clearOrderSearch"));
+      clear.hidden = !orderQuery;
+      function drawResults() {
+        const filtered = matchingOrders();
+        status.textContent = t("matchingOrders").replace("{n}", filtered.length);
+        list.replaceChildren();
+        for (const order of filtered) list.appendChild(orderCard(order));
+        if (filtered.length) return;
+        if (!normalize(orderQuery)) {
+          list.appendChild(element("p", "card empty", t("noFilteredOrders")));
+          return;
+        }
+        const empty = element("div", "card empty");
+        empty.append(
+          icon("search"),
+          element("h3", "", t("noOrderMatch")),
+          element("p", "sub", t("tryOrderSearch")),
+        );
+        if (orderFilter !== "all")
+          empty.appendChild(button(t("searchAllOrders"), "secondary", () => {
+            orderFilter = "all";
+            render();
+            focus("order-search");
+          }));
+        list.appendChild(empty);
+      }
+      input.addEventListener("input", () => {
+        orderQuery = input.value.slice(0, 120);
+        clear.hidden = !orderQuery;
+        drawResults();
+      });
+      search.append(icon("search"), input, clear);
+      screen.append(search, status, list);
+      drawResults();
       screen.appendChild(
         button(t("openChat"), "text-button orders-chat", openBotChat),
       );
@@ -1154,6 +1232,8 @@
     overviewGeneration++;
     loading = false;
     data = null;
+    orderFilter = "all";
+    orderQuery = "";
     category = null;
     query = "";
     availableOnly = false;

@@ -23,6 +23,7 @@ async function settle(controller) {
 async function scenario(status, detail) {
   const root = new Element("main");
   const calls = [];
+  const followed = [];
   const draft = {
     ready: true, name_en: "QR codes", revision: "revision",
     review: { en: "Review" }, editable: [{ index: 0, en: "Content" }],
@@ -36,6 +37,10 @@ async function scenario(status, detail) {
     },
     fetch: async (url, options) => {
       calls.push({ url, body: JSON.parse(options.body) });
+      if (url.endsWith("/confirm") && status === 200)
+        return { ok: true, json: async () => ({ receipt: {
+          reference: "abcd1234", status_en: "Queued",
+        } }) };
       if (url.endsWith("/confirm"))
         return {
           ok: false, status, json: async () => {
@@ -47,7 +52,9 @@ async function scenario(status, detail) {
     },
   };
   vm.runInNewContext(fs.readFileSync("app/miniapp/intake.js", "utf8"), context);
-  const controller = context.window.MiniAppIntake({ tg: { initData: "signed" }, exit() {} });
+  const controller = context.window.MiniAppIntake({
+    tg: { initData: "signed" }, exit() {}, orders: reference => followed.push(reference),
+  });
   controller.render(root, "en");
   await controller.open("qr_codes");
   const consent = all(root).find(node => node.id === "confirm-consent");
@@ -57,7 +64,12 @@ async function scenario(status, detail) {
   await settle(controller);
   assert.equal(calls.length, 2);
   const checkbox = all(root).find(node => node.id === "confirm-consent");
-  if (status === 409) {
+  if (status === 200) {
+    assert.equal(checkbox, undefined);
+    all(root).find(node => node.textContent === "Follow my orders").events.click();
+    assert.deepEqual(followed, ["abcd1234"]);
+    assert.equal(calls.length, 2);
+  } else if (status === 409) {
     assert.equal(checkbox.checked, false);
     assert.equal(checkbox.disabled, false);
     assert(all(root).some(node => node.textContent === "Edit details"));
@@ -308,6 +320,7 @@ async function orderedBatch(mode) {
   assert.equal(find(n => n.textContent === "Done adding files").disabled, false);
 }
 (async () => {
+  await scenario(200);
   await scenario(409, "input_invalid");
   await scenario(409, "cv_split_source_too_long");
   await scenario(409, "stale_button");

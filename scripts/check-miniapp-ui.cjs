@@ -284,6 +284,28 @@ async function main() {
         "المنتهية · 4",
       );
       const beforeFilter = requests.length;
+      assert.equal(await page.locator("#order-filter-action").innerText(), "تحتاج إجراءً · 2");
+      await page.locator("#order-filter-action").click();
+      assert.equal(await page.locator(".order-card").count(), 2);
+      const orderSearch = page.locator("#order-search");
+      await orderSearch.fill("TRACK002");
+      assert.equal(await page.locator(".order-card").count(), 1);
+      assert.equal(await page.locator(".order-reference").innerText(), "track002");
+      await orderSearch.fill("طلب تجريبي ٣");
+      assert.equal(await page.locator(".order-reference").innerText(), "track003");
+      assert.equal(await orderSearch.evaluate(el => el === document.activeElement), true);
+      await orderSearch.fill("track006");
+      await page.getByText("لا توجد طلبات مطابقة ضمن الطلبات المحمّلة", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "البحث في كل الطلبات المحمّلة", exact: true }).click();
+      assert.equal(await page.locator(".order-reference").innerText(), "track006");
+      await page.locator("#lang").click();
+      assert.equal(await orderSearch.inputValue(), "track006");
+      assert.equal(await page.locator(".order-reference").innerText(), "track006");
+      await page.getByRole("button", { name: "Clear order search", exact: true }).click();
+      assert.equal(await page.locator(".order-card").count(), 10);
+      assert.equal(await orderSearch.evaluate(el => el === document.activeElement), true);
+      await page.locator("#lang").click();
+      assert.equal(requests.length, beforeFilter);
       await page.locator("#order-filter-active").click();
       assert.equal(await page.locator(".order-card").count(), 5);
       assert.equal(
@@ -446,12 +468,21 @@ async function main() {
       await page.locator("#refresh-orders").click();
       await page.locator("#notice.error").waitFor();
       assert.equal(await page.locator(".order-card").count(), 10);
+      await page.locator("#order-search").fill("private query");
+      await page.locator("#order-filter-action").click();
       mode = "401";
       await page.locator("#refresh-orders").click();
       await page.waitForFunction(
-        () => document.querySelectorAll(".order-card").length === 0,
+        () => !document.getElementById("order-search"),
       );
+      assert.equal(await page.locator(".order-card").count(), 0);
       assert.equal(await page.locator(".order-filter").count(), 0);
+      mode = "tracking";
+      await page.locator("#screen button").click();
+      await page.locator("#order-search").waitFor();
+      assert.equal(await page.locator("#order-search").inputValue(), "");
+      assert.equal(await page.locator("#order-filter-all").getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator(".order-card").count(), 10);
       assert.deepEqual(errors, []);
       assert.ok(
         requests.every(
@@ -461,7 +492,7 @@ async function main() {
         ),
       );
       console.log(
-        "PASS: synthetic order state filters, focus/language, historical payment, review/result chat-only actions, refreshed transitions, empty/unknown states, unsafe-link fallback, privacy, AR/EN accessibility and light/dark 320/390/768px layouts.",
+        "PASS: synthetic order search/action/state filters, focus/language, historical payment, review/result chat-only actions, refreshed transitions, empty/unknown states, unsafe-link fallback, privacy, AR/EN accessibility and light/dark 320/390/768px layouts.",
       );
       return;
     }
