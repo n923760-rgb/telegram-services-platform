@@ -11,6 +11,8 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
   let receipt = null,
     agreed = false,
     confirmAttempted = false;
+  let queued = [],
+    batchRunning = false;
   const labels = {
     ar: {
       back: "العودة للخدمة",
@@ -21,6 +23,15 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       next: "حفظ ومتابعة",
       skip: "تخطي هذا الحقل",
       upload: "اختر ملفًا",
+      selectFiles: "اختر الملفات",
+      selectedFiles: "ملفات بانتظار الرفع",
+      uploadFiles: "رفع الملفات المحددة",
+      orderHint: "رتّب الملفات قبل الرفع. لم تُحفظ هذه الملفات بعد، وستُفقد التحديدات عند المغادرة أو تحديث المسودة.",
+      tooMany: "عدد الملفات المحددة يتجاوز العدد المتبقي لهذا الحقل.",
+      up: "للأعلى",
+      down: "للأسفل",
+      remove: "إزالة",
+      refreshFiles: "تحديث المسودة وإلغاء تحديد الملفات غير المرفوعة",
       received: "ملفات مرفوعة",
       done: "اكتفيت بهذه الملفات",
       ready: "راجع بيانات طلبك",
@@ -74,6 +85,15 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       next: "Save and continue",
       skip: "Skip this field",
       upload: "Choose a file",
+      selectFiles: "Choose files",
+      selectedFiles: "Files waiting to upload",
+      uploadFiles: "Upload selected files",
+      orderHint: "Arrange files before uploading. These files are not saved yet; leaving or refreshing the draft discards unsent selections.",
+      tooMany: "The selection exceeds the remaining file limit for this field.",
+      up: "Move up",
+      down: "Move down",
+      remove: "Remove",
+      refreshFiles: "Refresh draft and discard unsent selections",
       received: "Uploaded files",
       done: "Done adding files",
       ready: "Review your request",
@@ -154,6 +174,11 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
     }
     return allowed.some((ext) => extensions[ext] === mime) ? mime : null;
   }
+  function discardSelections() {
+    queued = [];
+    // Keep only the exact uncertain operation, not the rest of its batch.
+    if (retry?.batch) retry.batch = null;
+  }
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -163,14 +188,14 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
   function button(text, cls, action) {
     const node = el("button", cls, text);
     node.type = "button";
-    node.disabled = busy;
+    node.disabled = busy || batchRunning;
     node.addEventListener("click", action);
     return node;
   }
   function draw() {
     if (!container || !container.isConnected) return;
     container.replaceChildren();
-    container.setAttribute("aria-busy", String(busy));
+    container.setAttribute("aria-busy", String(busy || batchRunning));
     container.appendChild(button(t("back"), "back-button", exit));
     const card = el("section", "card intake-card");
     const title = el(
@@ -185,9 +210,9 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
     const status = el(
       "p",
       "availability",
-      busy ? t("loading") : error ? t(error) : "",
+      busy || batchRunning ? t("loading") : error ? t(error) : "",
     );
-    status.hidden = !busy && !error;
+    status.hidden = !busy && !batchRunning && !error;
     status.setAttribute("role", "status");
     card.appendChild(status);
     if (receipt) {
@@ -201,7 +226,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
     }
     if (draft && !draft.ready && draft.field) {
       const field = draft.field;
-      const pendingUpload = Boolean(retry?.file);
+      const pendingUpload = Boolean(retry?.file) || batchRunning;
       const prompt = el(
         field.choices.length ? "p" : "label",
         "intake-prompt",
@@ -262,25 +287,43 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
           ...allowed.map((ext) => "." + ext),
         ].join(",");
         // Do not replace a potentially applied upload with a new operation.
-        input.disabled = busy || pendingUpload;
-        input.setAttribute("aria-label", t("upload"));
+        input.multiple = field.multiple;
+        input.disabled = busy || pendingUpload ||
+          (field.multiple && queued.length + field.received >= field.max_items);
+        input.setAttribute("aria-label", t(field.multiple ? "selectFiles" : "upload"));
         input.addEventListener("change", () => {
-          if (busy || retry?.file) return;
-          const file = input.files[0];
-          if (!file) return;
-          const mime = uploadMime(file, allowed);
-          error = !file.size
-            ? "emptyFile"
-            : file.size > field.max_bytes
-              ? "largeFile"
-              : !mime
-                ? "wrongFile"
-                : "";
-          if (error) {
+          if (busy || batchRunning || retry?.file || draft?.field !== field) return;
+          if (!input.files.length) return;
+          if (input.files.length > (field.multiple
+            ? field.max_items - field.received - queued.length
+            : 1)) {
+            error = "tooMany";
             draw();
             return;
           }
-          mutate("answer", {}, file, mime);
+          const selection = [];
+          for (const file of input.files) {
+            const mime = uploadMime(file, allowed);
+            error = !file.size
+              ? "emptyFile"
+              : file.size > field.max_bytes
+                ? "largeFile"
+                : !mime
+                  ? "wrongFile"
+                  : "";
+            if (error) {
+              draw();
+              return;
+            }
+            selection.push({ file, mime });
+          }
+          if (field.multiple) {
+            queued.push(...selection);
+            draw();
+          } else {
+            const { file, mime } = selection[0];
+            mutate("answer", {}, file, mime);
+          }
         });
         card.append(
           input,
@@ -304,9 +347,49 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
               t("received") + ": " + field.received + " / " + field.max_items,
             ),
           );
+          if (queued.length) {
+            card.append(
+              el("p", "sub", t("selectedFiles") + ": " + queued.length),
+              el("p", "sub", t("orderHint")),
+            );
+            const list = el("ol", "intake-upload-list");
+            for (const [index, item] of queued.entries()) {
+              const row = el("li", "intake-upload-item");
+              const name = el("bdi", "intake-upload-name", item.file.name);
+              row.appendChild(name);
+              const actions = el("div", "intake-upload-actions");
+              for (const [key, offset] of [["up", -1], ["down", 1], ["remove", 0]]) {
+                const action = button(t(key), "secondary", () => {
+                  if (busy || batchRunning || retry?.file || queued[index] !== item) return;
+                  if (offset === 0) queued.splice(index, 1);
+                  else if (index + offset >= 0 && index + offset < queued.length)
+                    [queued[index], queued[index + offset]] = [queued[index + offset], queued[index]];
+                  else return;
+                  error = "";
+                  draw();
+                  const prefix = "upload-" + (index + offset) + "-";
+                  const target = document.getElementById(prefix + key);
+                  const alternate = document.getElementById(prefix + (offset < 0 ? "down" : "up"));
+                  (target && !target.disabled ? target :
+                    alternate && !alternate.disabled ? alternate :
+                      document.getElementById("intake-value"))?.focus();
+                });
+                action.id = "upload-" + index + "-" + key;
+                action.setAttribute("aria-label", t(key) + ": " + item.file.name);
+                action.disabled = pendingUpload || busy ||
+                  (offset !== 0 && (index + offset < 0 || index + offset >= queued.length));
+                actions.appendChild(action);
+              }
+              row.appendChild(actions);
+              list.appendChild(row);
+            }
+            const upload = button(t("uploadFiles"), "primary", runBatch);
+            upload.disabled = busy || pendingUpload;
+            card.append(list, upload);
+          }
           if (field.received) {
             const done = button(t("done"), "primary", () => mutate("done"));
-            done.disabled = busy || pendingUpload;
+            done.disabled = busy || pendingUpload || queued.length > 0;
             card.appendChild(done);
           }
         }
@@ -315,12 +398,12 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
         const skip = button(field.skip[lang] || t("skip"), "text-button", () =>
           mutate("skip"),
         );
-        skip.disabled = busy || pendingUpload;
+        skip.disabled = busy || pendingUpload || queued.length > 0;
         card.appendChild(skip);
       }
       if (draft.editing) {
         const abort = button(t("abort"), "text-button", () => mutate("abort"));
-        abort.disabled = busy || pendingUpload;
+        abort.disabled = busy || pendingUpload || queued.length > 0;
         card.appendChild(abort);
       }
     }
@@ -395,12 +478,15 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
     }
     if (error) {
       if (retry)
-        card.appendChild(button(t("retry"), "secondary", () => send(retry)));
+        card.appendChild(button(t("retry"), "secondary", () =>
+          retry?.batch === queued ? runBatch() : retry && send(retry),
+        ));
       if (retry?.payload.action !== "confirm")
         card.appendChild(
-          button(t("refresh"), "text-button", () =>
-            send({ payload: { action: "view" } }),
-          ),
+          button(t(queued.length ? "refreshFiles" : "refresh"), "text-button", () => {
+            discardSelections();
+            return send({ payload: { action: "view" } });
+          }),
         );
       card.append(
         button(t("bot"), "text-button", () => tg && tg.close()),
@@ -451,7 +537,9 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
           agreed = false;
           entered = "";
           retry = null;
+          discardSelections();
         }
+        if (file && response.status === 409) discardSelections();
         error =
           response.status === 429
             ? "rate"
@@ -491,6 +579,8 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
         return;
       }
       const result = await response.json();
+      if (file && (!result.draft?.revision || result.draft.revision === payload.revision))
+        throw new Error("Invalid upload response");
       if (result.receipt) {
         receipt = result.receipt;
         draft = null;
@@ -506,6 +596,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       draft = result.draft;
       confirmAttempted = false;
       retry = null;
+      return true;
     } catch (_) {
       error = "failure";
     } finally {
@@ -515,9 +606,8 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
         document.getElementById("intake-title")?.focus();
     }
   }
-  function mutate(action, extra = {}, file = null, mime = null) {
-    if (busy || !draft || retry?.file) return;
-    const operation = {
+  function makeOperation(action, extra = {}, file = null, mime = null) {
+    return {
       payload: {
         action,
         revision: draft.revision,
@@ -530,8 +620,46 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       file,
       mime,
     };
-    retry = operation;
-    return send(operation);
+  }
+  function mutate(action, extra = {}, file = null, mime = null) {
+    if (busy || batchRunning || !draft || retry?.file || queued.length) return;
+    retry = makeOperation(action, extra, file, mime);
+    return send(retry);
+  }
+  async function runBatch() {
+    if (busy || batchRunning || !draft?.field?.multiple || !queued.length) return;
+    if (retry?.file && retry.batch !== queued) return;
+    const batch = queued;
+    const index = draft.field.index;
+    const slug = draft.slug;
+    batchRunning = true;
+    try {
+      while (batch === queued && batch.length && container?.isConnected) {
+        const { file, mime } = batch[0];
+        const received = draft.field.received;
+        const max = draft.field.max_items;
+        retry = retry?.batch === batch ? retry : {
+          ...makeOperation("answer", {}, file, mime), batch,
+        };
+        if (!await send(retry)) break;
+        if (batch !== queued) break;
+        batch.shift();
+        // Only continue on an acknowledged increment of this exact field.
+        // At the limit the server may advance to the next field automatically.
+        if (batch.length && (
+          draft?.ready || draft?.slug !== slug || draft?.field?.index !== index ||
+          !draft?.field?.multiple || draft.field.received !== received + 1 ||
+          draft.field.max_items !== max || draft.field.received + batch.length > max
+        )) {
+          discardSelections();
+          error = "conflict";
+          break;
+        }
+      }
+    } finally {
+      batchRunning = false;
+      draw();
+    }
   }
   return {
     render(target, language) {
@@ -540,10 +668,12 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       draw();
     },
     hide() {
+      discardSelections();
       if (container) container.removeAttribute("aria-busy");
       container = null;
     },
     clear() {
+      discardSelections();
       confirmAttempted = false;
       draft = null;
       receipt = null;
@@ -554,7 +684,8 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       container = null;
     },
     open(slug) {
-      if (busy) return;
+      if (busy || batchRunning) return;
+      discardSelections();
       confirmAttempted = false;
       draft = null;
       receipt = null;
@@ -564,7 +695,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       return send(retry);
     },
     get busy() {
-      return busy;
+      return busy || batchRunning;
     },
   };
 };
