@@ -1016,3 +1016,15 @@ h3 {
 .service-input-copy .sub {
   font-size: 11px;
 }
+
+/* Order search stays within the owner-bound, already loaded order window. */
+.order-search {
+  margin-block: 12px 8px;
+}
+.order-results-count {
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+.order-filters .order-filter {
+  min-height: 44px;
+}

@@ -222,7 +222,8 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
         el("p", "pill", receipt["status_" + lang]),
         el("p", "sub", t("delivery")),
       );
-      if (orders) card.appendChild(button(t("orders"), "primary", orders));
+      if (orders)
+        card.appendChild(button(t("orders"), "primary", () => orders(receipt.reference)));
     }
     if (draft && !draft.ready && draft.field) {
       const field = draft.field;
