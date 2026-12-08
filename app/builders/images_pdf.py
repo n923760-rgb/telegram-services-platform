@@ -1,6 +1,8 @@
 """Bounded image pages, with lossless decoded pixels and no source metadata."""
 
 import warnings
+from contextlib import closing
+from hashlib import sha256
 from io import BytesIO
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -8,6 +10,7 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
+from app.builders.images_pdf_content import PageEvidence, validate_content
 from app.builders.quality import validate
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -29,11 +32,12 @@ def build(images: list[bytes], *, orientation: str = "auto") -> bytes:
     pdf.setTitle("Images")
     pdf.setAuthor("")
     pixels = 0
+    evidence: list[PageEvidence] = []
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             for data in images:
-                with Image.open(BytesIO(data)) as original:
+                with closing(Image.open(BytesIO(data))) as original:
                     if (
                         original.format not in {"JPEG", "PNG", "WEBP"}
                         or getattr(original, "n_frames", 1) != 1
@@ -44,33 +48,45 @@ def build(images: list[bytes], *, orientation: str = "auto") -> bytes:
                     if min(width, height) < 32 or max(width, height) > 10000 or pixels > MAX_PIXELS:
                         raise ValueError("decoded image limit")
                     original.load()
-                    with ImageOps.exif_transpose(original) as picture:
-                        with picture.convert("RGBA") as rgba:
-                            with Image.new("RGB", rgba.size, "white") as rgb:
-                                with rgba.getchannel("A") as alpha:
+                    with closing(ImageOps.exif_transpose(original)) as picture:
+                        with closing(picture.convert("RGBA")) as rgba:
+                            rgb = Image.new("RGB", rgba.size, "white")
+                            try:
+                                with closing(rgba.getchannel("A")) as alpha:
                                     rgb.paste(rgba, mask=alpha)
-                                use_landscape = orientation == "landscape" or (
-                                    orientation == "auto" and rgb.width > rgb.height
-                                )
-                                page = landscape(A4) if use_landscape else A4
-                                pdf.setPageSize(page)
-                                ratio = min(
-                                    (page[0] - 2 * MARGIN) / rgb.width,
-                                    (page[1] - 2 * MARGIN) / rgb.height,
-                                )
-                                width, height = rgb.width * ratio, rgb.height * ratio
-                                pdf.drawImage(
-                                    ImageReader(rgb),
-                                    (page[0] - width) / 2,
-                                    (page[1] - height) / 2,
-                                    width=width,
-                                    height=height,
-                                )
-                                pdf.showPage()
+                            except BaseException:
+                                rgb.close()
+                                raise
+                # Release decoded source and conversion buffers before ReportLab
+                # allocates its own RGB bytes under the native child memory cap.
+                with closing(rgb):
+                    use_landscape = orientation == "landscape" or (
+                        orientation == "auto" and rgb.width > rgb.height
+                    )
+                    page = landscape(A4) if use_landscape else A4
+                    pdf.setPageSize(page)
+                    ratio = min(
+                        (page[0] - 2 * MARGIN) / rgb.width,
+                        (page[1] - 2 * MARGIN) / rgb.height,
+                    )
+                    width, height = rgb.width * ratio, rgb.height * ratio
+                    x, y = (page[0] - width) / 2, (page[1] - height) / 2
+                    image = ImageReader(rgb)
+                    evidence.append(
+                        PageEvidence(
+                            rgb.size,
+                            sha256(rgb.tobytes()).digest(),
+                            page,
+                            (width, 0, 0, height, x, y),
+                        )
+                    )
+                    pdf.drawImage(image, x, y, width=width, height=height)
+                    del image
+                    pdf.showPage()
         pdf.save()
         if output.tell() > MAX_BYTES:
             raise ValueError("image PDF output limit")
-        return validate(output.getvalue(), "pdf")
+        return validate_content(validate(output.getvalue(), "pdf"), evidence)
     except (
         UnidentifiedImageError,
         OSError,
