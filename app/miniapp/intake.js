@@ -419,7 +419,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
                   : [400, 413, 415].includes(response.status)
                     ? "invalid"
                     : "failure";
-        if (response.status < 500) retry = null;
+        if (response.status < 500 && response.status !== 429) retry = null;
         if (confirming && response.status === 409) {
           // A definitive rejection permits correction; uncertain failures retain
           // the original confirmation operation for receipt recovery.
@@ -511,7 +511,8 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       agreed = false;
       entered = "";
       retry = null;
-      return send({ payload: { action: "open", slug } });
+      retry = { payload: { action: "open", slug } };
+      return send(retry);
     },
     get busy() {
       return busy;

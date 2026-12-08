@@ -77,6 +77,33 @@ async function scenario(status, detail) {
     assert.deepEqual(calls[2], calls[1]);
   }
 }
+async function openRetry() {
+  const root = new Element("main");
+  const calls = [];
+  const context = {
+    window: {}, Uint8Array, crypto: require("node:crypto").webcrypto,
+    document: {
+      createElement: tag => new Element(tag),
+      getElementById: id => all(root).find(node => node.id === id),
+    },
+    fetch: async (url, options) => {
+      calls.push({ url, body: JSON.parse(options.body) });
+      if (calls.length === 1) throw new Error("offline");
+      return { ok: true, json: async () => ({ draft: {
+        ready: true, name_en: "QR codes", revision: "revision",
+        review: { en: "Review" }, editable: [],
+      } }) };
+    },
+  };
+  vm.runInNewContext(fs.readFileSync("app/miniapp/intake.js", "utf8"), context);
+  const controller = context.window.MiniAppIntake({ tg: { initData: "signed" }, exit() {} });
+  controller.render(root, "en");
+  await controller.open("qr_codes");
+  all(root).find(node => node.textContent === "Try again").events.click();
+  await settle(controller);
+  assert.deepEqual(calls[1], calls[0]);
+  assert(all(root).some(node => node.textContent === "Review your request"));
+}
 (async () => {
   await scenario(409, "input_invalid");
   await scenario(409, "cv_split_source_too_long");
@@ -84,5 +111,7 @@ async function scenario(status, detail) {
   await scenario(409, null);
   await scenario(409, "constructor");
   await scenario(503, "input_retry");
+  await scenario(429, "rate_limit");
+  await openRetry();
   console.log("Intake rejection correction and uncertain retry: PASS");
 })().catch(error => { console.error(error); process.exitCode = 1; });
