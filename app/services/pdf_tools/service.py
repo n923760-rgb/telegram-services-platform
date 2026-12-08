@@ -14,6 +14,7 @@ class PdfTools(BaseService):
     name_ar = tr("pdf_tools_name")
     name_en = tr("pdf_tools_name", "en")
     description_ar = tr("pdf_tools_description")
+    description_en = tr("pdf_tools_description", "en")
     price_sar = Decimal("2.00")
     requires_ai = False
     enabled_by_default = False

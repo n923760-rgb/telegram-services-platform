@@ -20,6 +20,7 @@ class TextToPdf(BaseService):
     name_ar = tr("pdf_name")
     name_en = tr("pdf_name", "en")
     description_ar = tr("pdf_description")
+    description_en = tr("pdf_description", "en")
     price_sar = Decimal("5.00")
     requires_ai = False  # Direct PDF can be enabled without a provider.
     optional_ai = True

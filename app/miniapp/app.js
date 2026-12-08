@@ -175,6 +175,14 @@
       back: "العودة للخدمات",
       backGroups: "الأقسام",
       how: "كيف يكتمل طلبك؟",
+      beforeStart: "قبل أن تبدأ",
+      possibleInputs: "قد تحتاج إلى ما يلي، حسب الخيارات التي تختارها:",
+      inputText: "نص أو بيانات",
+      inputOptions: "اختيار الخيارات",
+      inputImage: "صور",
+      inputFile: "ملفات",
+      inputAudio: "ملفات صوتية",
+      inputLimit: "حتى {n} لكل حقل",
       step1: "أرسل المحتوى",
       step1Hint: "استكمل البيانات أو ارفع الملف في البوت.",
       step2: "راجع وأكّد",
@@ -293,6 +301,14 @@
       back: "Back to services",
       backGroups: "Categories",
       how: "How your order works",
+      beforeStart: "Before you start",
+      possibleInputs: "Depending on your choices, you may need:",
+      inputText: "Text or details",
+      inputOptions: "Service options",
+      inputImage: "Images",
+      inputFile: "Files",
+      inputAudio: "Audio files",
+      inputLimit: "Up to {n} per field",
       step1: "Send your content",
       step1Hint: "Enter the details or upload your file in bot chat.",
       step2: "Review and confirm",
@@ -722,6 +738,9 @@
   }
   function renderServiceDetail() {
     const group = groupFor(selectedService);
+    const canIntake = Boolean(data.intake_enabled && intakeUI);
+    const canConfirmInside = canIntake && data.confirmation_enabled &&
+      data.payment_mode === "test_credit";
     const control = button(t("back"), "back-button", back);
     control.id = "service-back";
     control.prepend(icon("arrow", "back-arrow"));
@@ -765,9 +784,9 @@
           "p",
           "sub",
           t(
-            index === 1 && data.intake_enabled
+            index === 1 && canIntake
               ? "step1AppHint"
-              : index === 2 && data.intake_enabled && data.confirmation_enabled
+              : index === 2 && canConfirmInside
                 ? "step2AppHint"
                 : "step" + index + "Hint",
           ),
@@ -788,7 +807,7 @@
       const unavailable = button(t("paused"), "primary", function () {});
       unavailable.disabled = true;
       action.appendChild(unavailable);
-    } else if (data.intake_enabled && intakeUI) {
+    } else if (canIntake) {
       const start = button(t("startInside"), "primary", function () {
         intakeActive = true;
         render();
@@ -801,7 +820,7 @@
         element(
           "p",
           "action-hint",
-          t(data.confirmation_enabled ? "insideConfirmHint" : "insideHint"),
+          t(canConfirmInside ? "insideConfirmHint" : "insideHint"),
         ),
       );
     } else if (valid && tg && typeof tg.openTelegramLink === "function") {
@@ -818,7 +837,39 @@
       );
     action.appendChild(element("p", "fine-print", t("noCharge")));
     detail.appendChild(action);
-    screen.append(control, detail, steps);
+    screen.append(control, detail);
+    const inputLabels = {
+      text: ["inputText", "writing"],
+      options: ["inputOptions", "services"],
+      image: ["inputImage", "images"],
+      file: ["inputFile", "files"],
+      audio: ["inputAudio", "chat"],
+    };
+    const inputTypes = Array.isArray(selectedService.input_types)
+      ? selectedService.input_types.filter(item => item && Object.hasOwn(inputLabels, item.kind))
+      : [];
+    if (inputTypes.length) {
+      const preparation = element("section", "card service-preparation");
+      preparation.append(
+        heading(t("beforeStart")),
+        element("p", "sub", t("possibleInputs")),
+      );
+      const inputs = element("ul", "service-input-list");
+      for (const item of inputTypes) {
+        const [label, symbol] = inputLabels[item.kind];
+        const row = element("li", "service-input-item");
+        const copy = element("div", "service-input-copy");
+        copy.appendChild(element("span", "service-input-title", t(label)));
+        if (["image", "file", "audio"].includes(item.kind) &&
+            Number.isInteger(item.max_items) && item.max_items > 1 && item.max_items <= 5)
+          copy.appendChild(element("span", "sub", t("inputLimit").replace("{n}", item.max_items)));
+        row.append(icon(symbol), copy);
+        inputs.appendChild(row);
+      }
+      preparation.appendChild(inputs);
+      screen.appendChild(preparation);
+    }
+    screen.appendChild(steps);
   }
   const orderStates = {
     awaiting_payment: ["active", "orderPayment", "payInBot"],

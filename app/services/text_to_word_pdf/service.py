@@ -19,6 +19,7 @@ class TextToWordPdf(BaseService):
     name_ar = tr("word_pdf_name")
     name_en = tr("word_pdf_name", "en")
     description_ar = tr("word_pdf_description")
+    description_en = tr("word_pdf_description", "en")
     price_sar = Decimal("3.00")
     requires_ai = False
     optional_ai = True

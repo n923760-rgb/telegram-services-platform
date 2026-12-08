@@ -25,6 +25,7 @@ class HostedProfile(BaseService):
     name_ar = tr("hosted_profile_name")
     name_en = tr("hosted_profile_name", "en")
     description_ar = tr("hosted_profile_description")
+    description_en = tr("hosted_profile_description", "en")
     price_sar = Decimal(PRICE_HALALA) / 100
     purchase_contract = CONTRACT
     worker_requirements = ("pdf_font",)

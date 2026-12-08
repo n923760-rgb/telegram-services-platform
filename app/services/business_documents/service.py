@@ -21,6 +21,7 @@ class BusinessDocuments(BaseService):
     name_ar = tr("business_docs_name")
     name_en = tr("business_docs_name", "en")
     description_ar = tr("business_docs_description")
+    description_en = tr("business_docs_description", "en")
     worker_requirements = ("office_export",)
     input_schema = InputSchema(
         fields=[

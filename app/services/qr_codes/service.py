@@ -15,6 +15,7 @@ class QrCodes(BaseService):
     name_ar = tr("qr_name")
     name_en = tr("qr_name", "en")
     description_ar = tr("qr_description")
+    description_en = tr("qr_description", "en")
     price_sar = Decimal("3.00")
     requires_ai = False
     enabled_by_default = False

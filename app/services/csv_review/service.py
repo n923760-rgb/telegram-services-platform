@@ -15,6 +15,7 @@ class CsvReview(BaseService):
     name_ar = tr("csv_review_name")
     name_en = tr("csv_review_name", "en")
     description_ar = tr("csv_review_description")
+    description_en = tr("csv_review_description", "en")
     price_sar = Decimal("3.00")
     requires_ai = False
     enabled_by_default = False

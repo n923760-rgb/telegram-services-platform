@@ -99,6 +99,16 @@ async def publications_script():
     )
 
 
+def input_overview(plugin):
+    """Project possible intake kinds from the public schema, without exposing values."""
+    kinds = {}
+    for field in plugin.input_schema.conversation():
+        kind = "options" if field.choices else field.kind
+        maximum = field.max_items if field.multiple else 1
+        kinds[kind] = max(kinds.get(kind, 0), maximum)
+    return [{"kind": kind, "max_items": maximum} for kind, maximum in kinds.items()]
+
+
 def visible_services(rows, *, user_id: int, stars: bool, ai_available: bool):
     """Reuse registry/admission presentation policy; never claim checkout is available."""
     result = []
@@ -115,7 +125,14 @@ def visible_services(rows, *, user_id: int, stars: bool, ai_available: bool):
                 "name_ar": service.name_ar,
                 "name_en": service.name_en,
                 "description_ar": service.description_ar,
-                "description_en": service.description_ar,
+                # Translate the registered description only. A differing persisted
+                # description has no verified English translation.
+                "description_en": (
+                    plugin.description_en or service.description_ar
+                    if service.description_ar == plugin.description_ar
+                    else service.description_ar
+                ),
+                "input_types": input_overview(plugin),
                 "price": service.price_stars if stars else sar(service.price_halala),
                 "ai_unavailable": not ai_available and plugin.requires_ai,
                 "ai_options_unavailable": not ai_available and plugin.optional_ai,

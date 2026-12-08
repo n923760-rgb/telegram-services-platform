@@ -236,6 +236,7 @@ class BaseService:
     name_ar: str
     name_en: str
     description_ar: str
+    description_en: str | None = None  # Optional localized presentation, not persisted.
     price_sar: Decimal
     input_schema: InputSchema
     enabled_by_default = True

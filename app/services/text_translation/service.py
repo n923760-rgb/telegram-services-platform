@@ -14,6 +14,7 @@ class TextTranslation(BaseService):
     name_ar = tr("text_translation_name")
     name_en = tr("text_translation_name", "en")
     description_ar = tr("text_translation_description")
+    description_en = tr("text_translation_description", "en")
     price_sar = Decimal("3.00")
     requires_ai = True
     enabled_by_default = False

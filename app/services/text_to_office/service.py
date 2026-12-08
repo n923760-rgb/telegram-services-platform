@@ -22,6 +22,7 @@ class TextToOffice(BaseService):
     name_ar = tr("office_name")
     name_en = tr("office_name", "en")
     description_ar = tr("office_description")
+    description_en = tr("office_description", "en")
     price_sar = Decimal("5.00")
     requires_ai = False  # Direct Word can be enabled without a provider.
     optional_ai = True
