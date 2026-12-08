@@ -104,12 +104,12 @@ async function openRetry() {
   assert.deepEqual(calls[1], calls[0]);
   assert(all(root).some(node => node.textContent === "Review your request"));
 }
-async function fileScenario(kind, language, selected, expected, responseStatus = 200) {
+async function fileScenario(kind, language, selected, expected, responseStatus = 200, multiple = true) {
   const root = new Element("main");
   const calls = [];
   const field = {
     kind, prompt: { ar: "ملف", en: "File" }, choices: [], required: false,
-    multiple: true, received: 1, max_items: 3, max_bytes: 1024,
+    multiple, received: 1, max_items: 3, max_bytes: 1024,
   };
   const draft = { ready: false, name_ar: "خدمة", name_en: "Service",
     revision: "initial", field, editing: true };
@@ -151,6 +151,15 @@ async function fileScenario(kind, language, selected, expected, responseStatus =
     assert.equal(picker().disabled, false);
     return;
   }
+  if (multiple) {
+    assert.equal(calls.length, 1, "selection is staged before upload");
+    assert.equal(picker().multiple, true);
+    find(node => node.textContent === "Upload selected files").events.click();
+    await settle(controller);
+  } else {
+    assert.equal(picker().multiple, false);
+    assert(!find(node => node.textContent === "Upload selected files"));
+  }
   assert.equal(calls.length, 2);
   const upload = calls[1];
   assert.equal(upload.url, "/miniapp/api/draft/upload");
@@ -182,6 +191,7 @@ const file = (name, type, size = 1) => ({ name, type, size });
 const wrong = "This field does not support that file format. Choose a listed format.";
 const large = "The file exceeds the size limit. Choose a smaller file.";
 async function uploads() {
+  await fileScenario("image", "en", file("single.png", "image/png"), { mime: "image/png" }, 200, false);
   for (const [kind, selected, expected] of [
     ["image", file("clip.mp4", "video/mp4"), { error: wrong }],
     ["image", file("doc.pdf", "application/pdf"), { error: wrong }],
@@ -208,6 +218,95 @@ async function uploads() {
   await fileScenario("file", "en", file("doc.pdf", "application/pdf"),
     { mime: "application/pdf", error: "Check the field value or file type and size, then try again." }, 400);
 }
+async function orderedBatch(mode) {
+  const root = new Element("main");
+  const calls = [];
+  const field = { index: 0, kind: "image", choices: [], prompt: { en: "Images" },
+    required: true, multiple: true, received: 1, max_items: 4, max_bytes: 1024 };
+  const draft = { slug: "images_to_pdf", revision: "r1", ready: false, name_en: "Images", field };
+  let received = 1, failed = false, active = 0;
+  const context = {
+    window: {}, Uint8Array, crypto: require("node:crypto").webcrypto,
+    document: {
+      createElement: tag => new Element(tag),
+      getElementById: id => all(root).find(node => node.id === id),
+    },
+    fetch: async (url, options) => {
+      if (!url.endsWith("/upload")) return { ok: true, json: async () => ({ draft }) };
+      calls.push(options);
+      assert.equal(++active, 1, "uploads must never overlap");
+      await new Promise(resolve => setImmediate(resolve));
+      active--;
+      if (mode === "pause" && received === 2 && !failed) {
+        failed = true;
+        return { ok: false, status: 429 };
+      }
+      if (mode === "malformed" && !failed) {
+        failed = true;
+        return { ok: true, json: async () => ({}) };
+      }
+      received++;
+      const next = { ...draft, revision: "r" + received, field: { ...field, received } };
+      if (mode === "changed") next.field.index = 1;
+      if (mode === "hide") controller.hide();
+      return { ok: true, json: async () => ({ draft: next }) };
+    },
+  };
+  vm.runInNewContext(fs.readFileSync("app/miniapp/intake.js", "utf8"), context);
+  const controller = context.window.MiniAppIntake({ tg: { initData: "signed" }, exit() {} });
+  const find = predicate => all(root).find(predicate);
+  const picker = () => find(node => node.id === "intake-value");
+  const click = text => find(node => node.textContent === text).events.click();
+  const select = files => { const input = picker(); input.files = files; input.events.change(); };
+  const names = () => all(root).filter(n => n.className === "intake-upload-name").map(n => n.textContent);
+  const a = file("first.png", "image/png"), b = file("second.png", "image/png"),
+    c = file("<third>.png", "image/png"), d = file("fourth.png", "image/png");
+  controller.render(root, "en");
+  await controller.open("images_to_pdf");
+  select([a, b, c, d]);
+  assert(find(n => n.textContent === "The selection exceeds the remaining file limit for this field."));
+  assert.equal(names().length, 0);
+  select([a, file("video.mp4", "video/mp4")]);
+  assert.equal(names().length, 0, "invalid grouped selection must not partially stage");
+  select([a, b, c]);
+  assert.deepEqual(names(), [a.name, b.name, c.name]);
+  assert.equal(picker().disabled, true);
+  assert.equal(find(n => n.textContent === "Done adding files").disabled, true);
+  // Move the second file before the first, then remove the third.
+  all(root).filter(n => n.textContent === "Move up")[1].events.click();
+  assert.deepEqual(names(), [b.name, a.name, c.name]);
+  all(root).filter(n => n.textContent === "Remove")[2].events.click();
+  assert.deepEqual(names(), [b.name, a.name]);
+  assert.equal(picker().disabled, false);
+  assert.equal(calls.length, 0);
+  click("Upload selected files");
+  await settle(controller);
+  if (mode === "changed") {
+    assert.equal(calls.length, 1);
+    assert.equal(names().length, 0);
+    assert(find(n => n.textContent === "The draft or service terms changed. Refresh it or continue in bot chat."));
+    return;
+  }
+  if (mode === "hide") {
+    assert.equal(calls.length, 1);
+    return;
+  }
+  if (mode === "pause" || mode === "malformed") {
+    const before = calls.length;
+    assert.equal(before, mode === "pause" ? 2 : 1);
+    assert.equal(picker().disabled, true);
+    click("Try again");
+    await settle(controller);
+    assert.deepEqual(calls[before], calls[before - 1], "ambiguous retry must be exact");
+  }
+  const unique = calls.filter((r, i) => i === 0 ||
+    r.headers["X-Draft-Operation"] !== calls[i - 1].headers["X-Draft-Operation"]);
+  assert.deepEqual(unique.map(r => r.body), [b, a]);
+  assert.deepEqual(unique.map(r => r.headers["X-Draft-Revision"]), ["r1", "r2"]);
+  assert.equal(names().length, 0);
+  assert(find(n => n.textContent === "Uploaded files: 3 / 4"));
+  assert.equal(find(n => n.textContent === "Done adding files").disabled, false);
+}
 (async () => {
   await scenario(409, "input_invalid");
   await scenario(409, "cv_split_source_too_long");
@@ -218,5 +317,7 @@ async function uploads() {
   await scenario(429, "rate_limit");
   await openRetry();
   await uploads();
-  console.log("Intake rejection correction, uncertain retry and upload preflight: PASS");
+  for (const mode of ["normal", "pause", "malformed", "changed", "hide"])
+    await orderedBatch(mode);
+  console.log("Intake correction, upload preflight, ordered batches and exact retry: PASS");
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -947,3 +947,32 @@ h3 {
 .catalog-content .empty .secondary + .secondary {
   margin-block-start: 8px;
 }
+
+/* Local, ordered file selections. File names never become markup. */
+.intake-upload-list {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 24px;
+  margin-block: 12px;
+}
+.intake-upload-item {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.intake-upload-name {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
+.intake-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.intake-upload-actions .secondary {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 8px;
+}

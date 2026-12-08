@@ -69,10 +69,10 @@ async function main() {
     const requests = [];
     const uploads = [];
     const intakeDraft = {
-      ready: false, revision: "synthetic-revision", name_ar: "الصور", name_en: "Images",
+      slug: "images_to_pdf", ready: false, revision: "synthetic-revision", name_ar: "الصور", name_en: "Images",
       field: {
-        kind: "image", choices: [], prompt: { ar: "اختر صورة", en: "Choose an image" },
-        required: true, multiple: true, received: 1, max_items: 3, max_bytes: 1024,
+        index: 0, kind: "image", choices: [], prompt: { ar: "اختر صورة", en: "Choose an image" },
+        required: true, multiple: true, received: 1, max_items: 4, max_bytes: 1024,
       },
     };
     let mode = "ok";
@@ -212,8 +212,8 @@ async function main() {
           });
           if (uploads.length === 1) return route.fulfill({ status: 429, json: {} });
           return route.fulfill({ json: { draft: {
-            ...intakeDraft, revision: "new-revision",
-            field: { ...intakeDraft.field, received: 2 },
+            ...intakeDraft, revision: "revision-" + uploads.length,
+            field: { ...intakeDraft.field, received: uploads.length },
           } } });
         }
       }
@@ -746,22 +746,40 @@ async function main() {
     await page.getByText("The file exceeds the size limit. Choose a smaller file.", { exact: true }).waitFor();
     assert.equal(uploads.length, 0);
     // The routed server is synthetic; backend byte validation has its own tests.
-    await picker.setInputFiles({ name: "sample.PNG", mimeType: "application/octet-stream", buffer: Buffer.from("sample") });
+    await picker.setInputFiles([
+      { name: "sample.PNG", mimeType: "application/octet-stream", buffer: Buffer.from("sample") },
+      { name: "second.png", mimeType: "image/png", buffer: Buffer.from("second") },
+    ]);
+    await page.getByText("Files waiting to upload: 2", { exact: true }).waitFor();
+    assert.equal(uploads.length, 0);
+    await page.getByRole("button", { name: "Move up: second.png" }).click();
+    assert.deepEqual(await page.locator(".intake-upload-name").allTextContents(), ["second.png", "sample.PNG"]);
+    await page.locator("#lang").click();
+    await page.getByText("ملفات بانتظار الرفع: 2", { exact: true }).waitFor();
+    await noOverflow();
+    await page.locator("#lang").click();
+    await page.getByRole("button", { name: "Upload selected files", exact: true }).click();
     await page.getByText("Too many requests. Wait a minute before trying again.", { exact: true }).waitFor();
     assert.equal(await picker.isDisabled(), true);
     assert.equal(await page.getByRole("button", { name: "Done adding files" }).isDisabled(), true);
+    assert.equal(await page.getByRole("button", { name: "Remove: second.png" }).isDisabled(), true);
     await page.getByRole("button", { name: "Try again", exact: true }).click();
-    await page.getByText("Uploaded files: 2 / 3", { exact: true }).waitFor();
+    await page.getByText("Uploaded files: 3 / 4", { exact: true }).waitFor();
     assert.equal(await picker.isEnabled(), true);
-    assert.equal(uploads.length, 2);
+    assert.equal(await page.locator(".intake-upload-name").count(), 0);
+    assert.equal(uploads.length, 3);
     assert.equal(uploads[0].headers["content-type"], "image/png");
     assert.equal(uploads[0].headers["x-draft-revision"], "synthetic-revision");
     assert.match(uploads[0].headers["x-draft-operation"], /^[a-f0-9]{32}$/);
     assert.equal(uploads[1].headers["x-draft-operation"], uploads[0].headers["x-draft-operation"]);
-    assert.deepEqual(uploads[0].body, Buffer.from("sample"));
+    assert.deepEqual(uploads[0].body, Buffer.from("second"));
     assert.deepEqual(uploads[1].body, uploads[0].body);
+    assert.deepEqual(uploads[2].body, Buffer.from("sample"));
+    assert.equal(uploads[2].headers["x-draft-revision"], "revision-2");
+    assert.equal(uploads[2].headers["content-type"], "image/png");
+    assert.notEqual(uploads[2].headers["x-draft-operation"], uploads[0].headers["x-draft-operation"]);
     await noOverflow();
-    console.log("PASS: real Chromium intake file preflight, AR/EN messages, safe retry and mobile layout.");
+    console.log("PASS: real Chromium intake preflight, ordered batch staging, AR/EN, safe retry and mobile layout.");
     await page.addInitScript(() => {
       delete window.Telegram;
     });
