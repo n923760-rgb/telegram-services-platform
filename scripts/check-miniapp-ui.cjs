@@ -129,7 +129,8 @@ async function main() {
             body: "{}",
           });
         const data = structuredClone(snapshot);
-        if (mode === "intake-upload") data.intake_enabled = true;
+        if (mode === "intake-upload" || mode === "credit-intake") data.intake_enabled = true;
+        if (mode === "credit-intake") data.confirmation_enabled = true;
         if (mode.startsWith("tracking")) {
           data.orders = [
             "queued",
@@ -163,9 +164,13 @@ async function main() {
           data.services = [];
           data.orders = [];
         }
-        if (mode === "stars") {
+        if (mode === "stars" || mode === "stars-intake") {
           data.payment_mode = "stars";
           data.credit = null;
+          if (mode === "stars-intake") {
+            data.intake_enabled = true;
+            data.confirmation_enabled = true;
+          }
           data.services.forEach((s) => {
             s.price = 8;
           });
@@ -493,6 +498,13 @@ async function main() {
         exact: true,
       })
       .waitFor();
+    const word = snapshot.services.find(s => s.slug === "text_to_word_pdf");
+    assert.notEqual(word.description_en, word.description_ar);
+    assert.equal(await page.locator(".detail-description").innerText(), word.description_en);
+    await page.getByRole("heading", { name: "Before you start", exact: true }).waitFor();
+    assert.equal(await page.locator(".service-input-item").count(), word.input_types.length);
+    await page.getByText("Text or details", { exact: true }).waitFor();
+    await noOverflow();
     await page.locator("#service-request").click();
     assert.deepEqual(await page.evaluate(() => window.uiTest.links), [
       "https://t.me/ExampleBot?start=request_text_to_word_pdf",
@@ -689,6 +701,29 @@ async function main() {
     await page
       .getByRole("heading", { name: "الدفع بنجوم تيليجرام", exact: true })
       .waitFor();
+
+    mode = "stars-intake";
+    await load();
+    await allServices();
+    await page.locator('[data-service="images_to_pdf"]').click();
+    await page.getByText("قبل أن تبدأ", { exact: true }).waitFor();
+    await page.getByText("حتى 5 لكل حقل", { exact: true }).waitFor();
+    assert.equal(await page.locator("#service-start").isEnabled(), true);
+    assert.match(await page.locator(".action-hint").innerText(), /أكّد الطلب في البوت/);
+    await page.locator("#lang").click();
+    await page.getByText("Up to 5 per field", { exact: true }).waitFor();
+    assert.doesNotMatch(await page.locator(".steps-list").innerText(), /test credit/i);
+    assert.match(await page.locator(".action-hint").innerText(), /confirm in bot chat/i);
+    await noOverflow();
+
+    mode = "credit-intake";
+    await load();
+    await allServices();
+    await page.locator('[data-service="images_to_pdf"]').click();
+    await page.locator("#lang").click();
+    assert.match(await page.locator(".action-hint").innerText(), /confirm here/i);
+    assert.match(await page.locator(".steps-list").innerText(), /test-credit reservation/i);
+    await noOverflow();
 
     mode = "ok";
     for (const colorScheme of ["light", "dark"]) {

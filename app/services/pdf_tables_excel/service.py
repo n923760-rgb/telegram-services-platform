@@ -26,6 +26,7 @@ class PdfTablesExcel(BaseService):
     name_ar = tr("pdf_tables_name")
     name_en = tr("pdf_tables_name", "en")
     description_ar = tr("pdf_tables_description")
+    description_en = tr("pdf_tables_description", "en")
     price_sar = Decimal("5.00")
     requires_ai = False
     optional_ai = True

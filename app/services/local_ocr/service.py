@@ -21,6 +21,7 @@ class LocalOcr(BaseService):
     name_ar = tr("local_ocr_name")
     name_en = tr("local_ocr_name", "en")
     description_ar = tr("local_ocr_description")
+    description_en = tr("local_ocr_description", "en")
     price_sar = Decimal("2.00")
     enabled_by_default = False
     requires_ai = False

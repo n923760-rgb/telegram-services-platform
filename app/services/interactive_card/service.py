@@ -19,6 +19,7 @@ class InteractiveCard(BaseService):
     name_ar = tr("card_name")
     name_en = tr("card_name", "en")
     description_ar = tr("card_description")
+    description_en = tr("card_description", "en")
     price_sar = Decimal("15.00")
     requires_ai = False
     optional_ai = True

@@ -27,6 +27,7 @@ class CvFormatting(BaseService):
     name_ar = tr("cv_name")
     name_en = tr("cv_name", "en")
     description_ar = tr("cv_description")
+    description_en = tr("cv_description", "en")
     price_sar = Decimal("5.00")
     requires_ai = True
     enabled_by_default = False

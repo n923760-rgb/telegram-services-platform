@@ -15,6 +15,7 @@ class ImagesToPdf(BaseService):
     name_ar = tr("images_pdf_name")
     name_en = tr("images_pdf_name", "en")
     description_ar = tr("images_pdf_description")
+    description_en = tr("images_pdf_description", "en")
     price_sar = Decimal("2.00")
     requires_ai = False
     enabled_by_default = False

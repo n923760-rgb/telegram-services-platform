@@ -20,6 +20,7 @@ class DocumentImageEnhancement(BaseService):
     name_ar = tr("document_image_name")
     name_en = tr("document_image_name", "en")
     description_ar = tr("document_image_description")
+    description_en = tr("document_image_description", "en")
     price_sar = Decimal("2.00")
     requires_ai = True
     enabled_by_default = False

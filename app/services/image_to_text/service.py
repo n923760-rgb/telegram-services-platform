@@ -30,6 +30,7 @@ class ImageToText(BaseService):
     name_ar = tr("ocr_name")
     name_en = tr("ocr_name", "en")
     description_ar = tr("ocr_description")
+    description_en = tr("ocr_description", "en")
     price_sar = Decimal("3.00")
     enabled_by_default = False
     requires_ai = True

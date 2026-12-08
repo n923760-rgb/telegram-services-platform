@@ -19,6 +19,7 @@ class MeetingMinutes(BaseService):
     name_ar = tr("minutes_name")
     name_en = tr("minutes_name", "en")
     description_ar = tr("minutes_description")
+    description_en = tr("minutes_description", "en")
     price_sar = Decimal("5.00")
     requires_ai = True
     enabled_by_default = False

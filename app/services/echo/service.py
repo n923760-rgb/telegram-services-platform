@@ -11,6 +11,7 @@ class Echo(BaseService):
     name_ar = tr("echo_name")
     name_en = tr("echo_name", "en")
     description_ar = tr("echo_description")
+    description_en = tr("echo_description", "en")
     price_sar = Decimal("1.00")
     input_schema = InputSchema(fields=[InputField(name="text", prompt_key="input_text")])
 
