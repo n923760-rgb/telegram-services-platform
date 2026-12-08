@@ -42,6 +42,11 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       rate: "طلبات كثيرة خلال وقت قصير. انتظر دقيقة ثم أعد المحاولة.",
       choose: "اختر إجابة واحدة",
       limit: "الحد الأقصى للملف",
+      formats: "الصيغ المدعومة",
+      bytes: "بايت",
+      emptyFile: "الملف فارغ. اختر ملفًا يحتوي على بيانات.",
+      largeFile: "حجم الملف يتجاوز الحد المسموح. اختر ملفًا أصغر.",
+      wrongFile: "صيغة الملف غير مدعومة لهذا الحقل. اختر إحدى الصيغ الموضحة.",
       unavailable: "غير متاح مؤقتًا",
       reviewHint:
         "راجع بياناتك هنا، ثم انتقل للبوت لمراجعة السعر والتأكيد النهائي.",
@@ -91,6 +96,11 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       rate: "Too many requests. Wait a minute before trying again.",
       choose: "Choose one answer",
       limit: "Maximum file size",
+      formats: "Supported formats",
+      bytes: "bytes",
+      emptyFile: "The file is empty. Choose a file with content.",
+      largeFile: "The file exceeds the size limit. Choose a smaller file.",
+      wrongFile: "This field does not support that file format. Choose a listed format.",
       unavailable: "Temporarily unavailable",
       reviewHint:
         "Review your details here, then check the price and confirm in bot chat.",
@@ -113,6 +123,37 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
     },
   };
   const t = (key) => labels[lang][key];
+  // Browser metadata is advisory; the server still validates the received bytes.
+  const extensions = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    mp3: "audio/mpeg",
+    wav: "audio/wav",
+    ogg: "audio/ogg",
+    pdf: "application/pdf",
+  };
+  const aliases = {
+    "audio/x-wav": "audio/wav",
+    "audio/wave": "audio/wav",
+    "audio/mp3": "audio/mpeg",
+    "application/ogg": "audio/ogg",
+  };
+  function allowedExtensions(kind) {
+    return Object.keys(extensions).filter(
+      (ext) => kind === "file" || extensions[ext].startsWith(kind + "/"),
+    );
+  }
+  function uploadMime(file, allowed) {
+    let mime = (file.type || "").split(";")[0].trim().toLowerCase();
+    if (Object.hasOwn(aliases, mime)) mime = aliases[mime];
+    if (!mime || mime === "application/octet-stream") {
+      const ext = /\.([^.]+)$/.exec(file.name)?.[1].toLowerCase();
+      mime = Object.hasOwn(extensions, ext) ? extensions[ext] : "";
+    }
+    return allowed.some((ext) => extensions[ext] === mime) ? mime : null;
+  }
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -160,6 +201,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
     }
     if (draft && !draft.ready && draft.field) {
       const field = draft.field;
+      const pendingUpload = Boolean(retry?.file);
       const prompt = el(
         field.choices.length ? "p" : "label",
         "intake-prompt",
@@ -214,32 +256,44 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
         const input = el("input", "intake-file");
         input.id = "intake-value";
         input.type = "file";
-        const images = "image/jpeg,image/png,image/webp";
-        const audio = "audio/ogg,audio/mpeg,audio/wav";
-        input.accept =
-          field.kind === "image"
-            ? images
-            : field.kind === "audio"
-              ? audio
-              : images + "," + audio + ",application/pdf";
-        input.disabled = busy;
+        const allowed = allowedExtensions(field.kind);
+        input.accept = [
+          ...new Set(allowed.map((ext) => extensions[ext])),
+          ...allowed.map((ext) => "." + ext),
+        ].join(",");
+        // Do not replace a potentially applied upload with a new operation.
+        input.disabled = busy || pendingUpload;
         input.setAttribute("aria-label", t("upload"));
         input.addEventListener("change", () => {
+          if (busy || retry?.file) return;
           const file = input.files[0];
           if (!file) return;
-          if (!file.size || file.size > field.max_bytes) {
-            error = "invalid";
+          const mime = uploadMime(file, allowed);
+          error = !file.size
+            ? "emptyFile"
+            : file.size > field.max_bytes
+              ? "largeFile"
+              : !mime
+                ? "wrongFile"
+                : "";
+          if (error) {
             draw();
             return;
           }
-          mutate("answer", {}, file);
+          mutate("answer", {}, file, mime);
         });
         card.append(
           input,
+          el("p", "sub", t("formats") + ": " + allowed.join(", ").toUpperCase()),
           el(
             "p",
             "sub",
-            t("limit") + ": " + Math.round(field.max_bytes / 1048576) + " MB",
+            t("limit") + ": " +
+              (field.max_bytes % 1048576 === 0
+                ? field.max_bytes / 1048576 + " MiB"
+                : field.max_bytes % 1024 === 0
+                  ? field.max_bytes / 1024 + " KiB"
+                  : field.max_bytes + " " + t("bytes")),
           ),
         );
         if (field.multiple) {
@@ -250,22 +304,25 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
               t("received") + ": " + field.received + " / " + field.max_items,
             ),
           );
-          if (field.received)
-            card.appendChild(
-              button(t("done"), "primary", () => mutate("done")),
-            );
+          if (field.received) {
+            const done = button(t("done"), "primary", () => mutate("done"));
+            done.disabled = busy || pendingUpload;
+            card.appendChild(done);
+          }
         }
       }
-      if (!field.required && !field.received && !field.skip_blocked)
-        card.appendChild(
-          button(field.skip[lang] || t("skip"), "text-button", () =>
-            mutate("skip"),
-          ),
+      if (!field.required && !field.received && !field.skip_blocked) {
+        const skip = button(field.skip[lang] || t("skip"), "text-button", () =>
+          mutate("skip"),
         );
-      if (draft.editing)
-        card.appendChild(
-          button(t("abort"), "text-button", () => mutate("abort")),
-        );
+        skip.disabled = busy || pendingUpload;
+        card.appendChild(skip);
+      }
+      if (draft.editing) {
+        const abort = button(t("abort"), "text-button", () => mutate("abort"));
+        abort.disabled = busy || pendingUpload;
+        card.appendChild(abort);
+      }
     }
     if (draft && draft.ready) {
       card.append(
@@ -378,19 +435,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
           cache: "no-store",
           headers: file
             ? {
-                "Content-Type":
-                  file.type ||
-                  {
-                    pdf: "application/pdf",
-                    png: "image/png",
-                    jpg: "image/jpeg",
-                    jpeg: "image/jpeg",
-                    webp: "image/webp",
-                    mp3: "audio/mpeg",
-                    wav: "audio/wav",
-                    ogg: "audio/ogg",
-                  }[file.name.split(".").pop().toLowerCase()] ||
-                  "application/octet-stream",
+                "Content-Type": operation.mime,
                 "X-Telegram-Init-Data": tg.initData,
                 "X-Draft-Revision": payload.revision,
                 "X-Draft-Operation": payload.operation,
@@ -417,7 +462,11 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
                 : response.status === 409
                   ? "conflict"
                   : [400, 413, 415].includes(response.status)
-                    ? "invalid"
+                    ? file && response.status === 413
+                      ? "largeFile"
+                      : file && response.status === 415
+                        ? "wrongFile"
+                        : "invalid"
                     : "failure";
         if (response.status < 500 && response.status !== 429) retry = null;
         if (confirming && response.status === 409) {
@@ -466,8 +515,8 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
         document.getElementById("intake-title")?.focus();
     }
   }
-  function mutate(action, extra = {}, file = null) {
-    if (busy || !draft) return;
+  function mutate(action, extra = {}, file = null, mime = null) {
+    if (busy || !draft || retry?.file) return;
     const operation = {
       payload: {
         action,
@@ -479,6 +528,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
         ...extra,
       },
       file,
+      mime,
     };
     retry = operation;
     return send(operation);
@@ -510,7 +560,6 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       receipt = null;
       agreed = false;
       entered = "";
-      retry = null;
       retry = { payload: { action: "open", slug } };
       return send(retry);
     },

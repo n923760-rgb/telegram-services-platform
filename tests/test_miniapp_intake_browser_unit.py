@@ -1,4 +1,4 @@
-"""Run the real JavaScript controller's rejection and ambiguous-retry regression."""
+"""Run the real JavaScript controller's rejection, ambiguous-retry and upload preflight regressions."""
 
 import shutil
 import subprocess

@@ -67,6 +67,14 @@ async function main() {
     const page = await context.newPage();
     const errors = [];
     const requests = [];
+    const uploads = [];
+    const intakeDraft = {
+      ready: false, revision: "synthetic-revision", name_ar: "الصور", name_en: "Images",
+      field: {
+        kind: "image", choices: [], prompt: { ar: "اختر صورة", en: "Choose an image" },
+        required: true, multiple: true, received: 1, max_items: 3, max_bytes: 1024,
+      },
+    };
     let mode = "ok";
     let releaseFetch;
     page.on("pageerror", (error) => errors.push(error.message));
@@ -121,6 +129,7 @@ async function main() {
             body: "{}",
           });
         const data = structuredClone(snapshot);
+        if (mode === "intake-upload") data.intake_enabled = true;
         if (mode.startsWith("tracking")) {
           data.orders = [
             "queued",
@@ -190,6 +199,23 @@ async function main() {
           contentType: "application/json",
           body: JSON.stringify(data),
         });
+      }
+      if (mode === "intake-upload" && url.origin === "https://miniapp.test") {
+        if (pathname === "/miniapp/api/draft") {
+          assert.equal(route.request().postDataJSON().action, "open");
+          return route.fulfill({ json: { draft: intakeDraft } });
+        }
+        if (pathname === "/miniapp/api/draft/upload") {
+          uploads.push({
+            headers: route.request().headers(),
+            body: route.request().postDataBuffer(),
+          });
+          if (uploads.length === 1) return route.fulfill({ status: 429, json: {} });
+          return route.fulfill({ json: { draft: {
+            ...intakeDraft, revision: "new-revision",
+            field: { ...intakeDraft.field, received: 2 },
+          } } });
+        }
       }
       if (
         url.origin === "https://miniapp.test" &&
@@ -699,6 +725,43 @@ async function main() {
         await noOverflow();
       }
     }
+    mode = "intake-upload";
+    await page.setViewportSize({ width: 320, height: 844 });
+    await load();
+    await allServices();
+    await page.locator('[data-service="images_to_pdf"]').click();
+    await page.locator("#service-start").click();
+    const picker = page.locator("#intake-value");
+    await picker.waitFor();
+    await page.getByText("الصيغ المدعومة: JPG, JPEG, PNG, WEBP", { exact: true }).waitFor();
+    assert.match(await picker.getAttribute("accept"), /\.png/);
+    await picker.setInputFiles({ name: "movie.mp4", mimeType: "video/mp4", buffer: Buffer.from("invalid") });
+    await page.getByText("صيغة الملف غير مدعومة لهذا الحقل. اختر إحدى الصيغ الموضحة.", { exact: true }).waitFor();
+    assert.equal(uploads.length, 0);
+    await noOverflow();
+    await page.locator("#lang").click();
+    await picker.setInputFiles({ name: "empty.png", mimeType: "image/png", buffer: Buffer.alloc(0) });
+    await page.getByText("The file is empty. Choose a file with content.", { exact: true }).waitFor();
+    await picker.setInputFiles({ name: "large.png", mimeType: "image/png", buffer: Buffer.alloc(1025) });
+    await page.getByText("The file exceeds the size limit. Choose a smaller file.", { exact: true }).waitFor();
+    assert.equal(uploads.length, 0);
+    // The routed server is synthetic; backend byte validation has its own tests.
+    await picker.setInputFiles({ name: "sample.PNG", mimeType: "application/octet-stream", buffer: Buffer.from("sample") });
+    await page.getByText("Too many requests. Wait a minute before trying again.", { exact: true }).waitFor();
+    assert.equal(await picker.isDisabled(), true);
+    assert.equal(await page.getByRole("button", { name: "Done adding files" }).isDisabled(), true);
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+    await page.getByText("Uploaded files: 2 / 3", { exact: true }).waitFor();
+    assert.equal(await picker.isEnabled(), true);
+    assert.equal(uploads.length, 2);
+    assert.equal(uploads[0].headers["content-type"], "image/png");
+    assert.equal(uploads[0].headers["x-draft-revision"], "synthetic-revision");
+    assert.match(uploads[0].headers["x-draft-operation"], /^[a-f0-9]{32}$/);
+    assert.equal(uploads[1].headers["x-draft-operation"], uploads[0].headers["x-draft-operation"]);
+    assert.deepEqual(uploads[0].body, Buffer.from("sample"));
+    assert.deepEqual(uploads[1].body, uploads[0].body);
+    await noOverflow();
+    console.log("PASS: real Chromium intake file preflight, AR/EN messages, safe retry and mobile layout.");
     await page.addInitScript(() => {
       delete window.Telegram;
     });
