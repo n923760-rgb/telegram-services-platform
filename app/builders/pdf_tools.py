@@ -4,6 +4,7 @@ from io import BytesIO
 
 from pypdf import PdfReader, PdfWriter
 
+from app.builders.pdf_page_content import evidence, validate_pages
 from app.builders.quality import validate
 from app.files.pdf_forms import has_interactive_content
 from app.files.pdf_layers import has_layer_declaration
@@ -57,9 +58,11 @@ def build(
                 raise PdfToolError("pdf_tools_layers")
             readers.append(reader)
         writer = PdfWriter()
+        expected = []
         if operation == "merge":
             for reader in readers:
                 for page in reader.pages:
+                    expected.append(evidence(page))
                     writer.add_page(page)
         else:
             try:
@@ -70,17 +73,24 @@ def build(
                 raise PdfToolError("pdf_page_selection")
             if operation == "extract":
                 for number in selected:
-                    writer.add_page(readers[0].pages[number - 1])
+                    page = readers[0].pages[number - 1]
+                    expected.append(evidence(page))
+                    writer.add_page(page)
             else:
                 selected = set(selected)
                 for number, page in enumerate(readers[0].pages, 1):
+                    expected.append(
+                        evidence(page, (page.rotation + int(rotation)) % 360)
+                        if number in selected
+                        else evidence(page)
+                    )
                     copied = writer.add_page(page)
                     if number in selected:
                         copied.rotate(int(rotation))
                         copied.rotation %= 360
         buffer = BytesIO()
         writer.write(buffer)
-        return validate(buffer.getvalue(), "pdf")
+        return validate_pages(validate(buffer.getvalue(), "pdf"), expected)
     except PdfToolError:
         raise
     except Exception:
