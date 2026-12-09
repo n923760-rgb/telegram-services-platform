@@ -151,3 +151,72 @@ def test_native_table_direction_is_per_prose_and_per_cell_with_exact_contacts():
         assert [cell.text_frame.paragraphs[0]._p.pPr.get("rtl") for cell in row.cells] == list(
             map(str, flags)
         )
+
+
+@pytest.mark.parametrize(
+    "contact",
+    ["help@demo.invalid", "https://e.invalid/2026-10-24", "www.example.invalid/a"],
+)
+@pytest.mark.parametrize("cover", [False, True])
+def test_ascii_contacts_are_explicit_ltr_runs_in_editable_titles_bullets_and_cells(contact, cover):
+    from pptx.util import Pt
+
+    from app.builders.pptx_content import inspect_pptx_content
+
+    text = f"راجع {contact} الآن"
+    slides = [{"title": text, "bullets": [text]}]
+    if not cover:
+        slides[0]["bullets"] += ["مراجعة المصدر", "تأكيد الموعد"]
+    slides.append({"title": "السجل", "table": {"columns": ["المرجع"], "rows": [[text]]}})
+    plan = Deck.model_validate({"slides": slides})
+    original = plan.model_dump_json()
+    content = build(plan)
+    assert inspect_pptx_content(plan, content)
+    deck = Presentation(BytesIO(content))
+    paragraphs = [
+        shape.text_frame.paragraphs[0]
+        for shape in deck.slides[0].shapes
+        if shape.name in {"Slide title", "Slide content"}
+    ]
+    table = next(shape.table for shape in deck.slides[-1].shapes if shape.has_table)
+    paragraphs.append(table.cell(1, 0).text_frame.paragraphs[0])
+    for paragraph in paragraphs:
+        assert paragraph.text == text
+        assert paragraph._p.pPr.get("rtl") == "1"
+        assert [run.text for run in paragraph.runs] == ["راجع ", contact, " الآن"]
+        before, token, after = paragraph.runs
+        assert token._r.rPr.find(qn("a:rtl")).get("val") == "0"
+        assert token._r.rPr.get("lang") == "en-US"
+        assert before._r.rPr.get("lang") == after._r.rPr.get("lang") == "ar-SA"
+        assert before.font.size == token.font.size == after.font.size
+        assert token.font.size >= Pt(20)
+        assert token.font.name == before.font.name
+        assert token.font.bold == before.font.bold
+    assert plan.model_dump_json() == original
+
+
+def test_non_ascii_url_and_english_prose_do_not_gain_forced_ltr_runs():
+    text = "راجع https://example.invalid/مسار الآن"
+    english = "Contact help@demo.invalid for details"
+    plan = Deck.model_validate({"slides": [{"title": "المراجع", "bullets": [text, english]}]})
+    presentation = Presentation(BytesIO(build(plan)))
+    body = next(shape for shape in presentation.slides[0].shapes if shape.name == "Slide content")
+    for paragraph, original in zip(body.text_frame.paragraphs, [text, english], strict=True):
+        assert paragraph.text == original
+        assert len(paragraph.runs) == 1
+        assert paragraph.runs[0]._r.rPr.find(qn("a:rtl")) is None
+
+
+def test_multiple_ascii_contacts_and_dates_preserve_exact_source_boundaries():
+    text = "أرسل إلى a@e.invalid قبل 2026-11-18 ثم راجع www.example.invalid"
+    plan = Deck.model_validate({"slides": [{"title": "المتابعة", "bullets": [text]}]})
+    content = build(plan)
+    from app.builders.pptx_content import inspect_pptx_content
+
+    assert inspect_pptx_content(plan, content)
+    presentation = Presentation(BytesIO(content))
+    body = next(shape for shape in presentation.slides[0].shapes if shape.name == "Slide content")
+    paragraph = body.text_frame.paragraphs[0]
+    assert paragraph.text.replace("\u200e", "").replace("\v", " ") == text
+    tokens = [run.text for run in paragraph.runs if run._r.rPr.find(qn("a:rtl")) is not None]
+    assert tokens == ["a@e.invalid", "\u200e2026-11-18\u200e", "www.example.invalid"]

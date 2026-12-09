@@ -91,17 +91,20 @@ def _style_run(run, size, bold, color, *, ltr_token=False):
 
 def _paragraph(paragraph, text, rtl, align, size, bold, color, *, bullet=False):
     visible = safe_text(text)
-    # Give each date or date-leading contact its own LTR run. The Microsoft
-    # mobile preview can reverse a date inside a mixed Arabic run despite LRMs.
+    # Isolate ASCII contacts and dates in explicit LTR runs within Arabic prose.
+    # Preserve contact characters exactly; only the existing date display policy
+    # adds LRMs. A non-ASCII URL may itself contain RTL text, so leave it intact.
     ltr_runs = set()
     if rtl:
         paragraph.clear()
         offset = 0
         for match in INLINE_LTR.finditer(visible):
-            if not DATE_TOKEN.match(match[0]):
+            token = match[0]
+            date_like = DATE_TOKEN.match(token)
+            if not date_like and not token.isascii():
                 continue
             paragraph._p.append_text(visible[offset : match.start()])
-            ltr_runs.add(paragraph._p.add_r("\u200e" + match[0] + "\u200e"))
+            ltr_runs.add(paragraph._p.add_r("\u200e" + token + "\u200e" if date_like else token))
             offset = match.end()
         paragraph._p.append_text(visible[offset:])
     else:
