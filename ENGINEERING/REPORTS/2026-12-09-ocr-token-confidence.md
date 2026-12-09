@@ -1,0 +1,6 @@
+# Native OCR uncertain lexical tokens — 2026-12-09 (Asia/Riyadh)
+
+- FACT: Main `3a6324d` includes merged #285 after workflow 48302516734 succeeded. The prior length-weighted TSV confidence accepted a synthetic Arabic line with a 2% confidence negation at 90.18% overall confidence.
+- CHANGE: Reject nonblank alphabetic tokens below 50% native confidence, independently of average score. Keep the existing 85% numeric-token and 70% aggregate gates, punctuation-only behavior, source text, file limits and provider routing. Image-to-text uses its existing uncertain-native fallback (when configured); no additional AI call allowance or price change.
+- PASS LOCALLY: 73 focused tests (22 new, including real English Tesseract recognition, Arabic/English low-confidence synthetic TSV, threshold boundaries, and existing AI fallback without additional review or storage on rejection). Repository-wide Ruff and diff checks passed.
+- LIMIT: Native confidence is a heuristic, not independent transcription accuracy; more uncertain native inputs may require the already-configured AI fallback. Local Tesseract lacks the Arabic model, so real Arabic recognition and full hosted CI remain required before merge. No production or financial changes.
