@@ -7,6 +7,7 @@ from openpyxl import Workbook, load_workbook
 
 from app.builders import excel
 from app.builders.arabic_table_text import has_presentation_forms, recover_visual_arabic
+from app.builders.pdf_tables_content import SheetEvidence, validate_content
 from app.builders.quality import validate
 from app.builders.schema import Table
 from app.core.i18n import tr
@@ -66,6 +67,14 @@ def build(extraction, labels, *, language, enhanced, visual_arabic=False, source
         raise ValueError("source headers and proposed headers are separate choices")
     book = Workbook()
     book.remove(book.active)
+    evidence: list[SheetEvidence] = []
+
+    def add_sheet(title, columns, rows, name, note):
+        evidence.append(
+            SheetEvidence(name, title, note, tuple(columns), tuple(tuple(row) for row in rows))
+        )
+        append_sheet(book, title, columns, rows, name, note)
+
     label_map = {table.table_id: table for table in labels.tables}
     audit = []
     for number, table in enumerate(extraction.tables, 1):
@@ -113,11 +122,8 @@ def build(extraction, labels, *, language, enhanced, visual_arabic=False, source
             data_rows = data_rows[1:]
         if visual_arabic:
             note += "\n" + tr("pdf_tables_arabic_note", language, changed=changed, skipped=skipped)
-        append_sheet(
-            book, proposal.title, [*proposal.columns, reference], data_rows, f"Data{number}", note
-        )
-        append_sheet(
-            book,
+        add_sheet(proposal.title, [*proposal.columns, reference], data_rows, f"Data{number}", note)
+        add_sheet(
             tr("pdf_tables_source", language, number=number),
             [*source_columns, reference],
             rows,
@@ -134,8 +140,7 @@ def build(extraction, labels, *, language, enhanced, visual_arabic=False, source
                 str(table.whitespace),
             ]
         )
-    append_sheet(
-        book,
+    add_sheet(
         tr("pdf_tables_audit", language),
         [
             tr("pdf_tables_audit_" + key, language)
@@ -149,4 +154,4 @@ def build(extraction, labels, *, language, enhanced, visual_arabic=False, source
     content = BytesIO()
     book.save(content)
     book.close()
-    return validate(content.getvalue(), "xlsx")
+    return validate_content(validate(content.getvalue(), "xlsx"), evidence)

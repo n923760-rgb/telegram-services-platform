@@ -82,14 +82,17 @@ class PdfTablesExcel(BaseService):
                     raise ValueError("invalid direct continuation")
             except (ValidationError, ValueError):
                 raise ServiceError("provider_invalid") from None
-            content = build(
-                prepared.extraction,
-                prepared.labels,
-                language=values.language,
-                enhanced=values.mode == "labels",
-                visual_arabic=values.arabic_order == "visual",
-                source_headers=values.mode == "source",
-            )
+            try:
+                content = build(
+                    prepared.extraction,
+                    prepared.labels,
+                    language=values.language,
+                    enhanced=values.mode == "labels",
+                    visual_arabic=values.arabic_order == "visual",
+                    source_headers=values.mode == "source",
+                )
+            except Exception:
+                raise ServiceError("provider_invalid") from None
             artifact = self.runtime.storage.save(
                 "tables.xlsx",
                 content,
