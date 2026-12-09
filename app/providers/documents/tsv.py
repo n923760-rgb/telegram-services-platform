@@ -34,8 +34,13 @@ def parse(data: bytes) -> Recognition:
             confidence = float(row["conf"])
             if not math.isfinite(confidence) or not 0 <= confidence <= 100:
                 raise ValueError
-            # Be stricter on amounts/identifiers; even high confidence can be wrong.
+            # A length-weighted average can hide a very uncertain short word
+            # (including a negation such as "not" or "لا") inside a long line.
+            # Reject an uncertain lexical token rather than silently guessing.
+            # Numeric identifiers keep their existing stricter threshold.
             if any(char.isdigit() for char in word) and confidence < 85:
+                raise DocumentError("ocr_unclear")
+            if any(char.isalpha() for char in word) and confidence < 50:
                 raise DocumentError("ocr_unclear")
             position = tuple(
                 int(row[key]) for key in ("page_num", "block_num", "par_num", "line_num")
