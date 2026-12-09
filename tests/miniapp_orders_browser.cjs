@@ -20,7 +20,11 @@ class Element {
   setAttribute(key, value) { this.attributes[key] = String(value); }
   removeAttribute(key) { delete this.attributes[key]; }
   addEventListener(event, handler) { this.events[event] = handler; }
-  querySelectorAll(tag) { return all(this).filter(node => node.tag === tag); }
+  querySelectorAll(tag) {
+    if (tag === "[data-service]") return all(this).filter(node => node.dataset.service);
+    if (tag === "[data-group]") return all(this).filter(node => node.dataset.group);
+    return all(this).filter(node => node.tag === tag);
+  }
   focus() { document.activeElement = this; }
 }
 function all(node) { return [node, ...node.children.flatMap(all)]; }
@@ -40,8 +44,23 @@ const order = (reference, status, name_ar, name_en) => ({
   reference, status, name_ar, name_en, status_ar: "حالة الطلب", status_en: "Order status",
   created_at: "2026-12-08T16:00:00Z", payment_mode: "test_credit", amount: "3.00",
 });
+const service = (slug, price, name_en, extra = {}) => ({
+  slug, price, name_en, name_ar: name_en, category: "documents",
+  description_en: "Document service", description_ar: "خدمة مستند",
+  ...extra,
+});
 let overview = {
-  language: "ar", services: [], payment_mode: "test_credit",
+  language: "ar", payment_mode: "test_credit",
+  services: [
+    service("expensive", "10.00", "Document"),
+    service("cheap", "2.00", "Document basic"),
+    service("tie", 2, "Document alt"),
+    service("paused", "1.50", "Document paused", { ai_unavailable: true }),
+    service("unknown", null, "Document unknown"),
+    service("blank", "", "Document blank"),
+    service("by-description", 0, "Scan"),
+    service("other", 3, "Document image", { category: "images" }),
+  ],
   orders_window: 8, orders: [
     order("AB123456", "awaiting_payment", "مستند 1", "Document 1"),
     order("bb223456", "waiting_confirmation", "مراجعة", "Review"),
@@ -126,4 +145,68 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
   assert(calls.every(call => call.url === "/miniapp/api/overview" &&
     call.body === '{"init_data":"signed"}'));
   console.log("Order search, action filter, reference handoff, refresh and private-state clearing: PASS");
+  const tabButton = name => all(root).find(node => node.dataset.tab === name);
+  const group = name => all(root).find(node => node.dataset.group === name);
+  const slugs = () => all(root).filter(node => node.dataset.service).map(node => node.dataset.service);
+  const sort = value => {
+    const select = byId("catalog-sort");
+    select.value = value;
+    select.events.change();
+    assert.equal(document.activeElement, byId("catalog-sort"));
+  };
+  const beforeSort = calls.length;
+  tabButton("services").events.click();
+  group("files").events.click();
+  const baseline = ["expensive", "cheap", "tie", "paused", "unknown", "blank", "by-description"];
+  assert.deepEqual(slugs(), baseline);
+  assert.equal(byId("catalog-sort").value, "default");
+  sort("price-asc");
+  assert.deepEqual(slugs(), ["by-description", "paused", "cheap", "tie", "expensive", "unknown", "blank"]);
+  sort("price-desc");
+  assert.deepEqual(slugs(), ["expensive", "cheap", "tie", "paused", "by-description", "unknown", "blank"]);
+  click("catalog-available");
+  assert.deepEqual(slugs(), ["expensive", "cheap", "tie", "by-description", "unknown", "blank"]);
+  click("lang");
+  assert.equal(byId("catalog-sort").value, "price-desc");
+  assert(all(root).some(node => node.textContent === "Sort services"));
+  const search = byId("service-search");
+  search.value = "document";
+  search.events.input();
+  sort("price-asc");
+  assert.deepEqual(slugs(), ["by-description", "cheap", "tie", "expensive", "unknown", "blank"]);
+  all(root).find(node => node.dataset.service === "cheap").events.click();
+  click("service-back");
+  assert.equal(byId("catalog-sort").value, "price-asc");
+  assert.equal(document.activeElement.dataset.service, "cheap");
+  sort("invalid");
+  assert.equal(byId("catalog-sort").value, "default");
+  assert.deepEqual(slugs(), ["expensive", "cheap", "tie", "unknown", "blank", "by-description"]);
+  sort("price-desc");
+  all(root).find(node => node.className === "back-button").events.click();
+  group("files").events.click();
+  assert.equal(byId("catalog-sort").value, "default");
+  assert.deepEqual(slugs(), baseline);
+  assert.equal(calls.length, beforeSort);
+  sort("price-asc");
+  tabButton("orders").events.click();
+  overview = { ...overview, payment_mode: "stars", services: overview.services.map(item => ({
+    ...item, price: item.price === null || item.price === "" ? item.price : Number(item.price) * 10,
+  })) };
+  click("refresh-orders");
+  await settle();
+  tabButton("services").events.click();
+  assert.equal(byId("catalog-sort").value, "price-asc");
+  assert.deepEqual(slugs(), ["by-description", "paused", "cheap", "tie", "expensive", "unknown", "blank"]);
+  tabButton("orders").events.click();
+  status = 401;
+  click("refresh-orders");
+  await settle();
+  status = 200;
+  all(root).find(node => node.textContent === "Try again").events.click();
+  await settle();
+  tabButton("services").events.click();
+  group("files").events.click();
+  assert.equal(byId("catalog-sort").value, "default");
+  assert.deepEqual(slugs(), baseline);
+  console.log("Catalog price sorting, search, filters, stable ties, unknown prices, focus and privacy: PASS");
 })().catch(error => { console.error(error); process.exitCode = 1; });

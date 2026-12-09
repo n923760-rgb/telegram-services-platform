@@ -38,7 +38,8 @@ button:disabled {
   opacity: 0.55;
 }
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
@@ -938,6 +939,28 @@ h3 {
   background: var(--card);
   font-size: 13px;
   text-align: start;
+}
+.catalog-sort {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+.catalog-sort select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--card);
+  font: inherit;
 }
 .catalog-filter[aria-pressed="true"] {
   border-color: var(--accent);

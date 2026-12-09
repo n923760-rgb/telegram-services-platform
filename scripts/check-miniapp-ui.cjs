@@ -633,6 +633,21 @@ async function main() {
     await load();
     await allServices();
     const beforeAvailability = requests.length;
+    const slugs = () => page.locator("[data-service]").evaluateAll(
+      nodes => nodes.map(node => node.dataset.service),
+    );
+    const ordered = (services, direction) => services.slice()
+      .sort((a, b) => direction * (Number(a.price) - Number(b.price)))
+      .map(service => service.slug);
+    assert.equal(await page.locator("#catalog-sort").inputValue(), "default");
+    await page.getByLabel("ترتيب الخدمات").selectOption("price-asc");
+    assert.deepEqual(await slugs(), ordered(snapshot.services, 1));
+    assert.equal(await page.locator("#catalog-sort").evaluate(el => el === document.activeElement), true);
+    await page.locator("#catalog-sort").selectOption("price-desc");
+    assert.deepEqual(await slugs(), ordered(snapshot.services, -1));
+    await page.setViewportSize({ width: 320, height: 844 });
+    await noOverflow();
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#catalog-available").click();
     assert.equal(
       await page.locator("#catalog-available").getAttribute("aria-pressed"),
@@ -642,6 +657,7 @@ async function main() {
       await page.locator("[data-service]").count(),
       Math.floor(serviceCount / 2),
     );
+    assert.deepEqual(await slugs(), ordered(snapshot.services.filter((_, index) => index % 2 !== 0), -1));
     assert.equal(
       await page.locator("#catalog-available").evaluate((el) => el === document.activeElement),
       true,
@@ -661,6 +677,10 @@ async function main() {
     );
     await page.locator("#catalog-available").click();
     assert.equal(await page.locator("[data-service]").count(), serviceCount);
+    assert.equal(await page.getByLabel("Sort services").inputValue(), "price-desc");
+    assert.deepEqual(await slugs(), ordered(snapshot.services, -1));
+    await page.locator("#catalog-sort").selectOption("default");
+    assert.deepEqual(await slugs(), snapshot.services.map(service => service.slug));
     assert.equal(requests.length, beforeAvailability);
     await page.locator("#service-search").fill("مستندات");
     const bilingualCount = await page.locator("[data-service]").count();

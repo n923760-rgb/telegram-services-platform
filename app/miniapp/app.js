@@ -13,6 +13,7 @@
   let category = null;
   let query = "";
   let availableOnly = false;
+  let catalogSort = "default";
   let selectedService = null;
   let noticeKey = "loading";
   let loading = false;
@@ -118,6 +119,10 @@
       trySearch: "جرّب كلمة أخرى، أو ابحث في جميع الأقسام.",
       searchAll: "البحث في جميع الخدمات",
       availableOnly: "المتاحة الآن فقط",
+      catalogSort: "ترتيب الخدمات",
+      sortDefault: "الترتيب الافتراضي",
+      sortPriceAsc: "الأقل سعرًا",
+      sortPriceDesc: "الأعلى سعرًا",
       noAvailable: "لا توجد خدمات متاحة ضمن هذه النتائج",
       showAll: "عرض الخدمات المتوقفة أيضًا",
       noServices: "لا توجد خدمات متاحة حاليًا",
@@ -243,6 +248,10 @@
       trySearch: "Try another word, or search every category.",
       searchAll: "Search all services",
       availableOnly: "Available now only",
+      catalogSort: "Sort services",
+      sortDefault: "Default order",
+      sortPriceAsc: "Price: low to high",
+      sortPriceDesc: "Price: high to low",
       noAvailable: "No available services in these results",
       showAll: "Include temporarily paused services",
       noServices: "No services are currently available",
@@ -420,6 +429,13 @@
       .replace(/[^\p{Letter}\p{Number}]+/gu, " ")
       .trim();
   }
+  function catalogPrice(service) {
+    const value = service.price;
+    if (typeof value !== "number" && (typeof value !== "string" || !value.trim()))
+      return null;
+    const amount = Number(value);
+    return Number.isFinite(amount) && amount >= 0 ? amount : null;
+  }
   function matchingServices() {
     const eligible = data.services.filter(
       (service) =>
@@ -427,9 +443,8 @@
         (!availableOnly || !service.ai_unavailable),
     );
     const term = normalize(query);
-    if (!term) return eligible;
     const tokens = term.split(" ");
-    return eligible
+    const selected = !term ? eligible : eligible
       .map((service) => {
         const titles = [service.name_ar, service.name_en].map(normalize);
         const title = titles.join(" ");
@@ -446,6 +461,16 @@
       .filter(({ rank }) => rank > 0)
       .sort((a, b) => b.rank - a.rank)
       .map(({ service }) => service);
+    if (catalogSort === "default") return selected;
+    const direction = catalogSort === "price-asc" ? 1 : -1;
+    // Stable ties retain the existing catalog/search relevance order. Unknown prices go last.
+    return selected.slice().sort((a, b) => {
+      const left = catalogPrice(a);
+      const right = catalogPrice(b);
+      if (left === null) return right === null ? 0 : 1;
+      if (right === null) return -1;
+      return direction * (left - right);
+    });
   }
   function focus(id) {
     const node = document.getElementById(id);
@@ -520,6 +545,7 @@
     category = null;
     query = "";
     availableOnly = false;
+    catalogSort = "default";
     render();
     const item = Array.from(screen.querySelectorAll("[data-group]")).find(
       function (node) {
@@ -677,6 +703,31 @@
     available.id = "catalog-available";
     available.setAttribute("aria-pressed", String(availableOnly));
     filters.appendChild(available);
+    const sort = element("label", "catalog-sort");
+    sort.htmlFor = "catalog-sort";
+    sort.appendChild(element("span", "", t("catalogSort")));
+    const select = element("select", "");
+    select.id = "catalog-sort";
+    const sortOptions = [
+      ["default", "sortDefault"],
+      ["price-asc", "sortPriceAsc"],
+      ["price-desc", "sortPriceDesc"],
+    ];
+    for (const [value, label] of sortOptions) {
+      const option = element("option", "", t(label));
+      option.value = value;
+      select.appendChild(option);
+    }
+    select.value = catalogSort;
+    select.addEventListener("change", function () {
+      catalogSort = sortOptions.some(([value]) => value === select.value)
+        ? select.value
+        : "default";
+      renderCatalog(content, status);
+      focus("catalog-sort");
+    });
+    sort.appendChild(select);
+    filters.appendChild(sort);
     content.appendChild(filters);
     const list = element("div", "service-list");
     for (const service of selected) list.appendChild(serviceCard(service));
@@ -733,7 +784,10 @@
       query = "";
       input.value = "";
       clear.hidden = true;
-      if (!category) availableOnly = false;
+      if (!category) {
+        availableOnly = false;
+        catalogSort = "default";
+      }
       renderCatalog(content, status);
       input.focus();
     });
@@ -743,7 +797,10 @@
     input.addEventListener("input", function () {
       query = input.value.slice(0, 120);
       clear.hidden = !query;
-      if (!category && !query) availableOnly = false;
+      if (!category && !query) {
+        availableOnly = false;
+        catalogSort = "default";
+      }
       renderCatalog(content, status);
     });
     search.append(icon("search"), input, clear);
@@ -1237,6 +1294,7 @@
     category = null;
     query = "";
     availableOnly = false;
+    catalogSort = "default";
     catalogScroll = 0;
     selectedService = null;
     intakeActive = false;
