@@ -8,8 +8,9 @@ from customer text. This is not semantic or visual qualification.
 from io import BytesIO
 
 from pptx import Presentation
+from pptx.oxml.ns import qn
 
-from app.builders.pptx import _reading_rtl, _wrap_contact_and_date
+from app.builders.pptx import SLIDE_H, SLIDE_W, _reading_rtl, _wrap_contact_and_date
 from app.builders.pptx_layout import CARD_KINDS, plan_slide
 from app.builders.quality import validate
 from app.builders.schema import Deck
@@ -34,9 +35,13 @@ def _paragraphs(shape):
 def inspect_pptx_content(deck: Deck, data: bytes) -> bool:
     """Return false on native content mismatch; package errors propagate safely."""
     presentation = Presentation(BytesIO(validate(data, "pptx")))
+    if (presentation.slide_width, presentation.slide_height) != (SLIDE_W, SLIDE_H):
+        return False
     if len(presentation.slides) != len(deck.slides):
         return False
     for index, (source, slide) in enumerate(zip(deck.slides, presentation.slides, strict=True)):
+        if slide._element.get("show") in {"0", "false"}:
+            return False
         layout = plan_slide(source, cover_candidate=index == 0 and len(deck.slides) > 1)
         expected = {"Slide title": [_native_text(source.title)]}
         if source.table is None:
@@ -56,6 +61,21 @@ def inspect_pptx_content(deck: Deck, data: bytes) -> bool:
         seen = set()
         table_seen = False
         for shape in slide.shapes:
+            # A valid text payload is not deliverable if its frame is hidden or off-slide.
+            if (
+                shape.left < 0
+                or shape.top < 0
+                or shape.width <= 0
+                or shape.height <= 0
+                or shape.left + shape.width > SLIDE_W
+                or shape.top + shape.height > SLIDE_H
+                or shape.rotation != 0
+                or any(
+                    node.get("hidden") in {"1", "true"}
+                    for node in shape._element.iter(qn("p:cNvPr"))
+                )
+            ):
+                return False
             if shape.name in seen:
                 return False
             seen.add(shape.name)
