@@ -11,6 +11,7 @@ from app.builders.pptx_content import inspect_pptx_content
 from app.builders.quality import validate
 from app.builders.schema import Deck
 from app.builders.word import aligned_resume_pdf_source, build
+from app.builders.word_content import inspect_word_content
 from app.builders.word_schema import WordDocument
 from app.providers.documents.base import DocumentError
 from app.providers.documents.execution import run_child, slot
@@ -42,13 +43,26 @@ class LibreOfficeDocuments(DocumentRenderer, PresentationRenderer):
         except TimeoutError:
             raise DocumentError("document_render_busy", transient=True) from None
         try:
-            docx = await asyncio.to_thread(
-                build,
-                document,
-                include_title=include_title,
-                professional_template=True,
-                format_dates=True,
-            )
+            format_dates = "\u200e" not in document.model_dump_json()
+            try:
+                docx = await asyncio.to_thread(
+                    build,
+                    document,
+                    include_title=include_title,
+                    professional_template=True,
+                    format_dates=format_dates,
+                )
+                check = await asyncio.to_thread(
+                    inspect_word_content,
+                    document,
+                    docx,
+                    include_title=include_title,
+                    format_dates=format_dates,
+                )
+                if not check["passed"]:
+                    raise ValueError("native Word content mismatch")
+            except Exception:
+                raise DocumentError("document_render_invalid") from None
             pdf_source = (
                 await asyncio.to_thread(aligned_resume_pdf_source, docx)
                 if document.resume_columns
