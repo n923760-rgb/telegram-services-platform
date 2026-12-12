@@ -163,3 +163,30 @@ async def test_renderer_passes_verified_native_to_pdf(tmp_path, monkeypatch):
     result = await renderer.deck_pdf(deck)
     assert inspect_pptx_content(deck, result.pptx)
     assert result.pdf == output.getvalue()
+
+
+@pytest.mark.parametrize(
+    "change", ["hidden_slide", "hidden_shape", "off_slide", "zero_width", "rotation", "canvas"]
+)
+def test_readback_rejects_invisible_native_content(change):
+    from pptx.oxml.ns import qn
+
+    deck = reference()
+
+    def modify(pptx):
+        slide = pptx.slides[0]
+        shape = role(slide, "Slide title")
+        if change == "hidden_slide":
+            slide._element.set("show", "0")
+        elif change == "hidden_shape":
+            next(shape._element.iter(qn("p:cNvPr"))).set("hidden", "1")
+        elif change == "off_slide":
+            shape.left = pptx.slide_width
+        elif change == "zero_width":
+            shape.width = 0
+        elif change == "rotation":
+            shape.rotation = 90
+        else:
+            pptx.slide_width *= 2
+
+    assert not inspect_pptx_content(deck, mutate(deck, modify))
