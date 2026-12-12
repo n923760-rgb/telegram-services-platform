@@ -44,6 +44,8 @@ def rewrite(data, fault):
         page[NameObject("/UserUnit")] = NumberObject(2)
     elif fault == "wrong_content":
         page[NameObject("/Contents")] = writer.pages[1].raw_get("/Contents")
+    elif fault == "missing_font":
+        page["/Resources"]["/Font"].clear()
     elif fault == "missing_content":
         del page[NameObject("/Contents")]
     return validate(serialize(writer), "pdf")
@@ -62,6 +64,7 @@ def rewrite(data, fault):
         "unit",
         "wrong_content",
         "missing_content",
+        "missing_font",
     ],
 )
 def test_merged_pdf_fails_before_delivery_if_readback_differs(monkeypatch, fault):
@@ -114,3 +117,26 @@ def test_ordered_content_stream_array_and_blank_page_are_preserved():
         b"q 1 0 0 1 10 10 cm",
         b"0 0 10 10 re f Q",
     ]
+
+
+def test_missing_xobject_name_is_rejected_without_decoding():
+    from pypdf.generic import DictionaryObject
+
+    from app.builders.pdf_page_content import evidence, validate_pages
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=200, height=300)
+    stream = DecodedStreamObject()
+    stream.set_data(b"q Q")
+    page[NameObject("/Resources")] = DictionaryObject(
+        {
+            NameObject("/XObject"): DictionaryObject(
+                {NameObject("/Logo"): writer._add_object(stream)}
+            )
+        }
+    )
+    original = evidence(page)
+    assert validate_pages(serialize(writer), [original])
+    page["/Resources"]["/XObject"].clear()
+    with pytest.raises(ValueError, match="mismatch"):
+        validate_pages(serialize(writer), [original])

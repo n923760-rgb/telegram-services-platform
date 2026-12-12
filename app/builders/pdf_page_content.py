@@ -15,6 +15,7 @@ class PageEvidence:
     rotation: int
     user_unit: float
     streams: tuple[tuple[bytes, tuple[str, ...]], ...]
+    resources: tuple[tuple[str, tuple[str, ...]], ...]
 
 
 def _value(mapping, key, default=None):
@@ -42,6 +43,25 @@ def _stream_evidence(page):
     return tuple(result)
 
 
+def _resource_names(page):
+    # Content references resources by name; missing fonts or XObjects can make
+    # unchanged encoded streams render incorrectly. Do not decode resources.
+    resources = _value(page, "/Resources", {})
+    result = []
+    for category in (
+        "/Font",
+        "/XObject",
+        "/ExtGState",
+        "/ColorSpace",
+        "/Pattern",
+        "/Shading",
+        "/Properties",
+    ):
+        mapping = _value(resources, category, {})
+        result.append((category, tuple(sorted(str(key) for key in mapping))))
+    return tuple(result)
+
+
 def evidence(page, rotation=None):
     media = page["/MediaBox"]
     crop = _value(page, "/CropBox", media)
@@ -55,6 +75,7 @@ def evidence(page, rotation=None):
         _value(page, "/Rotate", 0) if rotation is None else rotation,
         float(_value(page, "/UserUnit", 1)),
         _stream_evidence(page),
+        _resource_names(page),
     )
 
 
@@ -69,6 +90,7 @@ def validate_pages(data: bytes, expected: list[PageEvidence]) -> bytes:
             actual.rotation != original.rotation
             or actual.user_unit != original.user_unit
             or actual.streams != original.streams
+            or actual.resources != original.resources
             or any(
                 len(a) != len(b)
                 or any(
