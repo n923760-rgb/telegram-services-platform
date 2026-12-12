@@ -5,6 +5,7 @@ from pydantic import ValidationError
 from app.builders import word
 from app.builders.excel_source import build as source_workbook
 from app.builders.excel_source import inspect_source_workbook
+from app.builders.word_content import inspect_word_content
 from app.core.i18n import tr
 from app.services.base import BaseService, InputField, InputSchema, Result, ServiceError
 from app.services.document_fidelity import CONTACT_TOKEN, source_document_schema
@@ -137,15 +138,21 @@ class TextToOffice(BaseService):
                 continuation=plan.model_dump(mode="json"),
             )
         if values.target == "word":
-            content = (
-                word.build(plan.document, include_title=False)
-                if values.mode == "direct" and values.title is None
-                else word.build(
-                    plan.document,
-                    format_dates=values.mode != "direct",
-                    professional_template=values.mode != "direct",
-                )
-            )
+            if values.mode == "direct":
+                content = word.build(plan.document, include_title=values.title is not None)
+            else:
+                # Preserve source direction marks rather than discard them during readback.
+                format_dates = "\u200e" not in plan.document.model_dump_json()
+                try:
+                    content = word.build(
+                        plan.document, format_dates=format_dates, professional_template=True
+                    )
+                    if not inspect_word_content(plan.document, content, format_dates=format_dates)[
+                        "passed"
+                    ]:
+                        raise ValueError("native document content mismatch")
+                except Exception:
+                    raise ServiceError("provider_invalid") from None
             name = "result.docx"
             mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         else:
