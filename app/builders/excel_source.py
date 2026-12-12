@@ -92,7 +92,15 @@ def _table_matches(sheet, name, headers, rows):
         sheet.max_row == rows + 3
         and sheet.max_column == len(headers)
         and set(sheet.tables) == {name}
+        and sheet.sheet_state == "visible"
+        and not any(d.hidden for d in sheet.row_dimensions.values())
+        and {k for k, d in sheet.column_dimensions.items() if d.hidden}
+        == ({"C"} if name == "SourceLines" and len(headers) == 4 else set())
         and sheet.tables[name].ref == ref
+        and sheet.tables[name].autoFilter is not None
+        and sheet.tables[name].autoFilter.ref.replace("$", "") == ref
+        and not sheet.tables[name].autoFilter.filterColumn
+        and sheet.auto_filter.ref is None
         and [column.name for column in sheet.tables[name].tableColumns] == headers
         and all(_cell_matches(sheet.cell(3, i), header) for i, header in enumerate(headers, 1))
     )
@@ -126,7 +134,9 @@ def inspect_source_workbook(content, table, lines, row_ids, quotes):
             tr("excel_source_part", language),
             tr("excel_source_text", language),
         ] + ([tr("excel_source_display_text", language)] if mixed else [])
-        if not _table_matches(source, "SourceLines", source_headers, len(source_rows)):
+        if not _cell_matches(
+            source["A1"], tr("excel_source_title", language)
+        ) or not _table_matches(source, "SourceLines", source_headers, len(source_rows)):
             return False
         for r, row in enumerate(source_rows, 4):
             for c, value in enumerate(row if mixed else row[:3], 1):
