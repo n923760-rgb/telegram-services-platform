@@ -116,3 +116,25 @@ def test_rejects_unexpected_hyperlink_and_missing_native_filter():
     output = BytesIO()
     book.save(output)
     assert not inspect_source_workbook(output.getvalue(), *args)
+
+
+@pytest.mark.parametrize(
+    "change", ["hidden_sheet", "hidden_row", "hidden_column", "filter", "source_title"]
+)
+def test_rejects_inaccessible_source_records(change):
+    args = planned()
+    book = load_workbook(BytesIO(build(*args)))
+    source = book["Source"]
+    if change == "hidden_sheet":
+        source.sheet_state = "hidden"
+    elif change == "hidden_row":
+        source.row_dimensions[4].hidden = True
+    elif change == "hidden_column":
+        source.column_dimensions["D"].hidden = True
+    elif change == "filter":
+        source.tables["SourceLines"].autoFilter.add_filter_column(0, ["L999"])
+    else:
+        source["A1"] = "Unexpected title"
+    output = BytesIO()
+    book.save(output)
+    assert not inspect_source_workbook(output.getvalue(), *args)
