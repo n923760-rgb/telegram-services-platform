@@ -96,3 +96,30 @@ async def test_revalidates_reviewed_native_transcription(tmp_path):
     assert store.storage.usage(1)[1] == 1
     ai.review_candidate.assert_awaited_once()
     ai.extract.assert_not_awaited()
+
+
+@pytest.mark.parametrize("kind", ["PNG", "WEBP"])
+@pytest.mark.parametrize("native", [False, True])
+async def test_animated_input_is_not_silently_transcribed_as_first_frame(tmp_path, kind, native):
+
+    from PIL import Image
+
+    from app.providers.documents.tesseract import TesseractDocuments
+
+    service, store, source, _, ai = prepare(tmp_path)
+    with Image.open(BytesIO(store.read(source.key))) as first:
+        second = first.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        output = BytesIO()
+        first.save(output, kind, save_all=True, append_images=[second], duration=200, loop=0)
+    data = output.getvalue()
+    with Image.open(BytesIO(data)) as picture:
+        assert picture.n_frames == 2
+    artifact = store.save("animated." + kind.lower(), data, "image/" + kind.lower())
+    if native:
+        service.runtime.documents = TesseractDocuments()
+    else:
+        service.runtime.documents = None
+    with pytest.raises(ServiceError, match="file_invalid"):
+        await service.run({"images": [artifact.key]})
+    ai.extract.assert_not_awaited()
+    assert store.storage.usage(1)[1] == 2

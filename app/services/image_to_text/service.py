@@ -72,7 +72,9 @@ class ImageToText(BaseService):
         if self.runtime.ai is not None:
             # Strip metadata and validate before any outbound call; the adapter expects JPEG.
             review_images = [
-                await asyncio.to_thread(image, data, 10 * 1024 * 1024, max_side=2048)
+                await asyncio.to_thread(
+                    image, data, 10 * 1024 * 1024, max_side=2048, single_frame=True
+                )
                 for data in images
             ]
         if extracted is not None and self.runtime.ai is not None:
