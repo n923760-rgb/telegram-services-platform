@@ -315,3 +315,51 @@ async def test_complete_native_portfolio_acceptance_in_ci(tmp_path, monkeypatch)
         assert await db.scalar(
             select(func.count(Ledger.id)).where(Ledger.kind == "capture")
         ) == len(names)
+
+
+async def test_ai_portfolio_terminal_responses_never_deliver_or_capture(tmp_path, monkeypatch):
+    """Run every AI acceptance case against a synthetic terminal provider result."""
+    monkeypatch.setattr(acceptance.registry.types["echo"], "admin_only", True)
+    path = configure(tmp_path, monkeypatch)
+    templates = acceptance.cases(acceptance.ASSETS)
+    names = [
+        case.name
+        for case in templates
+        if acceptance.registry.types[case.slug].needs_ai(case.inputs)
+    ]
+    assert len(names) == 24
+
+    def respond(request):
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"finish_reason": "content_filter", "message": {"content": "{}"}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 4},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        adapter = acceptance.AcceptanceProvider()
+        adapter.client = client
+        monkeypatch.setattr(acceptance, "AcceptanceProvider", lambda: adapter)
+        assert await acceptance.execute(names) == 1
+    report = json.loads((path / "report.json").read_text())
+    assert report["status"] == "REVIEW_REQUIRED"
+    assert report["selected_cases"] == names
+    assert report["passed"] == report["not_run"] == 0
+    assert report["failed"] == report["provider_calls"] == len(names)
+    assert report["stop"] is None
+    assert report["active_orders"] == report["wallet_reserved_halala"] == 0
+    for case in report["cases"]:
+        assert case["status"] == "FAIL"
+        assert case["provider_calls"] == 1
+        assert case["error"] == "provider_invalid"
+        assert not case["artifacts"]
+        assert len(case["usage"]) == len(case["holds"]) == 1
+        assert case["holds"][0]["status"] == "settled"
+    async with sessions() as db:
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "capture")) == 0
+        assert await db.scalar(
+            select(func.count(Ledger.id)).where(Ledger.kind == "release")
+        ) == len(names)
+        assert await db.scalar(select(func.count(CostUsage.id))) == len(names)
