@@ -47,7 +47,7 @@ class TesseractDocuments(DocumentProcessor):
 
     @staticmethod
     def _prepare(data):
-        picture = image_pixels(data, 10 * 1024 * 1024, max_side=2048)
+        picture = image_pixels(data, 10 * 1024 * 1024, max_side=2048, single_frame=True)
         width, height = picture.size
         margin = min(12, (2048 - max(width, height)) // 2)
         if margin:

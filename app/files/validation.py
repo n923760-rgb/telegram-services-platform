@@ -19,7 +19,9 @@ ALLOWED_FILE_MIMES = {
 }
 
 
-def image_pixels(data: bytes, max_bytes: int, *, max_side: int = 1024) -> Image.Image:
+def image_pixels(
+    data: bytes, max_bytes: int, *, max_side: int = 1024, single_frame: bool = False
+) -> Image.Image:
     """Decode/validate once into metadata-free RGB, with a fixed caller-owned bound."""
     if type(max_side) is not int or not 32 <= max_side <= 2048:
         raise ValueError("invalid image processing bound")
@@ -29,7 +31,9 @@ def image_pixels(data: bytes, max_bytes: int, *, max_side: int = 1024) -> Image.
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             with Image.open(BytesIO(data)) as picture:
-                if picture.format not in {"PNG", "JPEG", "WEBP"}:
+                if picture.format not in {"PNG", "JPEG", "WEBP"} or (
+                    single_frame and getattr(picture, "n_frames", 1) != 1
+                ):
                     raise ServiceError("file_invalid")
                 if picture.width < 32 or picture.height < 32:
                     raise ServiceError("image_unclear")
@@ -61,9 +65,11 @@ def image_pixels(data: bytes, max_bytes: int, *, max_side: int = 1024) -> Image.
         raise ServiceError("file_invalid") from None
 
 
-def image(data: bytes, max_bytes: int, *, max_side: int = 1024) -> bytes:
+def image(
+    data: bytes, max_bytes: int, *, max_side: int = 1024, single_frame: bool = False
+) -> bytes:
     # Default intake retains its 1024px bound; trusted OCR opts into 2048px.
-    picture = image_pixels(data, max_bytes, max_side=max_side)
+    picture = image_pixels(data, max_bytes, max_side=max_side, single_frame=single_frame)
     output = BytesIO()
     try:
         picture.save(output, format="JPEG", quality=88, optimize=True)
