@@ -274,3 +274,44 @@ async def test_existing_test_subject_aborts_before_seed_or_provider(tmp_path, mo
         await acceptance.execute()
     async with sessions() as db:
         assert await db.scalar(select(func.count(Ledger.id))) == 0
+
+
+async def test_complete_native_portfolio_acceptance_in_ci(tmp_path, monkeypatch):
+    """Exercise every deterministic case through order, execution and delivery."""
+    monkeypatch.setattr(acceptance.registry.types["echo"], "admin_only", True)
+    path = configure(tmp_path, monkeypatch)
+    monkeypatch.setattr(config(), "ai_enabled", False)
+    monkeypatch.setattr(config(), "ai_api_key", SecretStr(""))
+    templates = acceptance.cases(acceptance.ASSETS)
+    names = [
+        case.name
+        for case in templates
+        if not acceptance.registry.types[case.slug].needs_ai(case.inputs)
+    ]
+    assert set(names) == {
+        "csv",
+        "images_pdf",
+        "tables_direct",
+        "pdf_extract",
+        "pdf_rotate",
+        "pdf_merge",
+        "word_direct",
+        "text_pdf_direct",
+        "word_pdf_direct",
+        "business_card",
+        "qr_sheet",
+    }
+    assert await acceptance.execute(names, native_only=True) == 0
+    report = json.loads((path / "report.json").read_text())
+    assert report["status"] == "PASS"
+    assert report["passed"] == len(names)
+    assert report["failed"] == report["not_run"] == report["provider_calls"] == 0
+    assert report["active_orders"] == report["wallet_reserved_halala"] == 0
+    assert Decimal(report["calculated_usage_sar"]) == 0
+    assert report["selected_cases"] == names
+    assert report["service_readiness"]["launch_status"] == "NOT_ASSESSED"
+    async with sessions() as db:
+        assert await db.scalar(select(func.count(CostHold.id))) == 0
+        assert await db.scalar(
+            select(func.count(Ledger.id)).where(Ledger.kind == "capture")
+        ) == len(names)
