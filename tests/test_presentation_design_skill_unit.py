@@ -112,3 +112,28 @@ def test_revalidates_mutated_typed_deck_before_rendering():
     ):
         PRESENTATION_DESIGN.run(original)
     build.assert_not_called()
+
+
+@pytest.mark.parametrize("fault", ["hidden_slide", "changed_title", "out_of_bounds"])
+def test_design_rejects_native_mismatch_before_chart_preview(fault):
+    original = deck()
+    from app.builders.pptx import build
+
+    prs = Presentation(BytesIO(build(original)))
+    slide = prs.slides[0]
+    title = next(shape for shape in slide.shapes if shape.name == "Slide title")
+    if fault == "hidden_slide":
+        slide._element.set("show", "0")
+    elif fault == "changed_title":
+        title.text = "Changed"
+    else:
+        title.left = prs.slide_width
+    output = BytesIO()
+    prs.save(output)
+    with (
+        patch("app.skills.presentation_design.build", return_value=output.getvalue()),
+        patch("app.skills.presentation_design.build_chart_preview") as preview,
+        pytest.raises(ValueError, match="native presentation mismatch"),
+    ):
+        PRESENTATION_DESIGN.run(original, chart=ChartIntent(2, "المعرف", "المبلغ"))
+    preview.assert_not_called()
