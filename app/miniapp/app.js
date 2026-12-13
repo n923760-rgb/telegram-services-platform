@@ -970,7 +970,17 @@
       if (!matchesOrderFilter(order, orderFilter)) return false;
       if (!term) return true;
       const searchable = [order.reference, order.name_ar, order.name_en].map(normalize);
-      return searchable.some(field => term.split(" ").every(token => field.includes(token)));
+      const tokens = term.split(" ");
+      if (searchable.some(field => tokens.every(token => field.includes(token)))) return true;
+      // A mixed search may include a reference fragment, but a lone number
+      // in a service name (e.g. "Document 2") must not match a reference digit.
+      const referenceTokens = tokens.filter(token =>
+        /^[a-z0-9]{4,}$/.test(token) && /[a-z]/.test(token) &&
+        /[0-9]/.test(token) && searchable[0].includes(token),
+      );
+      const nameTokens = tokens.filter(token => !referenceTokens.includes(token));
+      return referenceTokens.length > 0 && nameTokens.length > 0 &&
+        searchable.slice(1).some(field => nameTokens.every(token => field.includes(token)));
     });
   }
   function openBotChat() {
@@ -1012,7 +1022,7 @@
           "",
           new Intl.DateTimeFormat(
             lang === "ar" ? "ar-SA-u-ca-gregory" : "en-GB",
-            { day: "numeric", month: "short", timeZone: "Asia/Riyadh" },
+            { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Riyadh" },
           ).format(date),
         ),
       );
