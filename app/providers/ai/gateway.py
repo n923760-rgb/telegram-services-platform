@@ -183,13 +183,23 @@ class AI:
                 raise ServiceError("provider_usage")
             completion = response.usage.rates.get("completion")
             reason = completion.get("finish_reason") if isinstance(completion, dict) else None
-            if reason in ("content_filter", "tool_calls", "insufficient_system_resource"):
+            invalid_reason = (
+                isinstance(completion, dict) and completion.get("finish_reason_state") == "invalid"
+            )
+            if invalid_reason or reason in (
+                "content_filter",
+                "tool_calls",
+                "insufficient_system_resource",
+            ):
                 # Explicit non-completions cannot be delivered or repaired as malformed
                 # JSON, even when their partial content validates. Usage is already settled.
                 if failure_context is not None:
                     failure_context["terminal"] = True
                 logger.warning(
-                    "ai_completion_rejected job=%s phase=%s reason=%s", self.job_id, phase, reason
+                    "ai_completion_rejected job=%s phase=%s reason=%s",
+                    self.job_id,
+                    phase,
+                    "invalid" if invalid_reason else reason,
                 )
                 raise ServiceError("provider_invalid")
             if reason == "length":

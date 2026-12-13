@@ -51,7 +51,14 @@ def completion_details(data, usage, thinking_mode=None):
     choices = data.get("choices")
     choice = choices[0] if isinstance(choices, list) and choices else None
     reason = choice.get("finish_reason") if isinstance(choice, dict) else None
-    if not isinstance(reason, str) or reason not in FINISH_REASONS:
+    reason_state = (
+        "not_reported"
+        if reason is None
+        else "reported"
+        if isinstance(reason, str) and reason in FINISH_REASONS
+        else "invalid"
+    )
+    if reason_state != "reported":
         reason = None
     details = usage.get("completion_tokens_details")
     present = "completion_tokens_details" in usage and (
@@ -61,6 +68,7 @@ def completion_details(data, usage, thinking_mode=None):
     valid = count(tokens, usage["completion_tokens"])
     return {
         "finish_reason": reason,
+        "finish_reason_state": reason_state,
         "reasoning_state": "reported" if valid else "invalid" if present else "not_reported",
         "reasoning_tokens": tokens if valid else None,
         "requested_thinking": thinking_mode if thinking_mode in ("enabled", "disabled") else None,

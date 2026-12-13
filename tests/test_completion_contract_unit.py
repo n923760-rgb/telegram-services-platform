@@ -214,3 +214,38 @@ async def test_terminal_completion_never_delivers_or_spends_repair(
     uncertain.assert_not_awaited()
     assert "private provider response" not in caplog.text
     assert "private source" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "reason", ["function_call", "private unknown reason", {"private": "value"}, 15]
+)
+@pytest.mark.parametrize("quality_review", [False, True])
+async def test_unrecognized_explicit_completion_never_delivers_or_retries(
+    monkeypatch, caplog, reason, quality_review
+):
+    reserve, settle = AsyncMock(return_value="hold"), AsyncMock()
+    monkeypatch.setattr(gateway, "reserve_call", reserve)
+    monkeypatch.setattr(gateway, "settle_call", settle)
+
+    def transport(request):
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"finish_reason": reason, "message": {"content": '{"ok":true}'}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 20},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+        adapter = OpenAICompatible(client)
+        adapter.cfg = configuration("https://api.deepseek.com")
+        ai = AI(adapter, "job", 1, quality_review=quality_review)
+        with pytest.raises(ServiceError, match="provider_invalid"):
+            await ai.extract(Outcome, "source")
+    reserve.assert_awaited_once()
+    settle.assert_awaited_once()
+    completion = settle.await_args.kwargs["rates"]["completion"]
+    assert completion["finish_reason"] is None
+    assert completion["finish_reason_state"] == "invalid"
+    assert "private unknown reason" not in caplog.text
+    assert "private unknown reason" not in json.dumps(completion)
