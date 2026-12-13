@@ -16,6 +16,7 @@ from docx import Document
 from openpyxl import load_workbook
 from PIL import Image
 from pptx import Presentation
+from pptx.oxml.ns import qn
 from pypdf import PdfReader
 from sqlalchemy import func, select
 from sqlalchemy.engine import make_url
@@ -337,14 +338,30 @@ def inspect_output(name, data, case):
         text = "\n".join(str(cell.value) for cell in cells if cell.value is not None)
         details["sheets"] = book.sheetnames
     elif suffix == ".pptx":
-        slides = Presentation(BytesIO(data)).slides
+        presentation = Presentation(BytesIO(data))
+        slides = presentation.slides
         if not slides:
             raise ServiceError("acceptance_output_invalid")
         if case.pptx_slides is not None and len(slides) != case.pptx_slides:
             raise ServiceError("acceptance_output_invalid")
         texts = []
         for slide in slides:
+            if slide._element.get("show") in {"0", "false"}:
+                raise ServiceError("acceptance_output_invalid")
             for shape in slide.shapes:
+                if (
+                    shape.left < 0
+                    or shape.top < 0
+                    or shape.width <= 0
+                    or shape.height <= 0
+                    or shape.left + shape.width > presentation.slide_width
+                    or shape.top + shape.height > presentation.slide_height
+                    or any(
+                        node.get("hidden") in {"1", "true"}
+                        for node in shape._element.iter(qn("p:cNvPr"))
+                    )
+                ):
+                    raise ServiceError("acceptance_output_invalid")
                 if shape.has_text_frame:
                     texts.append(shape.text)
                 if shape.has_table:

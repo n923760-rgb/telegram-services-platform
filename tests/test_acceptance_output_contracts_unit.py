@@ -285,3 +285,32 @@ def test_companion_pdf_checks_its_own_literal_tokens_and_exact_page_count():
         inspect_output("result.pdf", pdf_bytes(2), case)
     with pytest.raises(ServiceError, match="acceptance_source_token_missing"):
         inspect_output("result.pdf", source_pdf(second=True), case)
+
+
+@pytest.mark.parametrize(
+    "fault", ["none", "hidden_slide", "hidden_shape", "off_slide", "zero_width"]
+)
+def test_presentation_acceptance_rejects_invisible_source_tokens(fault):
+    from pptx.oxml.ns import qn
+    from pptx.util import Inches
+
+    deck = Presentation()
+    slide = deck.slides.add_slide(deck.slide_layouts[6])
+    shape = slide.shapes.add_textbox(Inches(1), Inches(1), Inches(5), Inches(1))
+    shape.text = "Order 00123"
+    if fault == "hidden_slide":
+        slide._element.set("show", "0")
+    elif fault == "hidden_shape":
+        next(shape._element.iter(qn("p:cNvPr"))).set("hidden", "1")
+    elif fault == "off_slide":
+        shape.left = deck.slide_width
+    elif fault == "zero_width":
+        shape.width = 0
+    output = BytesIO()
+    deck.save(output)
+    case = Case("pptx", "text_to_pptx", {}, ("00123",), pptx_slides=1)
+    if fault == "none":
+        assert inspect_output("result.pptx", output.getvalue(), case)["slides"] == 1
+    else:
+        with pytest.raises(ServiceError, match="acceptance_output_invalid"):
+            inspect_output("result.pptx", output.getvalue(), case)
