@@ -6,6 +6,7 @@ from typing import ClassVar
 
 from app.builders.pptx import build
 from app.builders.pptx_charts import build_chart_preview, source_records
+from app.builders.pptx_content import inspect_pptx_content
 from app.builders.pptx_layout import plan_slide
 from app.builders.schema import Deck
 from app.design.themes import DEFAULT_THEME
@@ -72,6 +73,8 @@ class PresentationDesignSkill:
             for index, slide in enumerate(deck.slides)
         )
         presentation = build(deck, theme=theme)
+        if not inspect_pptx_content(deck, presentation):
+            raise ValueError("native presentation mismatch")
         preview = None
         if chart is not None and table is not None:
             # Keep all original slides and columns. The chart is an independent
