@@ -447,3 +447,130 @@ async def test_representative_text_success_delivers_exact_revision(
             await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
             == 0
         )
+
+
+SUMMARY_PLAN = {
+    "points": [
+        {
+            "text": "Payment of 125.50 SAR for order 00123 remains unapproved; the receipt is missing.",
+            "source_ids": [1, 2],
+        },
+        {
+            "text": "Sam must send the receipt to demo@example.invalid before 2026-10-30.",
+            "source_ids": [3],
+        },
+        {
+            "text": "The proposed delivery date of 2026-11-02 is not confirmed.",
+            "source_ids": [4],
+        },
+    ]
+}
+MINUTES_PLANS = {
+    "minutes_en": {
+        "assignments": [
+            {"note_id": 1, "category": "discussion"},
+            {"note_id": 2, "category": "decision"},
+            {
+                "note_id": 3,
+                "category": "action",
+                "assignee": "Sam",
+                "deadline": "2026-10-20",
+            },
+        ]
+    },
+    "minutes_ar": {
+        "assignments": [
+            {"note_id": 1, "category": "discussion"},
+            {"note_id": 2, "category": "decision"},
+            {"note_id": 3, "category": "discussion"},
+            {"note_id": 4, "category": "decision"},
+            {
+                "note_id": 5,
+                "category": "action",
+                "assignee": "سامي",
+                "deadline": "2026-11-18",
+            },
+            {"note_id": 6, "category": "discussion"},
+        ]
+    },
+}
+
+
+@pytest.mark.parametrize("name", ["summary", "minutes_en", "minutes_ar"])
+async def test_summary_and_minutes_success_delivery(tmp_path, monkeypatch, name):
+    from docx import Document
+    from pypdf import PdfReader
+
+    from app.services.meeting_minutes.schema import Inputs as MinutesInputs
+    from app.services.text_summary.schema import Inputs as SummaryInputs
+
+    monkeypatch.setattr(acceptance.registry.types["echo"], "admin_only", True)
+    path = configure(tmp_path, monkeypatch)
+    case = next(case for case in acceptance.cases(acceptance.ASSETS) if case.name == name)
+    plan = SUMMARY_PLAN if name == "summary" else MINUTES_PLANS[name]
+    requests = []
+
+    def respond(request):
+        review = "QualityReview" in request.content.decode()
+        requests.append("review" if review else "generation")
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {
+                            "content": json.dumps(
+                                {"accepted": True, "issues": []} if review else plan
+                            )
+                        },
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 4},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        adapter = acceptance.AcceptanceProvider()
+        adapter.client = client
+        monkeypatch.setattr(acceptance, "AcceptanceProvider", lambda: adapter)
+        assert await acceptance.execute([name]) == 0
+    report = json.loads((path / "report.json").read_text())
+    assert report["status"] == "PASS" and report["passed"] == 1
+    assert report["active_orders"] == report["wallet_reserved_halala"] == 0
+    assert requests == ["generation", "review"]
+    assert report["provider_calls"] == len(requests)
+    assert Decimal(report["calculated_usage_sar"]) > 0
+    output = path / name
+    if name == "summary":
+        values = SummaryInputs.parse(case.inputs)
+        response = (output / "response.txt").read_text()
+        source_report = (output / "summary-source.txt").read_text()
+        assert values.text not in response and values.text in source_report
+        for point in plan["points"]:
+            assert response.count(point["text"]) == 1
+            assert point["text"] in source_report
+        assert report["cases"][0]["approvals"] == 0
+    else:
+        values = MinutesInputs.parse(case.inputs)
+        native = Document(output / "minutes.docx")
+        paragraphs = [p.text.replace("\u200e", "") for p in native.paragraphs]
+        for number, note in enumerate(values.lines(), 1):
+            assert paragraphs.count(f"[{number}] {note}") == 1
+        action = next(item for item in plan["assignments"] if item["category"] == "action")
+        assert len(native.tables) == 1 and len(native.tables[0].rows) == 2
+        assert [cell.text.replace("\u200e", "") for cell in native.tables[0].rows[1].cells] == [
+            f"[{action['note_id']}]",
+            action["assignee"],
+            action["deadline"],
+        ]
+        assert len(PdfReader(output / "minutes.pdf").pages) >= 1
+        assert report["cases"][0]["approvals"] >= 1
+    async with sessions() as db:
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "capture")) == 1
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "release")) == 0
+        assert await db.scalar(select(func.count(CostUsage.id))) == len(requests)
+        assert (
+            await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
+            == 0
+        )
