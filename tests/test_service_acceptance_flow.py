@@ -574,3 +574,78 @@ async def test_summary_and_minutes_success_delivery(tmp_path, monkeypatch, name)
             await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
             == 0
         )
+
+
+@pytest.mark.parametrize("name", ["word_smart", "text_pdf_smart", "word_pdf_smart"])
+async def test_smart_document_success_delivery(tmp_path, monkeypatch, name):
+    from docx import Document
+    from pypdf import PdfReader
+
+    monkeypatch.setattr(acceptance.registry.types["echo"], "admin_only", True)
+    path = configure(tmp_path, monkeypatch)
+    case = next(case for case in acceptance.cases(acceptance.ASSETS) if case.name == name)
+    lines = case.inputs["text"].splitlines()
+    if name == "word_pdf_smart":
+        plan = {
+            "title": case.inputs["title"],
+            "design": {"theme": "modern", "density": "comfortable"},
+            "sections": [
+                {"segments": [{"id": i, "text": line} for i, line in enumerate(lines, 1)]}
+            ],
+        }
+    else:
+        plan = {
+            "document": {
+                "title": "Order review",
+                "sections": [{"paragraphs": lines}],
+            }
+        }
+    requests = []
+
+    def respond(request):
+        review = "QualityReview" in request.content.decode()
+        requests.append("review" if review else "generation")
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {
+                            "content": json.dumps(
+                                {"accepted": True, "issues": []} if review else plan
+                            )
+                        },
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 4},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        adapter = acceptance.AcceptanceProvider()
+        adapter.client = client
+        monkeypatch.setattr(acceptance, "AcceptanceProvider", lambda: adapter)
+        assert await acceptance.execute([name]) == 0
+    report = json.loads((path / "report.json").read_text())
+    assert report["status"] == "PASS" and report["passed"] == 1
+    assert report["active_orders"] == report["wallet_reserved_halala"] == 0
+    assert requests == ["generation", "review"]
+    assert report["provider_calls"] == len(requests)
+    output = path / name
+    if name != "text_pdf_smart":
+        native = Document(output / "result.docx")
+        paragraphs = [p.text.replace("\u200e", "") for p in native.paragraphs]
+        for line in lines:
+            assert paragraphs.count(line) == 1
+    if name != "word_smart":
+        reader = PdfReader(output / "result.pdf")
+        assert len(reader.pages) >= 1
+    async with sessions() as db:
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "capture")) == 1
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "release")) == 0
+        assert await db.scalar(select(func.count(CostUsage.id))) == len(requests)
+        assert (
+            await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
+            == 0
+        )
