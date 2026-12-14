@@ -363,3 +363,87 @@ async def test_ai_portfolio_terminal_responses_never_deliver_or_capture(tmp_path
             select(func.count(Ledger.id)).where(Ledger.kind == "release")
         ) == len(names)
         assert await db.scalar(select(func.count(CostUsage.id))) == len(names)
+
+
+@pytest.mark.parametrize(
+    ("name", "lines"),
+    [
+        (
+            "editing_proofread",
+            [
+                "The report contains several errors and needs a careful review.",
+                "Order 00123 has not been approved for payment of 125.50 SAR.",
+                "Please send the corrected copy to demo@example.invalid before 2026-10-30.",
+            ],
+        ),
+        (
+            "editing_rewrite",
+            [
+                "يرجى تنظيم التقرير وتوضيح محتواه قبل إرساله إلى الإدارة.",
+                "لم يعتمد الطلب 00123 بمبلغ 125.50 SAR، ولا يجوز إحالته إلى المحاسبة على أنه معتمد.",
+                "يرجى ترتيب النسخة وإرسالها إلى demo@example.invalid قبل 2026-10-30 دون إضافة وعود جديدة.",
+            ],
+        ),
+        (
+            "translation_ar",
+            ["الطلب 00123", "المبلغ 125.50 SAR", "لم تتم الموافقة على الدفع."],
+        ),
+        (
+            "translation_en",
+            [
+                "The committee has not approved payment of 125.50 SAR for order 00123 and has not permanently rejected it.",
+                "Send the missing document to demo@example.invalid before 2026-10-30.",
+                "Execution requires written approval; the proposed date is not a delivery commitment.",
+            ],
+        ),
+    ],
+)
+async def test_representative_text_success_delivers_exact_revision(
+    tmp_path, monkeypatch, name, lines
+):
+    monkeypatch.setattr(acceptance.registry.types["echo"], "admin_only", True)
+    path = configure(tmp_path, monkeypatch)
+    plan = {"segments": [{"id": i, "text": line} for i, line in enumerate(lines, 1)]}
+    requests = []
+
+    def respond(request):
+        review = "QualityReview" in request.content.decode()
+        requests.append("review" if review else "generation")
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {
+                            "content": json.dumps(
+                                {"accepted": True, "issues": []} if review else plan
+                            )
+                        },
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 4},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        adapter = acceptance.AcceptanceProvider()
+        adapter.client = client
+        monkeypatch.setattr(acceptance, "AcceptanceProvider", lambda: adapter)
+        assert await acceptance.execute([name]) == 0
+    report = json.loads((path / "report.json").read_text())
+    assert report["status"] == "PASS" and report["passed"] == 1
+    assert report["active_orders"] == report["wallet_reserved_halala"] == 0
+    filename = "revision.txt" if name.startswith("editing") else "translation.txt"
+    assert (path / name / filename).read_text() == "\n".join(lines)
+    assert requests == ["generation", "review"]
+    assert report["provider_calls"] == len(requests)
+    assert Decimal(report["calculated_usage_sar"]) > 0
+    async with sessions() as db:
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "capture")) == 1
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "release")) == 0
+        assert await db.scalar(select(func.count(CostUsage.id))) == len(requests)
+        assert (
+            await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
+            == 0
+        )
