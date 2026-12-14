@@ -10,7 +10,11 @@ from app.services.text_summary.schema import render, summary_schema
 @pytest.mark.parametrize(
     ("language", "lines", "point"),
     [
-        ("en", ["Order 00123 remains pending.", "Payment is 125.50 SAR."], "Order 00123 is pending."),
+        (
+            "en",
+            ["Order 00123 remains pending.", "Payment is 125.50 SAR."],
+            "Order 00123 is pending.",
+        ),
         ("ar", ["الطلب 00123 معلق.", "المبلغ 125.50 SAR."], "الطلب 00123 معلق."),
     ],
 )
