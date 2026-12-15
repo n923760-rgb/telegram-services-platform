@@ -906,7 +906,8 @@ async def test_ocr_success_preserves_literal_transcription(tmp_path, monkeypatch
     report = json.loads((path / "report.json").read_text())
     assert report["status"] == "PASS" and report["passed"] == 1
     assert report["active_orders"] == report["wallet_reserved_halala"] == 0
-    assert requests == ["generation", "review"]
+    # A confident native OCR candidate requires only AI review.
+    assert requests == ["review"]
     assert report["provider_calls"] == len(requests)
     assert (path / name / "result.txt").read_bytes() == expected.encode("utf-8")
     async with sessions() as db:
