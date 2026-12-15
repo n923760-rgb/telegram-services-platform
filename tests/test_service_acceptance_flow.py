@@ -853,6 +853,8 @@ async def test_pptx_success_delivers_editable_slides_and_pdf(tmp_path, monkeypat
     for slide, expected in zip(presentation.slides, slides, strict=True):
         visible = "\n".join(shape.text for shape in slide.shapes if shape.has_text_frame)
         visible = visible.replace("\u200e", "").replace("\u200f", "")
+        # PowerPoint uses vertical tabs for intentional soft line breaks.
+        visible = visible.replace("\v", " ")
         assert expected["title"] in visible
         for bullet in expected["bullets"]:
             assert bullet in visible
