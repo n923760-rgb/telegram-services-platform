@@ -779,7 +779,9 @@ async def test_excel_smart_success_preserves_typed_records(tmp_path, monkeypatch
         assert workbook.sheetnames == ["Data", "Source"]
         sheet = workbook["Data"]
         records = [
-            row for row in sheet.iter_rows(values_only=True) if row[0] in {"00123", "00017", "00019"}
+            row
+            for row in sheet.iter_rows(values_only=True)
+            if row[0] in {"00123", "00017", "00019"}
         ]
         assert records == [
             ("00123", "سارة", 125.5, datetime(2026, 11, 18), "2026-10-24@demo.invalid", "L002"),
