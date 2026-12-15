@@ -710,3 +710,92 @@ async def test_pdf_word_success_preserves_native_table(tmp_path, monkeypatch):
             await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
             == 0
         )
+
+
+async def test_excel_smart_success_preserves_typed_records(tmp_path, monkeypatch):
+    from datetime import datetime
+
+    from openpyxl import load_workbook
+
+    monkeypatch.setattr(acceptance.registry.types["echo"], "admin_only", True)
+    path = configure(tmp_path, monkeypatch)
+    columns = ["رقم الطلب", "العميل", "المبلغ (رقم)", "التاريخ", "البريد"]
+    rows = [
+        ["00123", "سارة", 125.5, "2026-11-18", "2026-10-24@demo.invalid"],
+        ["00017", "خالد", 0, "2026-11-20", None],
+        ["00019", "ريم", None, "2026-11-21", "reem@demo.invalid"],
+    ]
+    quotes = [
+        ["00123", "سارة", "125.50", "2026-11-18", "2026-10-24@demo.invalid"],
+        ["00017", "خالد", "0", "2026-11-20", None],
+        ["00019", "ريم", None, "2026-11-21", "reem@demo.invalid"],
+    ]
+    plan = {
+        "table": {
+            "title": "سجل الطلبات",
+            "columns": columns,
+            "rows": rows,
+            "column_formats": [
+                {"kind": kind} for kind in ("text", "text", "number", "date", "text")
+            ],
+        },
+        "evidence": [{"source_id": i, "quotes": row} for i, row in enumerate(quotes, 2)],
+        "context_ids": [1],
+    }
+    requests = []
+
+    def respond(request):
+        review = "QualityReview" in request.content.decode()
+        requests.append("review" if review else "generation")
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {
+                            "content": json.dumps(
+                                {"accepted": True, "issues": []} if review else plan
+                            )
+                        },
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 4},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        adapter = acceptance.AcceptanceProvider()
+        adapter.client = client
+        monkeypatch.setattr(acceptance, "AcceptanceProvider", lambda: adapter)
+        assert await acceptance.execute(["excel_smart"]) == 0
+    report = json.loads((path / "report.json").read_text())
+    assert report["status"] == "PASS" and report["passed"] == 1
+    assert report["active_orders"] == report["wallet_reserved_halala"] == 0
+    assert requests == ["generation", "review"]
+    assert report["provider_calls"] == len(requests)
+    workbook = load_workbook(path / "excel_smart" / "result.xlsx")
+    try:
+        assert workbook.sheetnames == ["Data", "Source"]
+        sheet = workbook["Data"]
+        records = [
+            row
+            for row in sheet.iter_rows(values_only=True)
+            if row[0] in {"00123", "00017", "00019"}
+        ]
+        assert records == [
+            ("00123", "سارة", 125.5, datetime(2026, 11, 18), "2026-10-24@demo.invalid", "L002"),
+            ("00017", "خالد", 0, datetime(2026, 11, 20), None, "L003"),
+            ("00019", "ريم", None, datetime(2026, 11, 21), "reem@demo.invalid", "L004"),
+        ]
+        assert all(cell.data_type != "f" for row in sheet.iter_rows() for cell in row)
+    finally:
+        workbook.close()
+    async with sessions() as db:
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "capture")) == 1
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "release")) == 0
+        assert await db.scalar(select(func.count(CostUsage.id))) == len(requests)
+        assert (
+            await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
+            == 0
+        )
