@@ -1098,7 +1098,9 @@ async def test_cv_create_success_preserves_source_segments(tmp_path, monkeypatch
                 "full_name": values.full_name if language == "ar" else "Sami Almithal",
                 "segments": segments,
                 "summary": {
-                    "text": "مهارات في تنظيم السجلات." if language == "ar" else "Records organization skills.",
+                    "text": "مهارات في تنظيم السجلات."
+                    if language == "ar"
+                    else "Records organization skills.",
                     "source_ids": ["skills:1"],
                 },
             }
