@@ -974,3 +974,79 @@ async def test_image_enhancement_success_preserves_original(tmp_path, monkeypatc
             await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
             == 0
         )
+
+
+async def test_pdf_table_labels_success_preserves_source_rows(tmp_path, monkeypatch):
+    from openpyxl import load_workbook
+
+    monkeypatch.setattr(acceptance.registry.types["echo"], "admin_only", True)
+    path = configure(tmp_path, monkeypatch)
+    plan = {
+        "tables": [
+            {"table_id": 1, "title": "Order records", "columns": ["Identifier", "Value", "Note"]}
+        ]
+    }
+    requests = []
+
+    def respond(request):
+        review = "QualityReview" in request.content.decode()
+        requests.append("review" if review else "generation")
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {
+                            "content": json.dumps(
+                                {"accepted": True, "issues": []} if review else plan
+                            )
+                        },
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 4},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        adapter = acceptance.AcceptanceProvider()
+        adapter.client = client
+        monkeypatch.setattr(acceptance, "AcceptanceProvider", lambda: adapter)
+        assert await acceptance.execute(["tables_labels"]) == 0
+    report = json.loads((path / "report.json").read_text())
+    assert report["status"] == "PASS" and report["passed"] == 1
+    assert report["active_orders"] == report["wallet_reserved_halala"] == 0
+    assert requests == ["generation", "review"]
+    assert report["provider_calls"] == len(requests)
+    workbook = load_workbook(path / "tables_labels" / "tables.xlsx")
+    try:
+        assert workbook.sheetnames == ["Data1", "Source1", "Review"]
+        assert workbook["Data1"]["A1"].value == "Order records"
+        assert [workbook["Data1"].cell(3, c).value for c in range(1, 4)] == [
+            "Identifier",
+            "Value",
+            "Note",
+        ]
+        expected = [
+            ("ID", "Amount", "Note", "T1:R1"),
+            ("00123", "125.50", "Example", "T1:R2"),
+            ("00017", "0", "Pending", "T1:R3"),
+        ]
+        for name in ("Data1", "Source1"):
+            sheet = workbook[name]
+            assert list(sheet.iter_rows(min_row=4, values_only=True)) == expected
+            assert all(
+                cell.data_type == "s" and cell.number_format == "@"
+                for row in sheet.iter_rows(min_row=4)
+                for cell in row
+            )
+    finally:
+        workbook.close()
+    async with sessions() as db:
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "capture")) == 1
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "release")) == 0
+        assert await db.scalar(select(func.count(CostUsage.id))) == len(requests)
+        assert (
+            await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
+            == 0
+        )
