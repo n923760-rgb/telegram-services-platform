@@ -1,3 +1,4 @@
+import hashlib
 import json
 from decimal import Decimal
 from unittest.mock import AsyncMock
@@ -66,7 +67,10 @@ async def test_direct_acceptance_native_outputs_and_single_capture_without_provi
     assert result["selected_cases"] == ["direct"]
     assert result["calculated_usage_sar"] == "0"
     assert result["cases"][0]["diagnostics"] == []
-    assert (path / "direct" / "result.pdf").is_file()
+    artifact = (path / "direct" / "result.pdf").read_bytes()
+    evidence = result["cases"][0]["artifacts"][0]
+    assert evidence["sha256"] == hashlib.sha256(artifact).hexdigest()
+    assert evidence["size_bytes"] == len(artifact)
     call.assert_not_awaited()
     async with sessions() as db:
         assert await db.scalar(select(func.count(CostHold.id))) == 0
