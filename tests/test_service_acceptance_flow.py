@@ -1255,3 +1255,77 @@ async def test_cv_import_success_preserves_numeric_claims(tmp_path, monkeypatch)
             await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
             == 0
         )
+
+
+@pytest.mark.parametrize("language", ["ar", "en"])
+async def test_smart_card_success_preserves_clickable_destinations(tmp_path, monkeypatch, language):
+    from pypdf import PdfReader
+
+    from app.services.interactive_card.schema import Inputs, presentation_schema
+
+    monkeypatch.setattr(acceptance.registry.types["echo"], "admin_only", True)
+    path = configure(tmp_path, monkeypatch)
+    name = "business_card_smart_" + language
+    case = next(case for case in acceptance.cases(acceptance.ASSETS) if case.name == name)
+    values = Inputs.parse(case.inputs)
+    plan = {
+        "accent": "#452060" if language == "ar" else "#9A4100",
+        "header": "panel" if language == "ar" else "plain",
+        "alignment": "leading",
+        "columns": 1 if language == "ar" else 2,
+        "primary_wide": True,
+        "corner_radius": 8,
+        "frame": False,
+        "tagline": "",
+        "order": [2, 0, 1] if language == "ar" else [1, 0, 2],
+    }
+    presentation_schema(values).model_validate(plan)
+    requests = []
+
+    def respond(request):
+        review = "QualityReview" in request.content.decode()
+        requests.append("review" if review else "generation")
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {
+                            "content": json.dumps(
+                                {"accepted": True, "issues": []} if review else plan
+                            )
+                        },
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 4},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        adapter = acceptance.AcceptanceProvider()
+        adapter.client = client
+        monkeypatch.setattr(acceptance, "AcceptanceProvider", lambda: adapter)
+        assert await acceptance.execute([name]) == 0
+    report = json.loads((path / "report.json").read_text())
+    assert report["status"] == "PASS" and report["passed"] == 1
+    assert report["active_orders"] == report["wallet_reserved_halala"] == 0
+    assert requests == ["generation", "review"]
+    assert report["provider_calls"] == len(requests)
+    pdf = PdfReader(path / name / "business-card.pdf")
+    assert len(pdf.pages) == 1
+    page = pdf.pages[0]
+    links = []
+    for reference in page.get("/Annots", []):
+        annotation = reference.get_object()
+        if annotation.get("/Subtype") == "/Link":
+            links.append(str(annotation["/A"]["/URI"]))
+    assert sorted(links) == sorted(url for _, url in values.entries())
+    async with sessions() as db:
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "capture")) == 1
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "release")) == 0
+        assert await db.scalar(select(func.count(CostUsage.id))) == len(requests)
+        assert (
+            await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
+            == 0
+        )
