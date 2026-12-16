@@ -1050,3 +1050,110 @@ async def test_pdf_table_labels_success_preserves_source_rows(tmp_path, monkeypa
             await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
             == 0
         )
+
+
+@pytest.mark.parametrize("name", ["cv_ar", "cv_en", "cv_bilingual", "cv_bilingual_split"])
+async def test_cv_create_success_preserves_source_segments(tmp_path, monkeypatch, name):
+    from docx import Document
+    from pypdf import PdfReader
+
+    from app.services.cv_formatting.schema import Inputs, revision_schema
+
+    monkeypatch.setattr(acceptance.registry.types["echo"], "admin_only", True)
+    path = configure(tmp_path, monkeypatch)
+    case = next(case for case in acceptance.cases(acceptance.ASSETS) if case.name == name)
+    values = Inputs.parse(case.inputs)
+    english = {
+        "headline:1": "Operations coordinator",
+        "experience:1": "Coordinating operations at Example Company since 2024.",
+        "experience:2": "Maintaining business records and organizing appointments.",
+        "education:1": "Business administration diploma from Example Institute, 2023.",
+        "skills:1": "Excel | Scheduling | Communication",
+    }
+    if name == "cv_bilingual_split":
+        english.update(
+            {
+                "education:1": "Business administration diploma, 2025.",
+                "skills:1": "Excel and records organization.",
+                "projects:1": "Prepared an inventory records spreadsheet for the graduation project.",
+                "certifications:1": "Inventory management fundamentals, certificate 00017.",
+            }
+        )
+    source = values.segments()
+    sections = {item["field"] for item in source.values()} - {"contact", "headline"}
+    sections.add("summary")
+    bodies = []
+    for language in values.targets():
+        segments = [
+            {
+                "id": key,
+                "text": english.get(key, item["text"]) if language == "en" else item["text"],
+                "presentation": "paragraph",
+            }
+            for key, item in source.items()
+        ]
+        bodies.append(
+            {
+                "language": language,
+                "full_name": values.full_name if language == "ar" else "Sami Almithal",
+                "segments": segments,
+                "summary": {
+                    "text": "مهارات في تنظيم السجلات." if language == "ar" else "Records organization skills.",
+                    "source_ids": ["skills:1"],
+                },
+            }
+        )
+    plan = {
+        "design": {"theme": "modern", "density": "compact"},
+        "section_order": [field for field in values.ordered_names() if field in sections],
+        "bodies": bodies,
+    }
+    revision_schema(values).model_validate(plan)
+    requests = []
+
+    def respond(request):
+        review = "QualityReview" in request.content.decode()
+        requests.append("review" if review else "generation")
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {
+                            "content": json.dumps(
+                                {"accepted": True, "issues": []} if review else plan
+                            )
+                        },
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 4},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        adapter = acceptance.AcceptanceProvider()
+        adapter.client = client
+        monkeypatch.setattr(acceptance, "AcceptanceProvider", lambda: adapter)
+        assert await acceptance.execute([name]) == 0
+    report = json.loads((path / "report.json").read_text())
+    assert report["status"] == "PASS" and report["passed"] == 1
+    assert report["active_orders"] == report["wallet_reserved_halala"] == 0
+    assert requests == ["generation", "review"]
+    assert report["provider_calls"] == len(requests)
+    document = Document(path / name / "cv.docx")
+    visible = "\n".join(p.text for p in document.paragraphs)
+    visible = visible.replace("\u200e", "").replace("\u200f", "")
+    for body in bodies:
+        assert body["full_name"] in visible
+        for segment in body["segments"]:
+            assert segment["text"] in visible
+    assert len(PdfReader(path / name / "cv.pdf").pages) >= 1
+    async with sessions() as db:
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "capture")) == 1
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "release")) == 0
+        assert await db.scalar(select(func.count(CostUsage.id))) == len(requests)
+        assert (
+            await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
+            == 0
+        )
