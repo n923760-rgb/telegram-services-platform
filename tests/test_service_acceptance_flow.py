@@ -1159,3 +1159,99 @@ async def test_cv_create_success_preserves_source_segments(tmp_path, monkeypatch
             await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
             == 0
         )
+
+
+async def test_cv_import_success_preserves_numeric_claims(tmp_path, monkeypatch):
+    from docx import Document
+
+    from app.ops.acceptance_cases import source_cv_pdf
+    from app.services.cv_formatting.import_cv import pdf_lines
+    from app.services.cv_formatting.schema import ImportedInputs, revision_schema
+
+    monkeypatch.setattr(acceptance.registry.types["echo"], "admin_only", True)
+    path = configure(tmp_path, monkeypatch)
+    lines = pdf_lines(source_cv_pdf())
+    fields = ["full_name", "contact", "experience", "experience", "education", "certifications"]
+    assert len(lines) == len(fields)
+    values = ImportedInputs(
+        language="en",
+        full_name=lines[0],
+        contact=lines[1],
+        experience="\n".join(lines[2:4]),
+        education=lines[4],
+        certifications=lines[5],
+    )
+    revised = "Maintained meeting notes and updated 17 inventory records each week."
+    plan = {
+        "design": {"theme": "modern", "density": "comfortable"},
+        "section_order": ["summary", "experience", "education", "certifications"],
+        "bodies": [
+            {
+                "language": "en",
+                "full_name": values.full_name,
+                "segments": [
+                    {
+                        "id": key,
+                        "text": revised if key == "experience:2" else item["text"],
+                        "presentation": "paragraph",
+                    }
+                    for key, item in values.segments().items()
+                ],
+                "summary": {
+                    "text": "Operations assistant with inventory record management experience.",
+                    "source_ids": ["experience:1", "experience:2"],
+                },
+            }
+        ],
+    }
+    revision_schema(values).model_validate(plan)
+    requests = []
+
+    def respond(request):
+        review = "QualityReview" in request.content.decode()
+        if review:
+            requests.append("review")
+            content = {"accepted": True, "issues": []}
+        elif "classification" not in requests:
+            requests.append("classification")
+            content = {"fields": fields}
+        else:
+            requests.append("revision")
+            content = plan
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {"content": json.dumps(content)},
+                    },
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 4},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        adapter = acceptance.AcceptanceProvider()
+        adapter.client = client
+        monkeypatch.setattr(acceptance, "AcceptanceProvider", lambda: adapter)
+        assert await acceptance.execute(["cv_edit_pdf"]) == 0
+    report = json.loads((path / "report.json").read_text())
+    assert report["status"] == "PASS" and report["passed"] == 1
+    assert report["active_orders"] == report["wallet_reserved_halala"] == 0
+    assert requests == ["classification", "review", "revision", "review"]
+    assert report["provider_calls"] == len(requests)
+    document = Document(path / "cv_edit_pdf" / "cv.docx")
+    visible = "\n".join(p.text for p in document.paragraphs)
+    visible = visible.replace("\u200e", "").replace("\u200f", "")
+    assert revised in visible
+    for line in (lines[0], lines[1], lines[2], lines[4], lines[5]):
+        assert line in visible
+    async with sessions() as db:
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "capture")) == 1
+        assert await db.scalar(select(func.count(Ledger.id)).where(Ledger.kind == "release")) == 0
+        assert await db.scalar(select(func.count(CostUsage.id))) == len(requests)
+        assert (
+            await db.scalar(select(func.count(CostHold.id)).where(CostHold.status != "settled"))
+            == 0
+        )
