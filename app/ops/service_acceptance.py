@@ -416,7 +416,10 @@ class Delivery:
         for name, data in entries:
             if name != Path(name).name or not re.fullmatch(r"[A-Za-z0-9_.-]+", name):
                 raise ServiceError("acceptance_output_invalid")
-            checked.append(inspect_output(name, data, self.case))
+            checked.append(
+                inspect_output(name, data, self.case)
+                | {"sha256": hashlib.sha256(data).hexdigest(), "size_bytes": len(data)}
+            )
         self.root.mkdir(parents=True, exist_ok=True)
         for name, data in entries:
             (self.root / name).write_bytes(data)
