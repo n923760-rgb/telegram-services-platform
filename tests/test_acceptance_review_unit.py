@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from app.ops.acceptance_review import verify
+from app.ops.acceptance_review import review_checklist, verify
 
 
 @pytest.fixture(autouse=True)
@@ -73,3 +73,22 @@ def test_unreported_case_directory_rejected(bundle):
     (extra / "result.pdf").write_bytes(b"unreported")
     with pytest.raises(ValueError, match="unexpected review directory entry"):
         verify(bundle)
+
+
+def test_checklist_binds_pending_review_to_artifact_digest(bundle):
+    report_path = bundle / "report.json"
+    report = json.loads(report_path.read_text())
+    report["cases"][0]["manual_review_checks"] = ["Inspect Arabic text on mobile."]
+    report_path.write_text(json.dumps(report))
+    result = review_checklist(bundle)
+    task = result["review_tasks"][0]
+    assert task["status"] == "PENDING"
+    assert task["artifacts"][0]["sha256"] == report["cases"][0]["artifacts"][0]["sha256"]
+    assert "Inspect Arabic text on mobile." in task["checks"]
+    assert result["launch_status"] == "NOT_ASSESSED"
+
+
+def test_checklist_rejects_changed_artifact(bundle):
+    (bundle / "cv_ar" / "cv.pdf").write_bytes(b"Example artifact")
+    with pytest.raises(ValueError, match="artifact digest mismatch"):
+        review_checklist(bundle)
