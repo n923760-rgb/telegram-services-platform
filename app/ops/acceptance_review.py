@@ -46,6 +46,8 @@ def verify(root):
             raise ValueError("passing case has no artifacts")
         if directory.exists() and {item.name for item in directory.iterdir()} != names:
             raise ValueError("unexpected artifact")
+    if {item.name for item in root.iterdir()} - (seen | {"report.json"}):
+        raise ValueError("unexpected review directory entry")
     if not count:
         raise ValueError("no artifacts to review")
     return {
