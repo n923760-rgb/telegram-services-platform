@@ -26,11 +26,7 @@ def verify(root):
         names = set()
         for artifact in row.get("artifacts", []):
             name = artifact["name"]
-            if (
-                not re.fullmatch(r"[A-Za-z0-9_.-]+", name)
-                or name in {".", ".."}
-                or name in names
-            ):
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name in {".", ".."} or name in names:
                 raise ValueError("invalid artifact name")
             names.add(name)
             path = directory / name
