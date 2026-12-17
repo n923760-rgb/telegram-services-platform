@@ -65,3 +65,11 @@ def test_invalid_bundle_rejected(bundle, change):
         report_path.write_text(json.dumps(report))
     with pytest.raises(ValueError):
         verify(bundle)
+
+
+def test_unreported_case_directory_rejected(bundle):
+    extra = bundle / "unreported"
+    extra.mkdir()
+    (extra / "result.pdf").write_bytes(b"unreported")
+    with pytest.raises(ValueError, match="unexpected review directory entry"):
+        verify(bundle)
