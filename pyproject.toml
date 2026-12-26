@@ -21,7 +21,7 @@ dependencies = [
  "pillow>=11,<13",
  "arabic-reshaper>=3,<4",
  "python-bidi>=0.6,<1",
- "pypdf>=6,<7",
+ "pypdf>=7.2.0,<8",
  "docxtpl>=0.20,<0.21",
  "camelot-py==2.0.0",
  "numpy==2.5.3",
