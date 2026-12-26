@@ -58,12 +58,39 @@ def verify(root):
     }
 
 
+def review_checklist(root):
+    """Prepare pending review tasks, never infer approval from integrity."""
+    result = verify(root)
+    report = json.loads((Path(root) / "report.json").read_text(encoding="utf-8"))
+    tasks = []
+    for row in report["cases"]:
+        if row["status"] != "PASS":
+            continue
+        tasks.append(
+            {
+                "case": row["case"],
+                "status": "PENDING",
+                "artifacts": [
+                    {"name": artifact["name"], "sha256": artifact["sha256"]}
+                    for artifact in row["artifacts"]
+                ],
+                "checks": [
+                    "Compare delivered content with the original source.",
+                    "Inspect readability and layout in the intended customer viewer.",
+                    *row.get("manual_review_checks", []),
+                ],
+            }
+        )
+    return result | {"review_tasks": tasks}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path)
+    parser.add_argument("--checklist", action="store_true")
     args = parser.parse_args()
     try:
-        result = verify(args.results)
+        result = (review_checklist if args.checklist else verify)(args.results)
     except (OSError, ValueError, KeyError, TypeError):
         print(json.dumps({"integrity": "FAIL", "launch_status": "NOT_ASSESSED"}))
         return 1
