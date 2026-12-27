@@ -744,7 +744,7 @@
   "business_docs_terms": "Enter your supplied terms, one per line (optional, up to 10).",
   "business_docs_preview": "Administrative test document in Word and PDF. Review details and terms before use. A quotation is not a tax invoice.",
   "workflow_document_name": "Professional document",
-  "workflow_document_description": "Choose the result format: Word, PDF, PowerPoint, or Word + PDF.",
+  "workflow_document_description": "Choose format: Word, PDF, PowerPoint, or Word + PDF.",
   "workflow_choice_word": "Word (.docx)",
   "workflow_choice_word_pdf": "Word + PDF",
   "workflow_cv_description": "A formatted CV: upload or paste yours and answer a few questions.",

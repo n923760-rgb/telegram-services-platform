@@ -744,7 +744,7 @@
   "business_docs_terms": "اكتب الشروط التي تريد تضمينها، كل شرط في سطر (اختياري، حتى 10).",
   "business_docs_preview": "مستند أعمال تجريبي بصيغتي Word وPDF. راجع البيانات والشروط قبل استخدامه. عرض السعر ليس فاتورة ضريبية.",
   "workflow_document_name": "مستند احترافي",
-  "workflow_document_description": "اختر صيغة النتيجة: Word أو PDF أو عرض PowerPoint أو Word وPDF معًا.",
+  "workflow_document_description": "اختر صيغة النتيجة: Word أو PDF أو PowerPoint أو Word وPDF.",
   "workflow_choice_word": "Word (.docx)",
   "workflow_choice_word_pdf": "Word + PDF",
   "workflow_cv_description": "سيرة ذاتية منسقة: ارفع سيرتك أو الصقها، وأجب عن أسئلة قليلة فقط.",
