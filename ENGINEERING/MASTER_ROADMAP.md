@@ -1,3 +1,9 @@
+## Telegram bot verification + preflight — 2026-12-27
+
+- VERIFIED: Ran bot-focused local suites against disposable PostgreSQL 17 with fake Telegram transport/MemoryStorage: 167 dispatcher/navigation/catalog/miniapp-entry/handoff/bot-information tests + 34 admin-price/service-label/business-documents tests + 63 Stars tests + 12 Telegram-environment/webhook tests = **276 passed**. Project integrity/Ruff passed. Live Telegram network/real token was not used.
+- CHANGE: Added read-only `python -m app.ops.bot_preflight [--json]` checking token presence/format, admin IDs, Telegram mode/API environment, Mini App flag coherence, AI config and registry counts without network/DB or printing secrets; 3 unit tests added.
+- LIMIT: Live Telegram polling/webhook, real BotFather profile/menu configuration, mobile keyboard/scrolling and provider acceptance still require operator token and staging checks. Redis is not installed in this workspace so tests used MemoryStorage/fake infrastructure.
+
 ## AI provider smoke qualification CLI — 2026-12-27
 
 - CHANGE: Added `python -m app.ops.ai_smoke --confirm-live [--image PATH] [--json]` to qualify a configured OpenAI-compatible provider before enabling customer services. Guarded (requires explicit confirmation before reading config, checks AI enabled/key/rates/HTTPS), bounds estimated call cost by `MAX_JOB_COST_SAR`, tests one text JSON schema and optionally one image call, validates JSON and prints provider/model/host/latency/usage/cost without prompt or credential leakage.

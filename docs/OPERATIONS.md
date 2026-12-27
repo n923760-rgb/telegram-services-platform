@@ -311,6 +311,20 @@ never reconcile it with an assumed zero, an estimated range or by subtracting a
 conservative calculated cost from an aggregate paid amount. Invoice adjustments
 and live recovery remain separately reviewed operational actions.
 
+## Bot preflight
+
+Before starting the polling bot on a host, run the read-only check:
+
+```bash
+uv run python -m app.ops.bot_preflight --json
+```
+
+It validates bot token presence/format, admin IDs, Telegram mode/API environment,
+Mini App flag coherence, AI enablement configuration and service/workflow registry
+without calling Telegram, the database or the AI provider. It never prints the
+token or any secret. A `READY` result means configuration is coherent, not that
+live Telegram acceptance has been performed.
+
 ## Private read-only order diagnostics
 
 Run `docker compose exec -T worker python -m app.ops.order_diagnostics C64ECF1E`
