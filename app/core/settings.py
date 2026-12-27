@@ -32,14 +32,14 @@ class Config(BaseSettings):
     stars_terms_version: str = ""
     stars_terms_ar: str = ""
     stars_terms_en: str = ""
-    ai_provider: str = "openai_compatible"
+    ai_provider: str = "opencode_go"
     ai_api_key: SecretStr = SecretStr("")
-    ai_base_url: str = "https://api.openai.com/v1"
+    ai_base_url: str = "https://opencode.ai/zen/go/v1"
     ai_image_token_bound: int = 20000
     ai_max_output_tokens: int = 8192
     ai_token_limit_parameter: Literal["auto", "max_tokens", "max_completion_tokens"] = "auto"
     ai_deepseek_thinking: Literal["disabled", "enabled"] = "disabled"
-    ai_model: str = "gpt-4.1-mini"
+    ai_model: str = "deepseek-v4.1-flash"
     ai_enabled: bool = False
     document_visual_review: bool = False
     ai_input_usd_per_million: Decimal = Decimal("0")

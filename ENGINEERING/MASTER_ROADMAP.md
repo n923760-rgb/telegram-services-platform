@@ -1,3 +1,11 @@
+## OpenCode Go / DeepSeek Flash preset + branded Mini App visual redesign — 2026-12-27
+
+- BASE: `chore/ui-polish-hygiene` (`0e07162`).
+- CHANGE (AI): Default settings and `.env.example` now target the OpenCode Go OpenAI-compatible preset (`AI_PROVIDER=opencode_go`, `https://opencode.ai/zen/go/v1`, `deepseek-v4.1-flash`). Runtime accepts `opencode_go` plus the existing `openai_compatible` gateway; adapter selects `max_tokens` for the OpenCode Go/DeepSeek hosts while preserving host-based behavior for custom endpoints. AI stays disabled and rate defaults stay zero until operator supplies the secret key, positive current rates and explicitly enables it. Docs updated.
+- CHANGE (UI): Redesigned Mini App with emerald/brass brand system, custom brand lockup and hero document SVG, bento outcome grid (featured emerald document, brass CV, 2x2 service categories, compact QR strip), floating glass bottom navigation, glass search and refreshed service/detail/intake surfaces. Added distinct icons for CV/minutes/data/QR, Arabic/English singular count labels, translated brand tag and improved mobile type/contrast. All existing IDs, callbacks, 44px targets, RTL/LTR and legacy fallback preserved.
+- VALIDATION: 86 provider/completion + 69 workflow/miniapp + 78 recovery/acceptance tests passed; Chromium browser suite passed all intake/catalog/workflow flows (AR/EN light/dark 320/390/768, 7 outcomes/18 services, back paths, preset request); project integrity checker OK; Ruff OK. Screenshots captured at light/dark AR/EN 390px for visual review and follow-up fixes (icons, singular count, brand localization, contrast/type).
+- LIMIT: No live OpenCode Go call was made: no key/pricing/vision-qualification in repo; AI_ENABLED remains false. Verify DeepSeek Flash image-input support for image services and validate provider responses/rates before enabling. Hosted CI, native mobile keyboard/scroll and production rollout remain.
+
 ## Project integrity checker — 2026-12-27
 
 - BASE: `chore/ui-polish-hygiene` (`8b34583`).

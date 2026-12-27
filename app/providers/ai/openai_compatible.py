@@ -41,13 +41,15 @@ class OpenAICompatible(AIProvider):
         selected = self.cfg.ai_token_limit_parameter
         if selected != "auto":
             return selected
-        # DeepSeek documents max_tokens, not OpenAI's newer parameter. Match the
-        # exact official host; proxies/custom endpoints require an explicit choice.
-        return (
-            "max_tokens"
-            if urlsplit(self.cfg.ai_base_url).hostname == "api.deepseek.com"
-            else "max_completion_tokens"
-        )
+        # DeepSeek documents max_tokens. OpenCode Go exposes the same DeepSeek
+        # Flash/Pro models behind an OpenAI-compatible relay that accepts the
+        # legacy chat-completions limit field, so select it explicitly there too.
+        host = urlsplit(self.cfg.ai_base_url).hostname
+        if (
+            self.cfg.ai_provider == "opencode_go" and host == "opencode.ai"
+        ) or host == "api.deepseek.com":
+            return "max_tokens"
+        return "max_completion_tokens"
 
     def rates(self):
         cfg = self.cfg

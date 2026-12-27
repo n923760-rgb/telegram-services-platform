@@ -83,6 +83,10 @@
     writing: ["m15 4 5 5-10 10-6 1 1-6z", "m12 7 5 5", "M4 4h5M4 8h3"],
     images: ["M4 3h16v18H4z", "m4 16 5-5 4 4 3-3 4 4", "M15 7h1"],
     work: ["M3 7h18v14H3z", "M8 7V3h8v4", "M3 12c5 3 13 3 18 0", "M10 13h4"],
+    cv: ["M4 5h16v14H4z", "M10 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0", "M7 16c.7-1.4 1.8-2 3-2s2.3.6 3 2", "M16 9h2M16 12h2M16 15h1"],
+    minutes: ["M7 3h10a1 1 0 0 1 1 1v17l-6-3-6 3V4a1 1 0 0 1 1-1z", "M9 7h7M9 11h7M9 15h4"],
+    data: ["M4 4h16v16H4z", "M4 10h16M4 15h16M10 4v16"],
+    qr: ["M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z", "M14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z"],
     services: ["M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
     orders: ["M6 3h12v18l-3-2-3 2-3-2-3 2z", "M9 8h6M9 12h6"],
     account: ["M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", "M4 21v-2a8 8 0 0 1 16 0v2"],
@@ -95,6 +99,7 @@
   const words = {
     ar: {
       eyebrow: "خدماتك الرقمية",
+      brandTag: "مساحة عمل بالذكاء الاصطناعي",
       heading: "ماذا تريد أن تنجز؟",
       subtitle: "اختر الخدمة المناسبة، وابدأ بخطوة بسيطة.",
       services: "الخدمات",
@@ -115,6 +120,7 @@
       browseOutcomes: "اختر ما تريد إنجازه",
       backWorkflows: "العودة إلى النتائج",
       serviceCount: "خدمات",
+      serviceCountOne: "خدمة واحدة",
       search: "ابحث عن خدمة…",
       searchWithin: "ابحث في هذا القسم…",
       clearSearch: "مسح البحث",
@@ -227,6 +233,7 @@
     },
     en: {
       eyebrow: "Your digital services",
+      brandTag: "AI workspace for documents",
       heading: "What would you like to do?",
       subtitle: "Choose a service. Start with one simple step.",
       services: "Services",
@@ -246,6 +253,7 @@
       browse: "Choose a category",
       browseOutcomes: "Choose what to accomplish",
       serviceCount: "services",
+      serviceCountOne: "1 service",
       search: "Search for a service…",
       searchWithin: "Search this category…",
       clearSearch: "Clear search",
@@ -374,6 +382,9 @@
   function t(key) {
     return words[lang][key];
   }
+  function countLabel(count) {
+    return count === 1 ? t("serviceCountOne") : count + " " + t("serviceCount");
+  }
   function element(tag, className, value) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -445,12 +456,12 @@
   }
   const workflowStyles = {
     professional_document: ["files", "files"],
-    cv: ["work", "work"],
-    meeting_minutes: ["work", "work"],
-    data_to_excel: ["work", "work"],
+    cv: ["cv", "work"],
+    meeting_minutes: ["minutes", "work"],
+    data_to_excel: ["data", "files"],
     text_studio: ["writing", "writing"],
     file_tools: ["files", "files"],
-    business_card: ["services", "other"],
+    business_card: ["qr", "other"],
   };
   const choiceStyles = {
     word: ["files", "files"],
@@ -459,10 +470,10 @@
     word_pdf: ["files", "files"],
     cv_pdf: ["files", "files"],
     cv_text: ["writing", "writing"],
-    cv_new: ["services", "other"],
-    minutes: ["work", "work"],
-    csv: ["work", "work"],
-    pdf_tables: ["work", "work"],
+    cv_new: ["cv", "work"],
+    minutes: ["minutes", "work"],
+    csv: ["data", "files"],
+    pdf_tables: ["data", "files"],
     edit: ["writing", "writing"],
     summary: ["writing", "writing"],
     translate: ["writing", "writing"],
@@ -471,8 +482,8 @@
     images_to_pdf: ["files", "files"],
     ocr: ["images", "images"],
     enhance: ["images", "images"],
-    card: ["work", "work"],
-    qr: ["work", "work"],
+    card: ["qr", "other"],
+    qr: ["qr", "other"],
   };
   function availableWorkflows() {
     return Array.isArray(data && data.workflows)
@@ -578,6 +589,8 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.getElementById("eyebrow").textContent = t("eyebrow");
+    const brandTag = document.getElementById("brand-tag");
+    if (brandTag) brandTag.textContent = t("brandTag");
     document.getElementById("heading").textContent = t(
       tab === "services" ? "heading" : tab,
     );
@@ -800,7 +813,7 @@
     const top = element("div", "section-head");
     top.append(
       heading(query ? t("searchResults") : current["name_" + lang], "section-title"),
-      element("span", "count", choices.length + " " + t("serviceCount")),
+      element("span", "count", countLabel(choices.length)),
     );
     content.appendChild(top);
     const filters = element("div", "catalog-filters");
@@ -857,11 +870,7 @@
             icon(style[0], "category-icon"),
             element("h3", "", item["name_" + lang]),
             element("p", "sub", item["description_" + lang]),
-            element(
-              "span",
-              "category-count",
-              item.choices.length + " " + t("serviceCount"),
-            ),
+            element("span", "category-count", countLabel(item.choices.length)),
           );
           grid.appendChild(card);
         }
@@ -881,7 +890,7 @@
             icon(group.icon, "category-icon"),
             element("h3", "", t(group.key)),
             element("p", "sub", t(group.key + "Hint")),
-            element("span", "category-count", count + " " + t("serviceCount")),
+            element("span", "category-count", countLabel(count)),
           );
           grid.appendChild(card);
         }
@@ -913,7 +922,7 @@
       return;
     }
     const selected = matchingServices();
-    status.textContent = selected.length + " " + t("serviceCount");
+    status.textContent = countLabel(selected.length);
     const currentWorkflow = activeWorkflow();
     const top = element("div", "section-head");
     top.append(
@@ -927,7 +936,7 @@
               : t("all"),
         "section-title",
       ),
-      element("span", "count", selected.length + " " + t("serviceCount")),
+      element("span", "count", countLabel(selected.length)),
     );
     content.appendChild(top);
     const filters = element("div", "catalog-filters");

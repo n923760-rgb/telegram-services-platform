@@ -126,9 +126,13 @@ Amounts accept at most two decimal places; ledger balance is the sum of entries.
 ## AI configuration
 
 The concrete adapter implements an OpenAI-compatible chat-completions endpoint with structured JSON
-and image inputs. Set `AI_ENABLED=true`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, and positive current
-`AI_INPUT_USD_PER_MILLION` / `AI_OUTPUT_USD_PER_MILLION` rates. Verify the model supports the request
-format. Restart processes, then `/enable image_to_text`, `/enable text_to_office`, `/enable text_to_pptx`, `/enable text_to_pdf` and `/enable pdf_to_word`.
+and image inputs. The default preset targets **OpenCode Go / DeepSeek V4.1 Flash**
+(`AI_PROVIDER=opencode_go`, `AI_BASE_URL=https://opencode.ai/zen/go/v1`,
+`AI_MODEL=deepseek-v4.1-flash`). Set `AI_ENABLED=true`, `AI_API_KEY`, positive current
+`AI_INPUT_USD_PER_MILLION` / `AI_OUTPUT_USD_PER_MILLION` rates, and keep the failure pause/reconciliation
+rules in OPERATIONS.md. Verify the selected model supports the request format and that the provider
+key is authorized for it. Other OpenAI-compatible gateways can use `AI_PROVIDER=openai_compatible`.
+Restart processes, then `/enable image_to_text`, `/enable text_to_office`, `/enable text_to_pptx`, `/enable text_to_pdf` and `/enable pdf_to_word`.
 Changing a provider requires a provider implementation/factory change, not service or bot changes.
 Transcription is an interface placeholder; no audio service is implemented.
 
@@ -153,7 +157,7 @@ reconciliation. See [operations](docs/OPERATIONS.md). No credentials are require
 | `APP_ENV`, `STORAGE_ROOT` | Environment; temporary file path (`/data/files` in Compose). |
 | `TELEGRAM_MODE`, `TELEGRAM_WEBHOOK_SECRET` | `polling` by default; secret required for `webhook`. |
 | `TELEGRAM_API_ENVIRONMENT` | `production` by default; explicit `test` selects Telegram's separate test server for all processes and file downloads. Independent of `APP_ENV`; other values are rejected. |
-| `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`, `AI_ENABLED` | Provider selection/configuration; AI disabled by default. |
+| `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`, `AI_ENABLED` | Provider preset (`opencode_go` default for OpenCode Go/DeepSeek Flash, or `openai_compatible` for other gateways); AI disabled by default. |
 | `AI_INPUT_USD_PER_MILLION`, `AI_OUTPUT_USD_PER_MILLION`, `USD_TO_SAR` | Operator-maintained current rates; rate defaults are zero to prevent accidental AI activation. |
 | `AI_IMAGE_TOKEN_BOUND`, `AI_MAX_OUTPUT_TOKENS` | Conservative image bound 20000; output maximum 8192 tokens (configurable up to 32768). |
 | `MAX_DAILY_COST_SAR`, `MAX_COST_PER_USER_PER_DAY`, `MAX_JOB_COST_SAR` | Exposure limits: 50, 10, 2 SAR. |

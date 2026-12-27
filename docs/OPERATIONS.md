@@ -360,9 +360,22 @@ message/file, while ledger settlement and refunds remain idempotent. Never claim
 
 
 Provider cost is computed from returned usage and the configured model rates and exchange rate.
-`AI_TOKEN_LIMIT_PARAMETER=auto` uses `max_tokens` on exact `api.deepseek.com` and
-`max_completion_tokens` elsewhere. Custom gateways may explicitly choose either
-validated name. Requests and reservations use the same `AI_MAX_OUTPUT_TOKENS`.
+`AI_TOKEN_LIMIT_PARAMETER=auto` uses `max_tokens` on exact `api.deepseek.com` and the
+`opencode_go` preset at `opencode.ai`, and `max_completion_tokens` elsewhere. Custom gateways may
+explicitly choose either validated name. Requests and reservations use the same
+`AI_MAX_OUTPUT_TOKENS`.
+
+### OpenCode Go / DeepSeek Flash preset
+
+For OpenCode Go, configure `AI_PROVIDER=opencode_go`,
+`AI_BASE_URL=https://opencode.ai/zen/go/v1`, `AI_MODEL=deepseek-v4.1-flash`, and
+`AI_API_KEY` from the operator secret store (never commit it). Keep
+`AI_INPUT_USD_PER_MILLION` and `AI_OUTPUT_USD_PER_MILLION` equal to current operator-verified
+rates before setting `AI_ENABLED=true`; defaults remain zero/false. The adapter uses the
+chat-completions endpoint `/chat/completions` and the `max_tokens` limit field; it does not
+send DeepSeek-specific `thinking` fields through OpenCode Go. Start with service enablement
+and a single smoke order after provider pause/reconciliation checks. Other OpenAI-compatible
+endpoints remain available with `AI_PROVIDER=openai_compatible`.
 Thinking/model settings are unchanged; reported completion usage is never clamped.
 After a cap-contract failure, keep the provider paused until the corrected deployed
 request is verified and billing exposure is reviewed. Do not release uncertain holds
