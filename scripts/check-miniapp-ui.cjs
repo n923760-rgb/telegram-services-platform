@@ -1020,8 +1020,16 @@ async function main() {
       await workflowPage.locator(".detail-card .section-title").textContent(),
       /سيرة/,
     );
+    assert.equal(
+      await workflowPage.locator(".detail-card .mini-label").first().textContent(),
+      "تعديل سيرة موجودة من نص",
+    );
     await workflowPage.locator("#service-back").click();
     assert.equal(await workflowPage.locator("[data-service]").count(), 3);
+    assert.equal(
+      await workflowPage.evaluate(() => document.activeElement.dataset.choice),
+      "cv_text",
+    );
     await workflowPage
       .getByRole("button", { name: "العودة إلى النتائج", exact: true })
       .click();

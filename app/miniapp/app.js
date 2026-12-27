@@ -666,13 +666,24 @@
       return;
     }
     const slug = selectedService.slug;
+    const choiceKey = workflowChoiceKey;
     selectedService = null;
+    workflowChoiceKey = null;
     render();
-    const item = Array.from(screen.querySelectorAll("[data-service]")).find(
-      function (node) {
-        return node.dataset.service === slug;
-      },
-    );
+    const choiceItem = choiceKey
+      ? Array.from(screen.querySelectorAll("[data-choice]")).find(
+          function (node) {
+            return node.dataset.choice === choiceKey;
+          },
+        )
+      : null;
+    const item =
+      choiceItem ||
+      Array.from(screen.querySelectorAll("[data-service]")).find(
+        function (node) {
+          return node.dataset.service === slug;
+        },
+      );
     if (item) item.focus();
     window.scrollTo(0, catalogScroll);
   }
@@ -1007,10 +1018,11 @@
     const control = button(t("back"), "back-button", back);
     control.id = "service-back";
     control.prepend(icon("arrow", "back-arrow"));
+    const chosen = currentWorkflowChoice();
     const detail = element("section", "card detail-card");
     detail.append(
       icon(group.icon, "detail-icon tone-" + group.key),
-      element("span", "mini-label", t(group.key)),
+      element("span", "mini-label", chosen ? chosen["label_" + lang] : t(group.key)),
       heading(selectedService["name_" + lang], "section-title"),
       element(
         "p",
