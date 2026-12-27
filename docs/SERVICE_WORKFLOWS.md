@@ -1,12 +1,12 @@
 # Customer service workflows
 
 `app/workflows` is a presentation-only layer over registered service plugins. It
-groups the 18 customer-visible plugins into eight outcomes and can apply a
+groups the 18 customer-visible plugins into two main sections — Digital services (7 categories) and Digital products (3 categories) — with 10 categories total and can apply a
 server-owned leading preset to a choice. It never creates orders, reserves
 funds, changes prices, changes service slugs or bypasses `InputSchema`
 validation.
 
-## The eight outcomes
+## The two main sections
 
 | Outcome slug | Customer label | Choices / services | Preset |
 |---|---|---|---|
@@ -17,7 +17,9 @@ validation.
 | `text_studio` | Text studio | `edit` → `text_editing`; `summary` → `text_summary`; `translate` → `text_translation` | — |
 | `file_tools` | PDF & image tools | `pdf_tools`, `pdf_to_word`, `images_to_pdf`, `ocr`, `enhance` | — |
 | `business_card` | Business card & QR | `card` → `interactive_card`; `qr` → `qr_codes` | — |
-| `digital_products` | Digital products | `product_pptx` → `text_to_pptx`; `product_card` → `interactive_card`; `product_bundle` → `text_to_word_pdf`; `product_qr` → `qr_codes` | `product_card`: `mode=direct`; `product_bundle`: `output_format=both` |
+| `product_presentations` | Presentations (products) | `product_pptx` → `text_to_pptx` | — |
+| `product_cards` | Cards & QR (products) | `product_card` → `interactive_card`; `product_qr` → `qr_codes` | `product_card`: `mode=direct` |
+| `product_bundles` | File bundles (products) | `product_bundle` → `text_to_word_pdf` | `product_bundle`: `output_format=both` |
 
 Internal/admin/replaced plugins (`echo`, `local_ocr`, `hosted_profile`,
 `business_documents`) are excluded. Registry discovery calls
@@ -59,9 +61,10 @@ and keeps the legacy category grid as a fallback for old/synthetic payloads.
 2. Add Arabic and English label keys to `app/i18n/ar.json` and `app/i18n/en.json`
    (workflow name, description, and each choice label; optional choice descriptions).
 3. Add a `Workflow(...)` definition to `WORKFLOWS` in `app/workflows/__init__.py`
-   with a unique `slug`, `menu_order`, and one or more `WorkflowChoice` entries
-   pointing at existing service slugs. Optional presets must be a validated leading
-   schema prefix (for example `(("target", "word"),)`).
+   with a unique `slug`, `menu_order`, `section="services"` (default) or
+   `section="products"` for the Digital products main section, and one or more
+   `WorkflowChoice` entries pointing at existing service slugs. Optional presets
+   must be a validated leading schema prefix (for example `(("target", "word"),)`).
 4. Restart/redeploy. `validate_workflows()` runs during registry discovery and
    refuses ungrouped customer services, duplicate choice keys, missing labels or
    invalid presets. The section then appears automatically in the Mini App home,

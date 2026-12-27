@@ -120,6 +120,8 @@
       otherHint: "المزيد من الخدمات",
       browse: "اختر قسمًا لتبدأ",
       browseOutcomes: "اختر ما تريد إنجازه",
+      digitalServices: "الخدمات الرقمية",
+      digitalProducts: "المنتجات الرقمية",
       backWorkflows: "العودة إلى النتائج",
       serviceCount: "خدمات",
       serviceCountOne: "خدمة واحدة",
@@ -464,7 +466,9 @@
     text_studio: ["writing", "writing"],
     file_tools: ["files", "files"],
     business_card: ["qr", "other"],
-    digital_products: ["products", "work"],
+    product_presentations: ["pptx", "work"],
+    product_cards: ["qr", "other"],
+    product_bundles: ["files", "files"],
   };
   const choiceStyles = {
     word: ["files", "files"],
@@ -506,6 +510,21 @@
   }
   function workflowStyle(item) {
     return workflowStyles[item.slug] || ["services", "services"];
+  }
+  function workflowCard(item) {
+    const style = workflowStyle(item);
+    const card = button("", "category-card tone-" + style[1], function () {
+      openWorkflow(item);
+    });
+    card.dataset.workflow = item.slug;
+    card.dataset.section = item.section || "services";
+    card.append(
+      icon(style[0], "category-icon"),
+      element("h3", "", item["name_" + lang]),
+      element("p", "sub", item["description_" + lang]),
+      element("span", "category-count", countLabel(item.choices.length)),
+    );
+    return card;
   }
   function openWorkflow(item) {
     const choices = item.choices.filter(
@@ -852,36 +871,46 @@
     if (!category && !query && !workflow) {
       status.textContent = "";
       const outcomes = availableWorkflows();
-      const top = element("div", "section-head");
-      top.append(
-        heading(
-          t(outcomes.length ? "browseOutcomes" : "browse"),
-          "section-title",
-        ),
-        button(t("all"), "text-button", function () {
-          category = "all";
-          render();
-          focus("section-title");
-        }),
-      );
-      content.appendChild(top);
-      const grid = element("div", "category-grid");
       if (outcomes.length) {
-        for (const item of outcomes) {
-          const style = workflowStyle(item);
-          const card = button("", "category-card tone-" + style[1], function () {
-            openWorkflow(item);
-          });
-          card.dataset.workflow = item.slug;
-          card.append(
-            icon(style[0], "category-icon"),
-            element("h3", "", item["name_" + lang]),
-            element("p", "sub", item["description_" + lang]),
-            element("span", "category-count", countLabel(item.choices.length)),
-          );
-          grid.appendChild(card);
+        const services = outcomes.filter(function (item) {
+          return (item.section || "services") !== "products";
+        });
+        const products = outcomes.filter(function (item) {
+          return item.section === "products";
+        });
+        const top = element("div", "section-head");
+        top.append(
+          heading(t("digitalServices"), "section-title"),
+          button(t("all"), "text-button", function () {
+            category = "all";
+            render();
+            focus("section-title");
+          }),
+        );
+        content.appendChild(top);
+        const grid = element("div", "category-grid");
+        for (const item of services) grid.appendChild(workflowCard(item));
+        content.appendChild(grid);
+        if (products.length) {
+          const ptop = element("div", "section-head products-head");
+          ptop.append(heading(t("digitalProducts"), "section-title"));
+          content.appendChild(ptop);
+          const pgrid = element("div", "category-grid products-grid");
+          for (const item of products) pgrid.appendChild(workflowCard(item));
+          content.appendChild(pgrid);
         }
       } else {
+        const top = element("div", "section-head");
+        top.append(
+          heading(t("browse"), "section-title"),
+          button(t("all"), "text-button", function () {
+            category = "all";
+            render();
+            focus("section-title");
+          }),
+        );
+        content.appendChild(top);
+        const grid = element("div", "category-grid");
         for (const group of groups) {
           const count = data.services.filter(function (service) {
             return groupFor(service).key === group.key;
@@ -901,8 +930,8 @@
           );
           grid.appendChild(card);
         }
+        content.appendChild(grid);
       }
-      content.appendChild(grid);
       if (!data.services.length)
         content.appendChild(element("p", "empty", t("noServices")));
       if (data.orders.length) {

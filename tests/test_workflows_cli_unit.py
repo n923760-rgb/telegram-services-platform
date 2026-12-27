@@ -7,7 +7,7 @@ from app.workflows.__main__ import main, snapshot
 
 def test_snapshot_covers_customer_portfolio_without_internal_plugins():
     data = snapshot()
-    assert data["workflow_count"] == 8
+    assert data["workflow_count"] == 10
     assert data["service_count"] == 18
     assert data["choices_count"] == 24
     slugs = {
@@ -21,9 +21,9 @@ def test_snapshot_covers_customer_portfolio_without_internal_plugins():
 def test_json_and_human_output(capsys):
     assert main(["--json"]) == 0
     data = json.loads(capsys.readouterr().out)
-    assert data["workflow_count"] == 8
+    assert data["workflow_count"] == 10
     assert main(["--lang", "en"]) == 0
     text = capsys.readouterr().out
-    assert "8 outcomes / 18 services / 24 choices" in text
+    assert "10 outcomes / 18 services / 24 choices" in text
     assert "- cv: " in text
     assert "cv_text: Edit CV (text) -> cv_formatting" in text

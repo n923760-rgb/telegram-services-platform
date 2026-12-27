@@ -771,5 +771,12 @@
   "workflow_product_bundle": "حزمة Word + PDF",
   "workflow_product_bundle_description": "ملفان بنسخة Word قابلة للتعديل وPDF جاهز للإرسال.",
   "workflow_product_qr": "رموز QR للطباعة",
-  "workflow_product_qr_description": "رموز QR واضحة بصيغة PDF أو PNG."
+  "workflow_product_qr_description": "رموز QR واضحة بصيغة PDF أو PNG.",
+  "workflow_presentations_name": "عروض تقديمية",
+  "workflow_presentations_description": "عروض PowerPoint جاهزة ومنظمة من نصك.",
+  "workflow_cards_name": "بطاقات ورموز",
+  "workflow_cards_description": "بطاقات أعمال PDF ورموز QR جاهزة للطباعة.",
+  "workflow_bundles_name": "حزم ملفات",
+  "workflow_bundles_description": "ملفات Word قابلة للتعديل مع نسخة PDF جاهزة.",
+  "workflow_services_name": "الخدمات الرقمية"
 }

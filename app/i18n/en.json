@@ -771,5 +771,12 @@
   "workflow_product_bundle": "Word + PDF bundle",
   "workflow_product_bundle_description": "An editable Word file plus a ready-to-send PDF.",
   "workflow_product_qr": "Printable QR codes",
-  "workflow_product_qr_description": "Clean QR codes as PDF or PNG."
+  "workflow_product_qr_description": "Clean QR codes as PDF or PNG.",
+  "workflow_presentations_name": "Presentations",
+  "workflow_presentations_description": "Ready, organized PowerPoint presentations from your text.",
+  "workflow_cards_name": "Cards & QR",
+  "workflow_cards_description": "Printable PDF business cards and QR codes.",
+  "workflow_bundles_name": "File bundles",
+  "workflow_bundles_description": "Editable Word files with a ready-to-send PDF copy.",
+  "workflow_services_name": "Digital services"
 }

@@ -109,7 +109,13 @@ async def show_sections(message, lang, page):
     pages = max(1, (len(workflows) + PAGE_SIZE - 1) // PAGE_SIZE)
     blocks = []
     for workflow in workflows[page * PAGE_SIZE : (page + 1) * PAGE_SIZE]:
-        lines = [f"{tr(workflow.name_key, lang)} — {workflow.slug}"]
+        section_name = tr(
+            "workflow_products_name"
+            if workflow.section == "products"
+            else "workflow_services_name",
+            lang,
+        )
+        lines = [f"[{section_name}] {tr(workflow.name_key, lang)} — {workflow.slug}"]
         for choice in workflow.choices:
             row = rows.get(choice.service_slug)
             name = (row.name_en if lang == "en" else row.name_ar) if row else choice.service_slug

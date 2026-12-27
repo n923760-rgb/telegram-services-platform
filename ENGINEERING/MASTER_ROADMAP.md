@@ -1,3 +1,9 @@
+## Two main sections: Digital services + Digital products — 2026-12-27
+
+- CHANGE: Introduced workflow `section` (`services` default / `products`) and replaced the single flat `digital_products` outcome with a first-class **Digital products** main section containing three product categories, each with its own product choices: `product_presentations` (ready presentation), `product_cards` (business card PDF + printable QR), and `product_bundles` (Word + PDF bundle). Mini App home now renders **الخدمات الرقمية** and **المنتجات الرقمية** as separate grids; product cards use the gold storefront strip with dedicated icons. Admin `/admin` → App sections prefixes each category with its main section and automatically lists future product categories.
+- VALIDATION: Workflow unit/CLI/API + admin sections tests passed (11 tests); Chromium full suite passed with 10 categories / 18 services, 2 services inside Cards & QR product category, back paths, AR/EN, 320/390/768; project integrity, Ruff and JS syntax passed.
+- LIMIT: Adding a product or product category remains code-first via the workflow registry + service plugin/i18n (no no-code form yet); hosted CI and live Telegram acceptance remain.
+
 ## Digital products section — 2026-12-27
 
 - CHANGE: Added an eighth customer outcome `digital_products` ("منتجات رقمية" / Digital products) with four productised choices over existing validated services: ready presentation (`text_to_pptx`), business card PDF (`interactive_card`, preset `mode=direct`), Word + PDF bundle (`text_to_word_pdf`, preset `output_format=both`) and printable QR codes (`qr_codes`). Added AR/EN labels/descriptions, dedicated products/pptx icons and a gold-trimmed storefront strip in the Business palette; workflow registry now allows a service to be offered by multiple sections while still rejecting duplicate choices/presets within one workflow. The section appears automatically in the Mini App and `/admin` → App sections.

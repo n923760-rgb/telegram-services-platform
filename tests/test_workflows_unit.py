@@ -32,7 +32,7 @@ def test_all_customer_services_grouped_once():
 
 
 def test_workflow_definition_shape_and_lookup():
-    assert len(WORKFLOWS) == 8
+    assert len(WORKFLOWS) == 10
     assert [wf.menu_order for wf in WORKFLOWS] == sorted(wf.menu_order for wf in WORKFLOWS)
     assert all(wf.choices for wf in WORKFLOWS)
     assert choice_for("professional_document", "word").service_slug == "text_to_office"
@@ -82,7 +82,7 @@ def test_group_workflows_filters_unavailable_services_and_orders_outcomes():
         "data_to_excel",
         "text_studio",
         "business_card",
-        "digital_products",
+        "product_cards",
     ]
     assert [choice["service"]["slug"] for group in groups for choice in group["choices"]] == [
         "csv_review",
@@ -118,8 +118,15 @@ def test_document_choice_presets_are_leading_and_valid():
     assert preset_index(TextToWordPdf.input_schema, both.defaults()) == 1
 
 
-def test_digital_products_section_reuses_services_with_presets():
-    assert choice_for("digital_products", "product_pptx").service_slug == "text_to_pptx"
-    assert choice_for("digital_products", "product_card").defaults() == {"mode": "direct"}
-    assert choice_for("digital_products", "product_bundle").defaults() == {"output_format": "both"}
-    assert choice_for("digital_products", "product_qr").service_slug == "qr_codes"
+def test_digital_products_main_section_contains_own_product_categories():
+    products = [workflow for workflow in WORKFLOWS if workflow.section == "products"]
+    assert [workflow.slug for workflow in products] == [
+        "product_presentations",
+        "product_cards",
+        "product_bundles",
+    ]
+    assert all(workflow.section == "services" for workflow in WORKFLOWS[:7])
+    assert choice_for("product_presentations", "product_pptx").service_slug == "text_to_pptx"
+    assert choice_for("product_cards", "product_card").defaults() == {"mode": "direct"}
+    assert choice_for("product_cards", "product_qr").service_slug == "qr_codes"
+    assert choice_for("product_bundles", "product_bundle").defaults() == {"output_format": "both"}

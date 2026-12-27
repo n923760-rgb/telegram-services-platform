@@ -30,6 +30,7 @@ class Workflow:
     description_key: str
     menu_order: int
     choices: tuple[WorkflowChoice, ...]
+    section: str = "services"
 
 
 WORKFLOWS = (
@@ -140,10 +141,11 @@ WORKFLOWS = (
         ),
     ),
     Workflow(
-        slug="digital_products",
-        name_key="workflow_products_name",
-        description_key="workflow_products_description",
-        menu_order=80,
+        slug="product_presentations",
+        name_key="workflow_presentations_name",
+        description_key="workflow_presentations_description",
+        menu_order=110,
+        section="products",
         choices=(
             WorkflowChoice(
                 "product_pptx",
@@ -151,6 +153,15 @@ WORKFLOWS = (
                 "workflow_product_pptx",
                 description_key="workflow_product_pptx_description",
             ),
+        ),
+    ),
+    Workflow(
+        slug="product_cards",
+        name_key="workflow_cards_name",
+        description_key="workflow_cards_description",
+        menu_order=120,
+        section="products",
+        choices=(
             WorkflowChoice(
                 "product_card",
                 "interactive_card",
@@ -159,17 +170,26 @@ WORKFLOWS = (
                 description_key="workflow_product_card_description",
             ),
             WorkflowChoice(
+                "product_qr",
+                "qr_codes",
+                "workflow_product_qr",
+                description_key="workflow_product_qr_description",
+            ),
+        ),
+    ),
+    Workflow(
+        slug="product_bundles",
+        name_key="workflow_bundles_name",
+        description_key="workflow_bundles_description",
+        menu_order=130,
+        section="products",
+        choices=(
+            WorkflowChoice(
                 "product_bundle",
                 "text_to_word_pdf",
                 "workflow_product_bundle",
                 preset=(("output_format", "both"),),
                 description_key="workflow_product_bundle_description",
-            ),
-            WorkflowChoice(
-                "product_qr",
-                "qr_codes",
-                "workflow_product_qr",
-                description_key="workflow_product_qr_description",
             ),
         ),
     ),
@@ -207,6 +227,8 @@ def validate_workflows(types, workflows=WORKFLOWS, exempt=("echo",)):
             raise ValueError("invalid workflow slug")
         if workflow.slug in seen_slugs or not workflow.choices:
             raise ValueError("invalid workflow definition")
+        if workflow.section not in {"services", "products"}:
+            raise ValueError("invalid workflow section")
         seen_slugs.add(workflow.slug)
         if type(workflow.menu_order) is not int or not 0 <= workflow.menu_order <= 1000:
             raise ValueError("invalid workflow order")
@@ -329,6 +351,7 @@ def group_workflows(services):
                 "description_ar": tr(workflow.description_key, "ar"),
                 "description_en": tr(workflow.description_key, "en"),
                 "menu_order": workflow.menu_order,
+                "section": workflow.section,
                 "choices": choices,
             }
         )
