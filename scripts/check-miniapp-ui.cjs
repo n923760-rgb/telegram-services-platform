@@ -1039,6 +1039,14 @@ async function main() {
     );
     await workflowPage.reload();
     await workflowPage.locator("#notice").waitFor({ state: "hidden" });
+    await workflowPage
+      .getByRole("button", { name: "جميع الخدمات", exact: true })
+      .click();
+    assert.equal(await workflowPage.locator("[data-service]").count(), 18);
+    await workflowPage
+      .getByRole("button", { name: "العودة إلى النتائج", exact: true })
+      .click();
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
     await workflowPage.locator('[data-workflow="professional_document"]').click();
     await workflowPage.locator('[data-service="text_to_office"]').click();
     await workflowPage.locator("#service-start").click();

@@ -595,6 +595,7 @@
   function workflowHome() {
     const previous = workflow;
     workflow = null;
+    category = null;
     query = "";
     availableOnly = false;
     catalogSort = "default";
@@ -872,10 +873,13 @@
   }
   function renderServices() {
     if (category || workflow) {
+      const backToOutcomes =
+        Boolean(workflow) ||
+        (Boolean(category) && availableWorkflows().length > 0);
       const control = button(
-        t(workflow ? "backWorkflows" : "backGroups"),
+        t(backToOutcomes ? "backWorkflows" : "backGroups"),
         "back-button",
-        workflow ? workflowHome : groupHome,
+        backToOutcomes ? workflowHome : groupHome,
       );
       control.prepend(icon("arrow", "back-arrow"));
       screen.appendChild(control);
