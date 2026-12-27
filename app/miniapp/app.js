@@ -12,6 +12,7 @@
   let orderQuery = "";
   let category = null;
   let workflow = null;
+  let workflowChoiceKey = null;
   let query = "";
   let availableOnly = false;
   let catalogSort = "default";
@@ -473,14 +474,28 @@
     if (choices.length === 1) {
       catalogScroll = window.scrollY;
       selectedService = choices[0].service;
+      workflowChoiceKey = choices[0].key;
       render();
       window.scrollTo(0, 0);
       focus("service-back");
       return;
     }
     workflow = item.slug;
+    workflowChoiceKey = null;
     render();
     focus("section-title");
+  }
+  function currentWorkflowChoice() {
+    const current = activeWorkflow();
+    if (!current) return null;
+    const matching = current.choices.filter(
+      (choice) => choice.service && selectedService && choice.service.slug === selectedService.slug,
+    );
+    if (workflowChoiceKey) {
+      const chosen = matching.find((choice) => choice.key === workflowChoiceKey);
+      if (chosen) return chosen;
+    }
+    return matching.length === 1 ? matching[0] : null;
   }
   function matchingServices() {
     const current = activeWorkflow();
@@ -579,6 +594,7 @@
     tab = value;
     selectedService = null;
     workflow = null;
+    workflowChoiceKey = null;
     render();
     window.scrollTo(0, 0);
     focus("section-title");
@@ -595,6 +611,7 @@
   function workflowHome() {
     const previous = workflow;
     workflow = null;
+    workflowChoiceKey = null;
     category = null;
     query = "";
     availableOnly = false;
@@ -612,6 +629,7 @@
     const previous = category;
     category = null;
     workflow = null;
+    workflowChoiceKey = null;
     query = "";
     availableOnly = false;
     catalogSort = "default";
@@ -673,27 +691,31 @@
     return node;
   }
   function workflowChoiceLabel(service) {
-    const current = activeWorkflow();
-    if (!current) return null;
-    const choice = current.choices.find(
-      (item) => item.service && item.service.slug === service.slug,
-    );
+    const choice = currentWorkflowChoice();
     return choice ? choice["label_" + lang] : null;
   }
-  function serviceCard(service) {
+  function serviceCard(service, choice) {
     const group = groupFor(service);
     const card = button("", "service-card", function () {
       catalogScroll = window.scrollY;
       selectedService = service;
+      workflowChoiceKey = choice ? choice.key : null;
       render();
       window.scrollTo(0, 0);
       focus("service-back");
     });
     card.dataset.service = service.slug;
+    if (choice) card.dataset.choice = choice.key;
     card.appendChild(icon(group.icon, "service-icon tone-" + group.key));
     const copy = element("div", "service-copy");
     copy.append(
-      element("h3", "", workflowChoiceLabel(service) || service["name_" + lang]),
+      element(
+        "h3",
+        "",
+        choice
+          ? choice["label_" + lang]
+          : workflowChoiceLabel(service) || service["name_" + lang],
+      ),
       element("p", "sub service-description", service["description_" + lang]),
       price(service),
     );
@@ -707,6 +729,43 @@
       );
     card.append(copy, icon("arrow", "forward"));
     return card;
+  }
+  function renderWorkflowChoices(content, status, current) {
+    const choices = current.choices.filter(
+      (choice) =>
+        choice.service &&
+        data.services.some((service) => service.slug === choice.service.slug) &&
+        (!availableOnly || !choice.service.ai_unavailable),
+    );
+    status.textContent = "";
+    const top = element("div", "section-head");
+    top.append(
+      heading(current["name_" + lang], "section-title"),
+      element("span", "count", choices.length + " " + t("serviceCount")),
+    );
+    content.appendChild(top);
+    const filters = element("div", "catalog-filters");
+    const available = button(t("availableOnly"), "catalog-filter", function () {
+      availableOnly = !availableOnly;
+      renderCatalog(content, status);
+      focus("catalog-available");
+    });
+    available.id = "catalog-available";
+    available.setAttribute("aria-pressed", String(availableOnly));
+    filters.appendChild(available);
+    content.appendChild(filters);
+    const list = element("div", "service-list");
+    for (const choice of choices) list.appendChild(serviceCard(choice.service, choice));
+    content.appendChild(list);
+    if (!choices.length) {
+      const empty = element("div", "card empty");
+      empty.append(
+        icon("search"),
+        element("h3", "", t("noServices")),
+        element("p", "sub", t("showAll")),
+      );
+      content.appendChild(empty);
+    }
   }
   function renderCatalog(content, status) {
     content.replaceChildren();
@@ -787,6 +846,11 @@
         recent.append(icon("orders"), copy, icon("arrow", "forward"));
         content.appendChild(recent);
       }
+      return;
+    }
+    const currentOutcome = activeWorkflow();
+    if (currentOutcome && !query) {
+      renderWorkflowChoices(content, status, currentOutcome);
       return;
     }
     const selected = matchingServices();
@@ -1003,11 +1067,7 @@
         intakeActive = true;
         render();
         const currentWorkflow = activeWorkflow();
-        const currentChoice =
-          currentWorkflow &&
-          currentWorkflow.choices.find(
-            (item) => item.service && item.service.slug === selectedService.slug,
-          );
+        const currentChoice = currentWorkflow ? currentWorkflowChoice() : null;
         intakeUI.open(
           selectedService.slug,
           currentWorkflow && currentChoice
@@ -1434,6 +1494,7 @@
     orderQuery = "";
     category = null;
     workflow = null;
+    workflowChoiceKey = null;
     query = "";
     availableOnly = false;
     catalogSort = "default";

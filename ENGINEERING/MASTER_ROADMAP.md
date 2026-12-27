@@ -1,3 +1,10 @@
+## CV outcome variants — 2026-12-27
+
+- BASE: `feat/workflow-choice-presets` (`50c8651`).
+- CHANGE: Split the CV outcome into three explicit choices (`cv_pdf`, `cv_text`, `cv_new`) backed by server-owned `mode` presets on the same service. Workflow validation now permits repeated service references only inside one workflow when every duplicate carries a distinct non-empty leading preset. The Mini App renders per-choice cards and preserves the chosen variant when opening intake. No service slug, schema, price or order change.
+- VALIDATION: 51 backend workflow/draft/portfolio tests passed (including CV preset opens at language step); real Chromium check passed for three CV choices, back paths, and existing workflow/intake flows. Ruff and JS syntax passed.
+- LIMIT: full hosted CI and live provider/Telegram acceptance remain; this branch is ahead of `feat/workflow-outcome-ui` and is mergeable with the CV three-step branch.
+
 ## Workflow choice presets — 2026-12-27
 
 - BASE: `feat/workflow-outcome-ui` (`e7408ac`) on main `142fa94`.

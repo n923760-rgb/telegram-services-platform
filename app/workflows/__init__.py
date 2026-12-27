@@ -59,7 +59,26 @@ WORKFLOWS = (
         name_key="cv_name",
         description_key="workflow_cv_description",
         menu_order=20,
-        choices=(WorkflowChoice("cv", "cv_formatting", "cv_name"),),
+        choices=(
+            WorkflowChoice(
+                "cv_pdf",
+                "cv_formatting",
+                "cv_edit_pdf",
+                preset=(("mode", "edit_pdf"),),
+            ),
+            WorkflowChoice(
+                "cv_text",
+                "cv_formatting",
+                "cv_edit_text",
+                preset=(("mode", "edit_text"),),
+            ),
+            WorkflowChoice(
+                "cv_new",
+                "cv_formatting",
+                "cv_create",
+                preset=(("mode", "create"),),
+            ),
+        ),
     ),
     Workflow(
         slug="meeting_minutes",
@@ -144,7 +163,7 @@ def validate_workflows(types, workflows=WORKFLOWS, exempt=("echo",)):
     if not workflows or len(workflows) > MAX_WORKFLOWS:
         raise ValueError("invalid workflow count")
     catalogs = _catalog_keys()
-    seen_slugs, seen_services = set(), set()
+    seen_slugs, seen_services, service_choices = set(), set(), {}
     for workflow in workflows:
         if not re.fullmatch(r"[a-z][a-z0-9_]{0,39}", workflow.slug):
             raise ValueError("invalid workflow slug")
@@ -159,10 +178,13 @@ def validate_workflows(types, workflows=WORKFLOWS, exempt=("echo",)):
         for choice in workflow.choices:
             if not re.fullmatch(r"[a-z][a-z0-9_]{0,39}", choice.key):
                 raise ValueError("invalid workflow choice")
-            if choice.key in seen_choice_keys or choice.service_slug in seen_services:
+            if choice.key in seen_choice_keys:
                 raise ValueError("duplicate workflow choice")
             seen_choice_keys.add(choice.key)
             seen_services.add(choice.service_slug)
+            service_choices.setdefault(choice.service_slug, []).append(
+                (workflow.slug, choice.key, choice.preset)
+            )
             _require_label(choice.label_key, catalogs)
             plugin = types.get(choice.service_slug)
             if (
@@ -192,6 +214,15 @@ def validate_workflows(types, workflows=WORKFLOWS, exempt=("echo",)):
                     index += 1
                 if any(field.name in preset for field in fields[index:]):
                     raise ValueError("workflow preset must be a leading prefix")
+    for uses in service_choices.values():
+        if len(uses) == 1:
+            continue
+        if (
+            len({item[0] for item in uses}) != 1
+            or any(not item[2] for item in uses)
+            or len({item[2] for item in uses}) != len(uses)
+        ):
+            raise ValueError("duplicate workflow choice")
     customer = {
         slug
         for slug, plugin in types.items()

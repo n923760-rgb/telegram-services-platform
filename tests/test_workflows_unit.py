@@ -20,8 +20,9 @@ def test_all_customer_services_grouped_once():
     assert len(slugs) == 18
     validate_workflows(registry.types)
     covered = [c.service_slug for wf in WORKFLOWS for c in wf.choices]
-    assert len(covered) == len(set(covered)) == 18
-    assert sorted(covered) == slugs
+    assert len(set(covered)) == 18
+    assert sorted(set(covered)) == slugs
+    assert len(covered) == 20
     assert not set(covered) & {
         "echo",
         "local_ocr",
@@ -37,6 +38,14 @@ def test_workflow_definition_shape_and_lookup():
     assert choice_for("professional_document", "word").service_slug == "text_to_office"
     assert choice_for("professional_document", "missing") is None
     assert choice_for("missing", "word") is None
+    assert [c.key for c in WORKFLOWS[1].choices] == [
+        "cv_pdf",
+        "cv_text",
+        "cv_new",
+    ]
+    assert choice_for("cv", "cv_pdf").defaults() == {"mode": "edit_pdf"}
+    assert choice_for("cv", "cv_text").defaults() == {"mode": "edit_text"}
+    assert choice_for("cv", "cv_new").defaults() == {"mode": "create"}
     assert [(wf.slug, choice.key) for wf, choice in workflows_for_service("csv_review")] == [
         ("data_to_excel", "csv")
     ]

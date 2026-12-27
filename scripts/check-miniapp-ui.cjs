@@ -1003,12 +1003,24 @@ async function main() {
       "اختر ما تريد إنجازه",
     );
     await workflowPage.locator('[data-workflow="cv"]').click();
+    assert.equal(await workflowPage.locator("[data-service]").count(), 3);
+    assert.deepEqual(
+      await workflowPage.locator("[data-choice]").evaluateAll((nodes) =>
+        nodes.map((node) => node.dataset.choice),
+      ),
+      ["cv_pdf", "cv_text", "cv_new"],
+    );
+    await workflowPage.locator('[data-choice="cv_text"]').click();
     await workflowPage.locator("#service-back").waitFor();
     assert.match(
       await workflowPage.locator(".detail-card .section-title").textContent(),
       /سيرة/,
     );
     await workflowPage.locator("#service-back").click();
+    assert.equal(await workflowPage.locator("[data-service]").count(), 3);
+    await workflowPage
+      .getByRole("button", { name: "العودة إلى النتائج", exact: true })
+      .click();
     assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
     await workflowPage.locator('[data-workflow="professional_document"]').click();
     assert.equal(await workflowPage.locator("[data-service]").count(), 4);

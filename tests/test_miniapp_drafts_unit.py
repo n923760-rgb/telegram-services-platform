@@ -400,3 +400,24 @@ async def test_workflow_preset_skips_leading_field_and_rejects_invalid_context(i
     completed = await call(intake, "answer", value="محتوى تجريبي", **operation(draft))
     assert completed.status_code == 200, completed.text
     assert completed.json()["draft"]["ready"] is True
+
+
+async def test_cv_outcome_presets_open_at_language_step(intake):
+    for choice in ("cv_pdf", "cv_text", "cv_new"):
+        response = await call(
+            intake,
+            "open",
+            user=11 if choice == "cv_pdf" else 22,
+            slug="cv_formatting",
+            workflow="cv",
+            choice=choice,
+        )
+        assert response.status_code == 200, response.text
+        draft = response.json()["draft"]
+        assert draft["field"]["index"] == 1
+        assert [item["value"] for item in draft["field"]["choices"]] == [
+            "ar",
+            "en",
+            "bilingual_split",
+            "bilingual",
+        ]
