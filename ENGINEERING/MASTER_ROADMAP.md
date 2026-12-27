@@ -1,3 +1,10 @@
+## Project hygiene and Mini App polish — 2026-12-27
+
+- BASE: `feat/workflow-choice-presets` (`1b020ae`).
+- CHANGE: Tighten `.gitignore`/`.dockerignore` (caches, tests, docs, engineering metadata out of runtime image); add `docs/README.md` documentation index and `docs/SERVICE_WORKFLOWS.md`; shorten and align CV variant labels/descriptions; give each workflow choice a distinct icon tone; fix missing `tone-services` mapping for the business-card outcome; raise service-description/category-count/credit-label type to 12/12/11px.
+- VALIDATION: 49 backend workflow/CLI/draft/portfolio tests passed on disposable PostgreSQL 17; Chromium check passed all legacy intake/catalog/result and workflow outcome checks (7 outcomes / 18 services, AR/EN light/dark 320/390/768, back paths, preset payload); ruff and JS syntax passed. Visual review of 390px AR/CV screenshots completed with Playwright + vision analysis; no horizontal overflow and all visible buttons ≥44px.
+- LIMIT: docs index references existing docs; no visual change to service detail beyond labels/icons; full hosted CI, native device tests and production rollout remain.
+
 ## CV outcome variants — 2026-12-27
 
 - BASE: `feat/workflow-choice-presets` (`50c8651`).

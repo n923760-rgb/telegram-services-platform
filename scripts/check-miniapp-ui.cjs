@@ -1012,7 +1012,7 @@ async function main() {
     );
     assert.equal(
       await workflowPage.locator('[data-choice="cv_pdf"] .service-description').textContent(),
-      "ارفع سيرتك الحالية بصيغة PDF وسنعيد تنظيمها وتنسيقها في ملف قابل للتعديل.",
+      "ارفع السيرة الحالية وسنرتّبها وننسّقها في ملف قابل للتعديل.",
     );
     await workflowPage.locator("#service-search").fill("سيرة");
     assert.equal(await workflowPage.locator("[data-service]").count(), 3);
@@ -1025,7 +1025,7 @@ async function main() {
     );
     assert.equal(
       await workflowPage.locator(".detail-card .mini-label").first().textContent(),
-      "تعديل سيرة موجودة من نص",
+      "تعديل سيرة (نص)",
     );
     await workflowPage.locator("#service-back").click();
     assert.equal(await workflowPage.locator("[data-service]").count(), 3);

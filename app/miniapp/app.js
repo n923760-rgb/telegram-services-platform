@@ -450,7 +450,29 @@
     data_to_excel: ["work", "work"],
     text_studio: ["writing", "writing"],
     file_tools: ["files", "files"],
-    business_card: ["services", "services"],
+    business_card: ["services", "other"],
+  };
+  const choiceStyles = {
+    word: ["files", "files"],
+    pdf: ["files", "files"],
+    pptx: ["services", "other"],
+    word_pdf: ["files", "files"],
+    cv_pdf: ["files", "files"],
+    cv_text: ["writing", "writing"],
+    cv_new: ["services", "other"],
+    minutes: ["work", "work"],
+    csv: ["work", "work"],
+    pdf_tables: ["work", "work"],
+    edit: ["writing", "writing"],
+    summary: ["writing", "writing"],
+    translate: ["writing", "writing"],
+    pdf_tools: ["files", "files"],
+    pdf_to_word: ["files", "files"],
+    images_to_pdf: ["files", "files"],
+    ocr: ["images", "images"],
+    enhance: ["images", "images"],
+    card: ["work", "work"],
+    qr: ["work", "work"],
   };
   function availableWorkflows() {
     return Array.isArray(data && data.workflows)
@@ -721,7 +743,8 @@
     });
     card.dataset.service = service.slug;
     if (choice) card.dataset.choice = choice.key;
-    card.appendChild(icon(group.icon, "service-icon tone-" + group.key));
+    const style = (choice && choiceStyles[choice.key]) || [group.icon, group.key];
+    card.appendChild(icon(style[0], "service-icon tone-" + style[1]));
     const copy = element("div", "service-copy");
     copy.append(
       element(

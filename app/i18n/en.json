@@ -229,8 +229,8 @@
   "cv_mode": "Create a new CV or edit an existing one. Skip to create.",
   "cv_mode_review": "CV workflow",
   "cv_create": "Create a new CV",
-  "cv_edit_pdf": "Edit an existing CV from PDF",
-  "cv_edit_text": "Edit an existing CV from text",
+  "cv_edit_pdf": "Edit CV (PDF)",
+  "cv_edit_text": "Edit CV (text)",
   "cv_bilingual_split": "Arabic and English side by side",
   "cv_source_pdf": "Upload a text-selectable PDF CV of up to five pages. For a scanned file, use the text editing option and paste the CV text.",
   "cv_source_pdf_review": "Original CV file",
@@ -757,7 +757,7 @@
   "workflow_files_description": "Merge, rotate or extract PDF pages, convert images to PDF, and extract text from images.",
   "workflow_card_name": "Business card & QR",
   "workflow_card_description": "A PDF business card with links and QR codes.",
-  "workflow_choice_cv_pdf_description": "Upload your current CV as PDF and get a clean, editable version.",
-  "workflow_choice_cv_text_description": "Paste your current CV text and get it organized and improved.",
-  "workflow_choice_cv_new_description": "Answer a few short questions to build a new CV from scratch."
+  "workflow_choice_cv_pdf_description": "Upload your current CV and get it formatted in a clean, editable file.",
+  "workflow_choice_cv_text_description": "Paste your CV text and get it organized and improved.",
+  "workflow_choice_cv_new_description": "Answer a few short questions and build a new CV with us."
 }

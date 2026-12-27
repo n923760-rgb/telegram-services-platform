@@ -5,3 +5,15 @@ __pycache__
 data
 backups
 .pytest_cache
+tests
+**/test_*.py
+docs
+ENGINEERING
+governance
+.github
+.ruff_cache
+README.md
+README_AR.md
+AGENTS.md
+CONTRIBUTING.md
+SECURITY.md

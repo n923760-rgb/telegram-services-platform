@@ -26,4 +26,4 @@ def test_json_and_human_output(capsys):
     text = capsys.readouterr().out
     assert "7 outcomes / 18 services / 20 choices" in text
     assert "- cv: " in text
-    assert "cv_text: Edit an existing CV from text -> cv_formatting" in text
+    assert "cv_text: Edit CV (text) -> cv_formatting" in text
