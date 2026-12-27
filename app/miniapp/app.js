@@ -215,6 +215,7 @@
       step2Hint: "راجع الخيارات والسعر قبل بدء التنفيذ.",
       step3: "استلم النتيجة",
       step3Hint: "نرسل النتيجة والملفات في محادثة البوت.",
+      accountSubtitle: "تابع رصيدك التجريبي، وافتح المحادثة لإرسال المحتوى واستلام الملفات.",
       startRequest: "متابعة الطلب في البوت",
       startInside: "ابدأ الطلب",
       insideHint: "أدخل بياناتك وارفع ملفاتك هنا، ثم أكّد الطلب في البوت.",
@@ -356,6 +357,7 @@
       step2Hint: "Check the options and price before processing starts.",
       step3: "Receive your result",
       step3Hint: "Your result and files arrive in bot chat.",
+      accountSubtitle: "Check your trial balance, and open the chat to send content and receive files.",
       startRequest: "Continue order in bot",
       startInside: "Start request",
       insideHint:
@@ -668,7 +670,7 @@
           : "subtitle"
         : tab === "orders"
           ? "step3Hint"
-          : "botRoleHint",
+          : "accountSubtitle",
     );
     const sectionsNav = document.getElementById("sections");
     if (sectionsNav) {

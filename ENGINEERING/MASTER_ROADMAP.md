@@ -1,3 +1,9 @@
+## Bot branding and account copy polish — 2026-12-27
+
+- CHANGE: Unified bot identity copy from "يسر/Yusr" to "خدماتك/Khadamatak" across welcome, Stars welcome, Mini App welcome, and bot description in AR/EN; rewrote welcome copy around the digital workspace and service/product promise. Added a dedicated Account hero subtitle instead of duplicating the support card wording. Mini App title now "خدماتك | مساحة عمل رقمية". Existing commands, buttons, flows and safety text preserved.
+- VALIDATION: i18n parity/project integrity checks; JS syntax; browser regression suite (AR/EN, light/dark, 320/390/768, all flows).
+- LIMIT: Bot chat UI itself remains Telegram-native (text/buttons); copy/branding only. Live Telegram visual acceptance remains.
+
 ## Top main-section switcher (Services / Digital products) — 2026-12-27
 
 - CHANGE: Moved the Digital products main section into a top segmented switcher directly under the brand bar, above the hero. Selecting **المنتجات الرقمية** updates the hero eyebrow/heading/subtitle and replaces the page content below with the empty products card (search hidden while empty); selecting **الخدمات الرقمية** restores the search and 7-category services grid. Buttons expose `aria-pressed`, ids `#section-services`/`#section-products`, and are re-rendered/translated in AR/EN. Future product categories appear below the products tab automatically.
