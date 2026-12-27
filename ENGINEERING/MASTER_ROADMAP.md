@@ -145,6 +145,12 @@
 - CHANGE: Add `app/workflows` presentation-only outcome groups: 7 workflows cover all 18 customer-visible service plugins exactly once (internal echo/local_ocr/admin plugins excluded). Registry discovery validates structural grouping and rejects ungrouped customer plugins; Mini App overview now returns an additive `workflows` array grouped in menu order from actually visible services. No service slugs, schemas, prices, orders or payment settings changed.
 - VALIDATION: 17 new workflow tests passed; focused Mini App/catalog/portfolio regression set 78 passed on disposable PostgreSQL 17 with migration head `0016`. Ruff check/format passed. No browser acceptance, provider call, Stars or production deployment was performed.
 - LIMIT: workflow UI rendering and simplified intake are not implemented yet; current Mini App continues to render service categories until a separately verified frontend change is added.
+## Pillow/pypdf dependency compatibility fix — 2026-12-27
+
+- BASE: main `142fa941b95d10a9f826a81f027daf14bca4c946`.
+- CHANGE: Upgrade locked dependencies from known-vulnerable pins: Pillow 12.3.0→13.0.0, pypdf 6.19.0→7.4.2, certifi 2026.7.22→2026.11.20, opentelemetry-api 1.45.0→1.46.2; update `pyproject.toml` lower/upper bounds and regenerate `uv.lock` + `requirements.lock`. Normalize CRLF/CR to LF only while measuring Excel cell width (Pillow 13 Raqm layout rejects embedded carriage returns); stored cell values remain unchanged. Adjust the form-extraction length boundary test for pypdf 7's removal of the trailing newline while retaining the exact output and limit assertions.
+- VALIDATION: 134 targeted CSV/PDF tests and 692 service tests passed on the upgraded environment; OSV gate with the updated lock now exits 0 with 0 blocking findings (1 MEDIUM advisory). Ruff check/format passed; `uv sync --locked` passed. Full 4,935-test CI suite, browser/native worker acceptance and production rollout remain for owner/CI.
+- LIMIT: full targeted dependency-file run exceeded the local 600s tool budget; hosted CI is still required before merge.
 
 ## Provider-safe failure diagnostics V1 — 2026-12-04
 

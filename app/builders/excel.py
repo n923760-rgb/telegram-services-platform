@@ -52,17 +52,22 @@ def _measurement_font(size, bold):
     return None
 
 
+def _measurement_lines(text):
+    # Pillow 13's Raqm layout rejects carriage returns embedded in a measured
+    # line. Line breaks remain untouched in the stored cell; only measurement
+    # splits universal newlines without mutating the workbook content.
+    return text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+
+
 def _text_pixels(text, *, size=11, bold=False):
     font = _measurement_font(size, bold)
+    lines = _measurement_lines(text)
     if font is None:
         return max(
-            (
-                sum(2 if ord(c) > 0x2E7F else 1 for c in line) * 7 * size / 11
-                for line in text.split("\n")
-            ),
+            (sum(2 if ord(c) > 0x2E7F else 1 for c in line) * 7 * size / 11 for line in lines),
             default=0,
         )
-    return max((font.getlength(line) / 3 for line in text.split("\n")), default=0)
+    return max((font.getlength(line) / 3 for line in lines), default=0)
 
 
 def _display_width(value, *, bold=False):
