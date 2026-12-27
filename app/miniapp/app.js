@@ -672,8 +672,18 @@
           ? "step3Hint"
           : "accountSubtitle",
     );
+    document.body.classList.toggle(
+      "detail-view",
+      tab === "services" && Boolean(selectedService),
+    );
     const sectionsNav = document.getElementById("sections");
     if (sectionsNav) {
+      sectionsNav.hidden =
+        tab !== "services" ||
+        Boolean(selectedService) ||
+        intakeActive ||
+        reviewActive ||
+        pagesActive;
       sectionsNav.setAttribute("aria-label", t("digitalServices") + " / " + t("digitalProducts"));
       sectionsNav.replaceChildren(
         ...["services", "products"].map(function (key) {

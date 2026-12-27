@@ -2560,3 +2560,36 @@ h1 { color: var(--text); }
 @media (max-width: 350px) {
   .section-tab { font-size: 12px; gap: 5px; padding: 8px 5px; }
 }
+
+/* Remaining bot surfaces: focused detail view, balanced filters, readable meta. */
+body.detail-view .section-switch { display: none; }
+body.detail-view .hero-art { display: none; }
+body.detail-view .top {
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 14px;
+}
+.order-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.order-filter {
+  width: 100%;
+  text-align: center;
+}
+.tabs button,
+.tabs button.active {
+  flex-direction: column;
+}
+.action-hint,
+.fine-print {
+  color: #465a73;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.mini-label,
+.order-meta,
+.order-amount,
+.order-window,
+.order-next {
+  color: #52637a;
+}

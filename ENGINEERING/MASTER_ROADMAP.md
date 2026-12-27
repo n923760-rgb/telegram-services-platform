@@ -1,3 +1,9 @@
+## Remaining bot surfaces polish — 2026-12-27
+
+- CHANGE: Focused the service detail view by hiding the main-section switcher/hero illustration when a service is open, freeing the first viewport for the title, price and primary CTA. Hidden the Services/Products switcher on Orders/Account/Intake/Review as well. Orders filter chips now use a balanced 2-column grid; bottom navigation keeps consistent vertical icon/label geometry on active and inactive tabs; order metadata and fine-print/action hints use clearer business-palette contrast and size.
+- VALIDATION: Chromium full regression suite (AR/EN, light/dark, 320/390/768, intake/catalog/workflow/orders/account) PASS; Ruff/JS/project integrity passed.
+- LIMIT: Live Telegram mobile rendering and real-device scroll/keyboard acceptance remain; no backend behavior changed.
+
 ## Restore previous brand name: يسر / Yusr — 2026-12-27
 
 - CHANGE: Per owner request, restored previous brand name **يسر / Yusr** and removed the temporary "خدماتك / Khadamatak" naming from bot welcome/description, Mini App title/brand lockup/eyebrow/loading copy and AR/EN strings. Removed duplicate repetition of the brand in the eyebrow (now "خدمات رقمية") and generic "خدماتك" wording where it could read as a name. Business palette, layout, services, products placeholder and all flows unchanged.
