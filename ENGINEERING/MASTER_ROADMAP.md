@@ -1,3 +1,10 @@
+## Project integrity checker — 2026-12-27
+
+- BASE: `chore/ui-polish-hygiene` (`8b34583`).
+- CHANGE: Add read-only `scripts/check_project.py`: validates required root files, Python AST parsing, i18n JSON validity/parity/non-empty values, linear single-head migration graph, local Markdown links, and forbidden tracked generated/secret files. Add unit tests and keep project docs index/workflows documentation in the same cleanliness pass.
+- VALIDATION: checker reports OK for the project and all 11 local worktrees (617–624 Python files each, single migration head; provenance branch head 0017, others 0016); 2 unit tests passed. No production or network access.
+- LIMIT: checker does not replace CI tests, Docker build, provider acceptance or a full secret scanner; it is a fast local hygiene gate.
+
 ## Project hygiene and Mini App polish — 2026-12-27
 
 - BASE: `feat/workflow-choice-presets` (`1b020ae`).
