@@ -330,5 +330,8 @@ async def test_admin_sections_lists_all_workflows(owner):
         assert tr("admin_sections_intro") in text
         assert tr("workflow_document_name") in text
         assert "professional_document" in text
+        await app.callback("admin:sections:1")
+        assert "digital_products" in app.transport.messages[-1].text
+        assert tr("workflow_products_name") in app.transport.messages[-1].text
     finally:
         await app.close()

@@ -22,7 +22,12 @@ async def test_overview_groups_enabled_services_for_customer(monkeypatch):
     response = await overview_for(11)
     assert response.status_code == 200
     groups = response.json()["workflows"]
-    assert [group["slug"] for group in groups] == ["data_to_excel", "business_card"]
+    assert [group["slug"] for group in groups] == [
+        "data_to_excel",
+        "business_card",
+        "digital_products",
+    ]
     assert [choice["service"]["slug"] for choice in groups[0]["choices"]] == ["csv_review"]
     assert [choice["service"]["slug"] for choice in groups[1]["choices"]] == ["qr_codes"]
+    assert [choice["service"]["slug"] for choice in groups[2]["choices"]] == ["qr_codes"]
     assert "echo" not in response.text

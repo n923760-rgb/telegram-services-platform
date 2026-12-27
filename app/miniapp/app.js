@@ -87,6 +87,8 @@
     minutes: ["M7 3h10a1 1 0 0 1 1 1v17l-6-3-6 3V4a1 1 0 0 1 1-1z", "M9 7h7M9 11h7M9 15h4"],
     data: ["M4 4h16v16H4z", "M4 10h16M4 15h16M10 4v16"],
     qr: ["M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z", "M14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z"],
+    products: ["M4 7l8-4 8 4v10l-8 4-8-4z", "M4 7l8 4 8-4", "M12 11v10"],
+    pptx: ["M4 4h16v12H4z", "M8 20h8M12 16v4", "M8 8h8M8 11h5"],
     services: ["M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
     orders: ["M6 3h12v18l-3-2-3 2-3-2-3 2z", "M9 8h6M9 12h6"],
     account: ["M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", "M4 21v-2a8 8 0 0 1 16 0v2"],
@@ -462,6 +464,7 @@
     text_studio: ["writing", "writing"],
     file_tools: ["files", "files"],
     business_card: ["qr", "other"],
+    digital_products: ["products", "work"],
   };
   const choiceStyles = {
     word: ["files", "files"],
@@ -484,6 +487,10 @@
     enhance: ["images", "images"],
     card: ["qr", "other"],
     qr: ["qr", "other"],
+    product_pptx: ["pptx", "work"],
+    product_card: ["qr", "other"],
+    product_bundle: ["files", "files"],
+    product_qr: ["qr", "other"],
   };
   function availableWorkflows() {
     return Array.isArray(data && data.workflows)

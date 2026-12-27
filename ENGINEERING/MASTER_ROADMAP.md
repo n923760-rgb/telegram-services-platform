@@ -1,3 +1,9 @@
+## Digital products section — 2026-12-27
+
+- CHANGE: Added an eighth customer outcome `digital_products` ("منتجات رقمية" / Digital products) with four productised choices over existing validated services: ready presentation (`text_to_pptx`), business card PDF (`interactive_card`, preset `mode=direct`), Word + PDF bundle (`text_to_word_pdf`, preset `output_format=both`) and printable QR codes (`qr_codes`). Added AR/EN labels/descriptions, dedicated products/pptx icons and a gold-trimmed storefront strip in the Business palette; workflow registry now allows a service to be offered by multiple sections while still rejecting duplicate choices/presets within one workflow. The section appears automatically in the Mini App and `/admin` → App sections.
+- VALIDATION: 58 workflow/CLI/API/admin/portfolio/AI-policy tests passed; Chromium suite passed all flows with 8 outcomes / 18 services including opening digital products and returning; project integrity/Ruff/JS syntax passed.
+- LIMIT: Digital products currently repackage existing service outputs; no new inventory, external accounts/subscriptions, entitlements or new payment flow. Admin no-code section creation is still not implemented (code-first workflow + automatic dashboard listing). Hosted CI/Telegram acceptance remain.
+
 ## Business navy palette + admin app-sections view — 2026-12-27
 
 - CHANGE (UI): Added Business Edition palette after the light porcelain pass: trustworthy navy/steel-blue primary and featured card, teal operations accent, restrained gold details, cool platinum icon tiles, cloud-blue canvas and white surfaces. Contrast checked for white on navy/blue gradients and muted text; all layouts/unlocks unchanged.

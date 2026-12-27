@@ -761,5 +761,15 @@
   "workflow_choice_cv_text_description": "الصق نص السيرة وسنرتّبه ونحسّن صياغته.",
   "workflow_choice_cv_new_description": "أجب عن أسئلة قصيرة وسننشئها معك من الصفر.",
   "admin_sections": "أقسام التطبيق",
-  "admin_sections_intro": "أقسام واجهة التطبيق الحالية وخدماتها. أي قسم جديد يُضاف إلى سجل الأقسام يظهر هنا تلقائياً."
+  "admin_sections_intro": "أقسام واجهة التطبيق الحالية وخدماتها. أي قسم جديد يُضاف إلى سجل الأقسام يظهر هنا تلقائياً.",
+  "workflow_products_name": "منتجات رقمية",
+  "workflow_products_description": "منتجات رقمية جاهزة: عرض تقديمي، بطاقة أعمال، حزمة Word وPDF، ورموز QR.",
+  "workflow_product_pptx": "عرض تقديمي جاهز",
+  "workflow_product_pptx_description": "تحويل النص إلى عرض PowerPoint منظم.",
+  "workflow_product_card": "بطاقة أعمال PDF",
+  "workflow_product_card_description": "بطاقة أعمال مهنية جاهزة للطباعة أو المشاركة.",
+  "workflow_product_bundle": "حزمة Word + PDF",
+  "workflow_product_bundle_description": "ملفان بنسخة Word قابلة للتعديل وPDF جاهز للإرسال.",
+  "workflow_product_qr": "رموز QR للطباعة",
+  "workflow_product_qr_description": "رموز QR واضحة بصيغة PDF أو PNG."
 }

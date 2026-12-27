@@ -761,5 +761,15 @@
   "workflow_choice_cv_text_description": "Paste your CV text and get it organized and improved.",
   "workflow_choice_cv_new_description": "Answer a few short questions and build a new CV with us.",
   "admin_sections": "App sections",
-  "admin_sections_intro": "Current Mini App sections and their services. Any new section added to the section registry appears here automatically."
+  "admin_sections_intro": "Current Mini App sections and their services. Any new section added to the section registry appears here automatically.",
+  "workflow_products_name": "Digital products",
+  "workflow_products_description": "Ready-to-use digital products: presentation, business card, Word + PDF bundle, and QR codes.",
+  "workflow_product_pptx": "Ready presentation",
+  "workflow_product_pptx_description": "Turn text into an organized PowerPoint presentation.",
+  "workflow_product_card": "Business card PDF",
+  "workflow_product_card_description": "A professional business card ready to print or share.",
+  "workflow_product_bundle": "Word + PDF bundle",
+  "workflow_product_bundle_description": "An editable Word file plus a ready-to-send PDF.",
+  "workflow_product_qr": "Printable QR codes",
+  "workflow_product_qr_description": "Clean QR codes as PDF or PNG."
 }

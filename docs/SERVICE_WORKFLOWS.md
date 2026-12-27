@@ -1,12 +1,12 @@
 # Customer service workflows
 
 `app/workflows` is a presentation-only layer over registered service plugins. It
-groups the 18 customer-visible plugins into seven outcomes and can apply a
+groups the 18 customer-visible plugins into eight outcomes and can apply a
 server-owned leading preset to a choice. It never creates orders, reserves
 funds, changes prices, changes service slugs or bypasses `InputSchema`
 validation.
 
-## The seven outcomes
+## The eight outcomes
 
 | Outcome slug | Customer label | Choices / services | Preset |
 |---|---|---|---|
@@ -17,6 +17,7 @@ validation.
 | `text_studio` | Text studio | `edit` → `text_editing`; `summary` → `text_summary`; `translate` → `text_translation` | — |
 | `file_tools` | PDF & image tools | `pdf_tools`, `pdf_to_word`, `images_to_pdf`, `ocr`, `enhance` | — |
 | `business_card` | Business card & QR | `card` → `interactive_card`; `qr` → `qr_codes` | — |
+| `digital_products` | Digital products | `product_pptx` → `text_to_pptx`; `product_card` → `interactive_card`; `product_bundle` → `text_to_word_pdf`; `product_qr` → `qr_codes` | `product_card`: `mode=direct`; `product_bundle`: `output_format=both` |
 
 Internal/admin/replaced plugins (`echo`, `local_ocr`, `hosted_profile`,
 `business_documents`) are excluded. Registry discovery calls

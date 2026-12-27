@@ -139,6 +139,40 @@ WORKFLOWS = (
             WorkflowChoice("qr", "qr_codes", "qr_name"),
         ),
     ),
+    Workflow(
+        slug="digital_products",
+        name_key="workflow_products_name",
+        description_key="workflow_products_description",
+        menu_order=80,
+        choices=(
+            WorkflowChoice(
+                "product_pptx",
+                "text_to_pptx",
+                "workflow_product_pptx",
+                description_key="workflow_product_pptx_description",
+            ),
+            WorkflowChoice(
+                "product_card",
+                "interactive_card",
+                "workflow_product_card",
+                preset=(("mode", "direct"),),
+                description_key="workflow_product_card_description",
+            ),
+            WorkflowChoice(
+                "product_bundle",
+                "text_to_word_pdf",
+                "workflow_product_bundle",
+                preset=(("output_format", "both"),),
+                description_key="workflow_product_bundle_description",
+            ),
+            WorkflowChoice(
+                "product_qr",
+                "qr_codes",
+                "workflow_product_qr",
+                description_key="workflow_product_qr_description",
+            ),
+        ),
+    ),
 )
 
 WORKFLOW_BY_SLUG = {workflow.slug: workflow for workflow in WORKFLOWS}
@@ -223,12 +257,14 @@ def validate_workflows(types, workflows=WORKFLOWS, exempt=("echo",)):
     for uses in service_choices.values():
         if len(uses) == 1:
             continue
-        if (
-            len({item[0] for item in uses}) != 1
-            or any(not item[2] for item in uses)
-            or len({item[2] for item in uses}) != len(uses)
-        ):
-            raise ValueError("duplicate workflow choice")
+        by_workflow = {}
+        for item in uses:
+            by_workflow.setdefault(item[0], []).append(item)
+        for group in by_workflow.values():
+            if len(group) > 1 and (
+                any(not item[2] for item in group) or len({item[2] for item in group}) != len(group)
+            ):
+                raise ValueError("duplicate workflow choice")
     customer = {
         slug
         for slug, plugin in types.items()
