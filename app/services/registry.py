@@ -102,6 +102,9 @@ class Registry:
                     raise ValueError("invalid result followup")
                 # Validate declaration structure without a runtime/provider or customer content.
                 BaseService.validate_followup_text.__func__(target, action.field, "x")
+        from app.workflows import validate_workflows
+
+        validate_workflows(self.types)
         return self
 
     def get(self, slug, runtime=None):

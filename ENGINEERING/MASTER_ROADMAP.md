@@ -1,3 +1,10 @@
+## Service workflow foundation — 2026-12-27
+
+- BASE: main `142fa941b95d10a9f826a81f027daf14bca4c946`.
+- CHANGE: Add `app/workflows` presentation-only outcome groups: 7 workflows cover all 18 customer-visible service plugins exactly once (internal echo/local_ocr/admin plugins excluded). Registry discovery validates structural grouping and rejects ungrouped customer plugins; Mini App overview now returns an additive `workflows` array grouped in menu order from actually visible services. No service slugs, schemas, prices, orders or payment settings changed.
+- VALIDATION: 17 new workflow tests passed; focused Mini App/catalog/portfolio regression set 78 passed on disposable PostgreSQL 17 with migration head `0016`. Ruff check/format passed. No browser acceptance, provider call, Stars or production deployment was performed.
+- LIMIT: workflow UI rendering and simplified intake are not implemented yet; current Mini App continues to render service categories until a separately verified frontend change is added.
+
 ## Provider-safe failure diagnostics V1 — 2026-12-04
 
 - BASE: production source `9c82c8a`, CI 47294493472 PASS.

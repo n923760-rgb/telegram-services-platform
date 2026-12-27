@@ -1,0 +1,82 @@
+"""Workflow outcome grouping and registry coverage contracts."""
+
+from dataclasses import replace
+
+import pytest
+
+from app.ops.service_portfolio import customer_slugs
+from app.services.registry import registry
+from app.workflows import (
+    WORKFLOWS,
+    choice_for,
+    group_workflows,
+    validate_workflows,
+    workflows_for_service,
+)
+
+
+def test_all_customer_services_grouped_once():
+    slugs = [slug for slug in customer_slugs() if slug != "echo"]
+    assert len(slugs) == 18
+    validate_workflows(registry.types)
+    covered = [c.service_slug for wf in WORKFLOWS for c in wf.choices]
+    assert len(covered) == len(set(covered)) == 18
+    assert sorted(covered) == slugs
+    assert not set(covered) & {
+        "echo",
+        "local_ocr",
+        "business_documents",
+        "hosted_profile",
+    }
+
+
+def test_workflow_definition_shape_and_lookup():
+    assert len(WORKFLOWS) == 7
+    assert [wf.menu_order for wf in WORKFLOWS] == sorted(wf.menu_order for wf in WORKFLOWS)
+    assert all(wf.choices for wf in WORKFLOWS)
+    assert choice_for("professional_document", "word").service_slug == "text_to_office"
+    assert choice_for("professional_document", "missing") is None
+    assert choice_for("missing", "word") is None
+    assert [(wf.slug, choice.key) for wf, choice in workflows_for_service("csv_review")] == [
+        ("data_to_excel", "csv")
+    ]
+
+
+def test_missing_customer_service_grouping_is_rejected():
+    workflows = tuple(wf for wf in WORKFLOWS if wf.slug != "cv")
+    with pytest.raises(ValueError, match="not fully grouped"):
+        validate_workflows(registry.types, workflows)
+
+
+def test_duplicate_service_choice_is_rejected():
+    duplicate = replace(
+        WORKFLOWS[0],
+        choices=(
+            *WORKFLOWS[0].choices,
+            replace(WORKFLOWS[0].choices[0], key="duplicate"),
+        ),
+    )
+    with pytest.raises(ValueError, match="duplicate workflow choice"):
+        validate_workflows(registry.types, (duplicate, *WORKFLOWS[1:]))
+
+
+def test_group_workflows_filters_unavailable_services_and_orders_outcomes():
+    services = [
+        {"slug": "text_editing", "name_ar": "تحرير"},
+        {"slug": "qr_codes", "name_ar": "رموز"},
+        {"slug": "csv_review", "name_ar": "CSV"},
+    ]
+    groups = group_workflows(services)
+    assert [group["slug"] for group in groups] == [
+        "data_to_excel",
+        "text_studio",
+        "business_card",
+    ]
+    assert [choice["service"]["slug"] for group in groups for choice in group["choices"]] == [
+        "csv_review",
+        "text_editing",
+        "qr_codes",
+    ]
+    assert groups[0]["choices"][0]["key"] == "csv"
+    assert groups[0]["choices"][0]["label_key"] == "csv_review_name"
+    assert group_workflows([]) == []

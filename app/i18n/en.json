@@ -742,5 +742,19 @@
   "business_docs_exclusions": "Enter one exclusion per line (optional, up to 10).",
   "business_docs_schedule": "Enter your agreed schedule, one milestone per line (optional, up to 10).",
   "business_docs_terms": "Enter your supplied terms, one per line (optional, up to 10).",
-  "business_docs_preview": "Administrative test document in Word and PDF. Review details and terms before use. A quotation is not a tax invoice."
+  "business_docs_preview": "Administrative test document in Word and PDF. Review details and terms before use. A quotation is not a tax invoice.",
+  "workflow_document_name": "Professional document",
+  "workflow_document_description": "Choose the result format: Word, PDF, PowerPoint, or Word + PDF.",
+  "workflow_choice_word": "Word (.docx)",
+  "workflow_choice_word_pdf": "Word + PDF",
+  "workflow_cv_description": "A formatted CV: upload or paste yours and answer a few questions.",
+  "workflow_minutes_description": "Turn meeting notes into structured minutes with an action table.",
+  "workflow_data_name": "Data to Excel",
+  "workflow_data_description": "Turn CSV or a PDF table into a clean Excel workbook with a source sheet.",
+  "workflow_text_name": "Text studio",
+  "workflow_text_description": "Improve, summarize or translate text in one place.",
+  "workflow_files_name": "PDF & image tools",
+  "workflow_files_description": "Merge, rotate or extract PDF pages, convert images to PDF, and extract text from images.",
+  "workflow_card_name": "Business card & QR",
+  "workflow_card_description": "A PDF business card with links and QR codes."
 }

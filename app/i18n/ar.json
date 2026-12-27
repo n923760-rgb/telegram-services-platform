@@ -742,5 +742,19 @@
   "business_docs_exclusions": "اكتب الاستثناءات، كل استثناء في سطر مستقل (اختياري، حتى 10).",
   "business_docs_schedule": "اكتب الجدول الزمني الذي توافق عليه، كل مرحلة في سطر (اختياري، حتى 10).",
   "business_docs_terms": "اكتب الشروط التي تريد تضمينها، كل شرط في سطر (اختياري، حتى 10).",
-  "business_docs_preview": "مستند أعمال تجريبي بصيغتي Word وPDF. راجع البيانات والشروط قبل استخدامه. عرض السعر ليس فاتورة ضريبية."
+  "business_docs_preview": "مستند أعمال تجريبي بصيغتي Word وPDF. راجع البيانات والشروط قبل استخدامه. عرض السعر ليس فاتورة ضريبية.",
+  "workflow_document_name": "مستند احترافي",
+  "workflow_document_description": "اختر صيغة النتيجة: Word أو PDF أو عرض PowerPoint أو Word وPDF معًا.",
+  "workflow_choice_word": "Word (.docx)",
+  "workflow_choice_word_pdf": "Word + PDF",
+  "workflow_cv_description": "سيرة ذاتية منسقة: ارفع سيرتك أو الصقها، وأجب عن أسئلة قليلة فقط.",
+  "workflow_minutes_description": "حوّل ملاحظات الاجتماع إلى محضر منظم مع جدول مهام.",
+  "workflow_data_name": "بيانات إلى Excel",
+  "workflow_data_description": "حوّل CSV أو جدول PDF إلى ملف Excel نظيف مع ورقة مصدر.",
+  "workflow_text_name": "تحرير النصوص",
+  "workflow_text_description": "حسّن النص أو لخّصه أو ترجمه في مكان واحد.",
+  "workflow_files_name": "أدوات PDF والصور",
+  "workflow_files_description": "دمج/تدوير/استخراج PDF، تحويل الصور إلى PDF، واستخراج النص من الصور.",
+  "workflow_card_name": "بطاقة أعمال وQR",
+  "workflow_card_description": "بطاقة أعمال PDF بروابط ورموز QR."
 }
