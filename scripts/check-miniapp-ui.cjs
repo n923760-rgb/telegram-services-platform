@@ -1014,6 +1014,9 @@ async function main() {
       await workflowPage.locator('[data-choice="cv_pdf"] .service-description').textContent(),
       "ارفع سيرتك الحالية بصيغة PDF وسنعيد تنظيمها وتنسيقها في ملف قابل للتعديل.",
     );
+    await workflowPage.locator("#service-search").fill("سيرة");
+    assert.equal(await workflowPage.locator("[data-service]").count(), 3);
+    await workflowPage.locator("#service-search").fill("");
     await workflowPage.locator('[data-choice="cv_text"]').click();
     await workflowPage.locator("#service-back").waitFor();
     assert.match(

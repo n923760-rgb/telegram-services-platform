@@ -750,16 +750,33 @@
     return card;
   }
   function renderWorkflowChoices(content, status, current) {
-    const choices = current.choices.filter(
-      (choice) =>
-        choice.service &&
-        data.services.some((service) => service.slug === choice.service.slug) &&
-        (!availableOnly || !choice.service.ai_unavailable),
-    );
+    const term = normalize(query);
+    const tokens = term ? term.split(" ") : [];
+    const choices = current.choices.filter(function (choice) {
+      const service = choice.service;
+      if (
+        !service ||
+        !data.services.some((item) => item.slug === service.slug) ||
+        (availableOnly && service.ai_unavailable)
+      )
+        return false;
+      if (!tokens.length) return true;
+      const searchable = normalize(
+        [
+          choice["label_" + lang],
+          choice["description_" + lang],
+          service["name_" + lang],
+          service["description_" + lang],
+          service.name_ar,
+          service.name_en,
+        ].join(" "),
+      );
+      return tokens.every((token) => searchable.includes(token));
+    });
     status.textContent = "";
     const top = element("div", "section-head");
     top.append(
-      heading(current["name_" + lang], "section-title"),
+      heading(query ? t("searchResults") : current["name_" + lang], "section-title"),
       element("span", "count", choices.length + " " + t("serviceCount")),
     );
     content.appendChild(top);
@@ -780,8 +797,8 @@
       const empty = element("div", "card empty");
       empty.append(
         icon("search"),
-        element("h3", "", t("noServices")),
-        element("p", "sub", t("showAll")),
+        element("h3", "", t(query ? "noResults" : "noServices")),
+        element("p", "sub", t(query ? "trySearch" : "showAll")),
       );
       content.appendChild(empty);
     }
@@ -868,7 +885,7 @@
       return;
     }
     const currentOutcome = activeWorkflow();
-    if (currentOutcome && !query) {
+    if (currentOutcome) {
       renderWorkflowChoices(content, status, currentOutcome);
       return;
     }
