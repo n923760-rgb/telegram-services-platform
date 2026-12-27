@@ -1,3 +1,9 @@
+## Light Porcelain palette using UI/UX design skill — 2026-12-27
+
+- CHANGE: Appended Porcelain Light palette after the violet edition per owner request (lighter, different, harmonious): lavender-mist canvas, iris-violet primary CTAs and featured card with WCAG-checked white text, cream icon tiles across outcome cards, soft mint CV card, warm gold details, lighter glass surfaces and accessible muted text. Contrast targets checked for white on violet gradients and muted/placeholder text; inherited layout, RTL/LTR, 44px targets and interactions unchanged.
+- VALIDATION: Chromium suite passed all flows (3 PASS suites, AR/EN light/dark 320/390/768, 7 outcomes/18 services); visual QA at 390px confirms lighter palette; project integrity check and Ruff passed.
+- LIMIT: Hosted CI, native mobile visual review and final production design approval remain.
+
 ## OpenCode Go / DeepSeek Flash preset + branded Mini App visual redesign — 2026-12-27
 
 - BASE: `chore/ui-polish-hygiene` (`0e07162`).
