@@ -720,7 +720,11 @@
           ? choice["label_" + lang]
           : workflowChoiceLabel(service) || service["name_" + lang],
       ),
-      element("p", "sub service-description", service["description_" + lang]),
+      element(
+        "p",
+        "sub service-description",
+        (choice && choice["description_" + lang]) || service["description_" + lang],
+      ),
       price(service),
     );
     if (service.ai_unavailable || service.ai_options_unavailable)

@@ -17,6 +17,7 @@ class WorkflowChoice:
     service_slug: str
     label_key: str
     preset: tuple[tuple[str, str], ...] = ()
+    description_key: str | None = None
 
     def defaults(self):
         return dict(self.preset)
@@ -65,18 +66,21 @@ WORKFLOWS = (
                 "cv_formatting",
                 "cv_edit_pdf",
                 preset=(("mode", "edit_pdf"),),
+                description_key="workflow_choice_cv_pdf_description",
             ),
             WorkflowChoice(
                 "cv_text",
                 "cv_formatting",
                 "cv_edit_text",
                 preset=(("mode", "edit_text"),),
+                description_key="workflow_choice_cv_text_description",
             ),
             WorkflowChoice(
                 "cv_new",
                 "cv_formatting",
                 "cv_create",
                 preset=(("mode", "create"),),
+                description_key="workflow_choice_cv_new_description",
             ),
         ),
     ),
@@ -186,6 +190,8 @@ def validate_workflows(types, workflows=WORKFLOWS, exempt=("echo",)):
                 (workflow.slug, choice.key, choice.preset)
             )
             _require_label(choice.label_key, catalogs)
+            if choice.description_key:
+                _require_label(choice.description_key, catalogs)
             plugin = types.get(choice.service_slug)
             if (
                 plugin is None
@@ -264,6 +270,12 @@ def group_workflows(services):
                 "label_key": choice.label_key,
                 "label_ar": tr(choice.label_key, "ar"),
                 "label_en": tr(choice.label_key, "en"),
+                "description_ar": tr(choice.description_key, "ar")
+                if choice.description_key
+                else None,
+                "description_en": tr(choice.description_key, "en")
+                if choice.description_key
+                else None,
                 "service": by_slug[choice.service_slug],
             }
             for choice in workflow.choices

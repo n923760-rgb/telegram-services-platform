@@ -1010,6 +1010,10 @@ async function main() {
       ),
       ["cv_pdf", "cv_text", "cv_new"],
     );
+    assert.equal(
+      await workflowPage.locator('[data-choice="cv_pdf"] .service-description').textContent(),
+      "ارفع سيرتك الحالية بصيغة PDF وسنعيد تنظيمها وتنسيقها في ملف قابل للتعديل.",
+    );
     await workflowPage.locator('[data-choice="cv_text"]').click();
     await workflowPage.locator("#service-back").waitFor();
     assert.match(

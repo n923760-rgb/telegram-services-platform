@@ -756,5 +756,8 @@
   "workflow_files_name": "أدوات PDF والصور",
   "workflow_files_description": "دمج/تدوير/استخراج PDF، تحويل الصور إلى PDF، واستخراج النص من الصور.",
   "workflow_card_name": "بطاقة أعمال وQR",
-  "workflow_card_description": "بطاقة أعمال PDF بروابط ورموز QR."
+  "workflow_card_description": "بطاقة أعمال PDF بروابط ورموز QR.",
+  "workflow_choice_cv_pdf_description": "ارفع سيرتك الحالية بصيغة PDF وسنعيد تنظيمها وتنسيقها في ملف قابل للتعديل.",
+  "workflow_choice_cv_text_description": "ألصق نص سيرتك الحالية وسنرتّبه ونحسّن صياغته.",
+  "workflow_choice_cv_new_description": "أجب عن أسئلة مختصرة لإنشاء سيرة جديدة من الصفر."
 }

@@ -756,5 +756,8 @@
   "workflow_files_name": "PDF & image tools",
   "workflow_files_description": "Merge, rotate or extract PDF pages, convert images to PDF, and extract text from images.",
   "workflow_card_name": "Business card & QR",
-  "workflow_card_description": "A PDF business card with links and QR codes."
+  "workflow_card_description": "A PDF business card with links and QR codes.",
+  "workflow_choice_cv_pdf_description": "Upload your current CV as PDF and get a clean, editable version.",
+  "workflow_choice_cv_text_description": "Paste your current CV text and get it organized and improved.",
+  "workflow_choice_cv_new_description": "Answer a few short questions to build a new CV from scratch."
 }

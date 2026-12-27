@@ -46,6 +46,8 @@ def test_workflow_definition_shape_and_lookup():
     assert choice_for("cv", "cv_pdf").defaults() == {"mode": "edit_pdf"}
     assert choice_for("cv", "cv_text").defaults() == {"mode": "edit_text"}
     assert choice_for("cv", "cv_new").defaults() == {"mode": "create"}
+    assert choice_for("cv", "cv_pdf").description_key == "workflow_choice_cv_pdf_description"
+    assert choice_for("cv", "cv_text").description_key == "workflow_choice_cv_text_description"
     assert [(wf.slug, choice.key) for wf, choice in workflows_for_service("csv_review")] == [
         ("data_to_excel", "csv")
     ]
