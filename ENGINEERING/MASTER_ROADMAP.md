@@ -1,3 +1,9 @@
+## Restore previous brand name: يسر / Yusr — 2026-12-27
+
+- CHANGE: Per owner request, restored previous brand name **يسر / Yusr** and removed the temporary "خدماتك / Khadamatak" naming from bot welcome/description, Mini App title/brand lockup/eyebrow/loading copy and AR/EN strings. Removed duplicate repetition of the brand in the eyebrow (now "خدمات رقمية") and generic "خدماتك" wording where it could read as a name. Business palette, layout, services, products placeholder and all flows unchanged.
+- VALIDATION: i18n parity/project integrity checks; JS syntax; Chromium regression suite (AR/EN, light/dark, 320/390/768, all flows).
+- LIMIT: Brand name appears in Telegram bot profile via BotFather (operator-managed, not in repo); update profile separately if needed.
+
 ## Bot branding and account copy polish — 2026-12-27
 
 - CHANGE: Unified bot identity copy from "يسر/Yusr" to "خدماتك/Khadamatak" across welcome, Stars welcome, Mini App welcome, and bot description in AR/EN; rewrote welcome copy around the digital workspace and service/product promise. Added a dedicated Account hero subtitle instead of duplicating the support card wording. Mini App title now "خدماتك | مساحة عمل رقمية". Existing commands, buttons, flows and safety text preserved.
