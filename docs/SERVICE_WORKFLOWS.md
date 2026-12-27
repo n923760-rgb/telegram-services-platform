@@ -49,3 +49,20 @@ node scripts/check-miniapp-ui.cjs
 
 The Mini App renders workflow outcomes when the overview includes `workflows`
 and keeps the legacy category grid as a fallback for old/synthetic payloads.
+
+## Adding a new section later
+
+1. Add the service plugin under `app/services/<slug>/service.py` with `slug`,
+   `version`, `name_ar/name_en`, `description_ar/description_en`, category,
+   price, worker requirements and `input_schema`.
+2. Add Arabic and English label keys to `app/i18n/ar.json` and `app/i18n/en.json`
+   (workflow name, description, and each choice label; optional choice descriptions).
+3. Add a `Workflow(...)` definition to `WORKFLOWS` in `app/workflows/__init__.py`
+   with a unique `slug`, `menu_order`, and one or more `WorkflowChoice` entries
+   pointing at existing service slugs. Optional presets must be a validated leading
+   schema prefix (for example `(("target", "word"),)`).
+4. Restart/redeploy. `validate_workflows()` runs during registry discovery and
+   refuses ungrouped customer services, duplicate choice keys, missing labels or
+   invalid presets. The section then appears automatically in the Mini App home,
+   `/admin` → App sections, and `python -m app.workflows`.
+   No database migration or price change is required for a presentation-only group.

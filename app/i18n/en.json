@@ -759,5 +759,7 @@
   "workflow_card_description": "A PDF business card with links and QR codes.",
   "workflow_choice_cv_pdf_description": "Upload your current CV and get it formatted in a clean, editable file.",
   "workflow_choice_cv_text_description": "Paste your CV text and get it organized and improved.",
-  "workflow_choice_cv_new_description": "Answer a few short questions and build a new CV with us."
+  "workflow_choice_cv_new_description": "Answer a few short questions and build a new CV with us.",
+  "admin_sections": "App sections",
+  "admin_sections_intro": "Current Mini App sections and their services. Any new section added to the section registry appears here automatically."
 }

@@ -1,3 +1,10 @@
+## Business navy palette + admin app-sections view — 2026-12-27
+
+- CHANGE (UI): Added Business Edition palette after the light porcelain pass: trustworthy navy/steel-blue primary and featured card, teal operations accent, restrained gold details, cool platinum icon tiles, cloud-blue canvas and white surfaces. Contrast checked for white on navy/blue gradients and muted text; all layouts/unlocks unchanged.
+- CHANGE (admin/extensibility): `/admin` now includes App sections (`admin:sections:<page>`) listing all workflow sections, their choices and each target service's current enabled/disabled state with pagination; new workflow definitions appear automatically. Documented in `docs/ADMIN_PANEL.md` and added a precise 4-step "Adding a new section later" guide in `docs/SERVICE_WORKFLOWS.md` (service plugin → i18n → Workflow definition → validation; no migration/price change). Added dispatcher regression test.
+- VALIDATION: Admin sections regression test passed on disposable PostgreSQL 17; Chromium UI suites all PASS; project integrity and Ruff passed.
+- LIMIT: Adding a brand-new section is still code-first (plugin + workflow registry + translations), not a no-code admin form; admin panel view is read-only for sections. Hosted CI and live Telegram acceptance remain.
+
 ## Light Porcelain palette using UI/UX design skill — 2026-12-27
 
 - CHANGE: Appended Porcelain Light palette after the violet edition per owner request (lighter, different, harmonious): lavender-mist canvas, iris-violet primary CTAs and featured card with WCAG-checked white text, cream icon tiles across outcome cards, soft mint CV card, warm gold details, lighter glass surfaces and accessible muted text. Contrast targets checked for white on violet gradients and muted/placeholder text; inherited layout, RTL/LTR, 44px targets and interactions unchanged.

@@ -759,5 +759,7 @@
   "workflow_card_description": "بطاقة أعمال PDF بروابط ورموز QR.",
   "workflow_choice_cv_pdf_description": "ارفع السيرة الحالية وسنرتّبها وننسّقها في ملف قابل للتعديل.",
   "workflow_choice_cv_text_description": "الصق نص السيرة وسنرتّبه ونحسّن صياغته.",
-  "workflow_choice_cv_new_description": "أجب عن أسئلة قصيرة وسننشئها معك من الصفر."
+  "workflow_choice_cv_new_description": "أجب عن أسئلة قصيرة وسننشئها معك من الصفر.",
+  "admin_sections": "أقسام التطبيق",
+  "admin_sections_intro": "أقسام واجهة التطبيق الحالية وخدماتها. أي قسم جديد يُضاف إلى سجل الأقسام يظهر هنا تلقائياً."
 }
