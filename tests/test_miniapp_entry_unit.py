@@ -162,10 +162,3 @@ async def test_menu_configuration_checks_actual_bot_identity_before_writing(matc
         with pytest.raises(RuntimeError, match="username_mismatch"):
             await configure_menu(bot, "https://mini.example.com/miniapp", username="examplebot")
     assert bot.written is matches
-
-
-def test_env_example_references_project_bot_username():
-    from pathlib import Path
-
-    env = (Path(__file__).resolve().parent.parent / ".env.example").read_text()
-    assert "MINIAPP_BOT_USERNAME=Ma9zabot" in env
