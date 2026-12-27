@@ -16,6 +16,10 @@ class WorkflowChoice:
     key: str
     service_slug: str
     label_key: str
+    preset: tuple[tuple[str, str], ...] = ()
+
+    def defaults(self):
+        return dict(self.preset)
 
 
 @dataclass(frozen=True)
@@ -34,10 +38,20 @@ WORKFLOWS = (
         description_key="workflow_document_description",
         menu_order=10,
         choices=(
-            WorkflowChoice("word", "text_to_office", "workflow_choice_word"),
+            WorkflowChoice(
+                "word",
+                "text_to_office",
+                "workflow_choice_word",
+                preset=(("target", "word"),),
+            ),
             WorkflowChoice("pdf", "text_to_pdf", "pdf_name"),
             WorkflowChoice("pptx", "text_to_pptx", "pptx_name"),
-            WorkflowChoice("word_pdf", "text_to_word_pdf", "workflow_choice_word_pdf"),
+            WorkflowChoice(
+                "word_pdf",
+                "text_to_word_pdf",
+                "workflow_choice_word_pdf",
+                preset=(("output_format", "both"),),
+            ),
         ),
     ),
     Workflow(
@@ -157,6 +171,27 @@ def validate_workflows(types, workflows=WORKFLOWS, exempt=("echo",)):
                 or getattr(plugin, "admin_only", False) is True
             ):
                 raise ValueError("workflow references unavailable service")
+            if choice.preset:
+                from app.services.base import active_field
+
+                preset = choice.defaults()
+                fields = plugin.input_schema.conversation()
+                names = [field.name for field in fields]
+                if any(not isinstance(key, str) or key not in names for key in preset) or any(
+                    not isinstance(value, str) for value in preset.values()
+                ):
+                    raise ValueError("invalid workflow preset")
+                index = 0
+                while index < len(fields) and fields[index].name in preset:
+                    field = fields[index]
+                    value = preset[field.name]
+                    if not active_field(field, preset) or (
+                        field.choices and value not in field.choices
+                    ):
+                        raise ValueError("invalid workflow preset")
+                    index += 1
+                if any(field.name in preset for field in fields[index:]):
+                    raise ValueError("workflow preset must be a leading prefix")
     customer = {
         slug
         for slug, plugin in types.items()
@@ -219,3 +254,20 @@ def group_workflows(services):
             }
         )
     return grouped
+
+
+def preset_index(schema, preset):
+    """Return the first field index after a validated leading preset prefix."""
+    from app.services.base import active_field
+
+    fields = schema.conversation()
+    index = 0
+    while index < len(fields) and fields[index].name in preset:
+        field = fields[index]
+        value = preset[field.name]
+        if not active_field(field, preset) or (field.choices and value not in field.choices):
+            raise ValueError("invalid workflow preset")
+        index += 1
+    if any(field.name in preset for field in fields[index:]):
+        raise ValueError("invalid workflow preset")
+    return index

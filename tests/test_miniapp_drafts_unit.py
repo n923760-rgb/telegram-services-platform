@@ -366,3 +366,37 @@ async def test_file_quota_rejection_preserves_draft(intake, monkeypatch):
     result = await uploaded(intake, initial)
     assert result.status_code == 400 and result.json()["detail"] == "storage_quota"
     assert (await intake.states[11].get_data())["inputs"] == {}
+
+
+async def test_workflow_preset_skips_leading_field_and_rejects_invalid_context(intake):
+    bad = await call(
+        intake,
+        "open",
+        user=22,
+        slug="text_to_pdf",
+        workflow="professional_document",
+        choice="word",
+    )
+    assert bad.status_code == 400
+    missing_choice = await call(
+        intake,
+        "open",
+        user=22,
+        slug="text_to_office",
+        workflow="professional_document",
+    )
+    assert missing_choice.status_code == 400
+
+    response = await call(
+        intake,
+        "open",
+        slug="text_to_office",
+        workflow="professional_document",
+        choice="word",
+    )
+    assert response.status_code == 200, response.text
+    draft = response.json()["draft"]
+    assert draft["field"]["index"] == 1
+    completed = await call(intake, "answer", value="محتوى تجريبي", **operation(draft))
+    assert completed.status_code == 200, completed.text
+    assert completed.json()["draft"]["ready"] is True

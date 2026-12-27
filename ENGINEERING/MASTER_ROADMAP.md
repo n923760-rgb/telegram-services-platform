@@ -1,3 +1,10 @@
+## Workflow choice presets — 2026-12-27
+
+- BASE: `feat/workflow-outcome-ui` (`e7408ac`) on main `142fa94`.
+- CHANGE: Add validated leading presets to workflow choices (`word` sets `text_to_office.target=word`; `word_pdf` sets `text_to_word_pdf.output_format=both`). The authenticated Mini App draft-open request accepts optional `workflow` + `choice`, validates exact service match, prepends the server-owned preset and starts at the next field. Frontend passes outcome context when opening intake. Unknown/mismatched context is rejected 400; existing draft-open requests unchanged.
+- VALIDATION: 36 backend workflow/draft tests passed; real Chromium check passed including payload assertion that opening Word from the professional-document outcome sends `workflow=professional_document&choice=word` and shows the next field. Ruff and JS syntax passed. No provider, Telegram or production call.
+- LIMIT: other duplicate-target/intake refinements and live provider/Telegram acceptance remain.
+
 ## Workflow outcome UI — 2026-12-27
 
 - BASE: `feat/service-workflows-foundation` (`b51b559`) on main `142fa94`.

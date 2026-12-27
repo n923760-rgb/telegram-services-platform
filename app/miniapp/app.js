@@ -998,7 +998,18 @@
       const start = button(t("startInside"), "primary", function () {
         intakeActive = true;
         render();
-        intakeUI.open(selectedService.slug);
+        const currentWorkflow = activeWorkflow();
+        const currentChoice =
+          currentWorkflow &&
+          currentWorkflow.choices.find(
+            (item) => item.service && item.service.slug === selectedService.slug,
+          );
+        intakeUI.open(
+          selectedService.slug,
+          currentWorkflow && currentChoice
+            ? { workflow: currentWorkflow.slug, choice: currentChoice.key }
+            : null,
+        );
       });
       start.id = "service-start";
       start.prepend(icon("chat"));

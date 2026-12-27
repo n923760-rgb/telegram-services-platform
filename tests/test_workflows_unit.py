@@ -84,3 +84,22 @@ def test_group_workflows_filters_unavailable_services_and_orders_outcomes():
     assert groups[0]["choices"][0]["label_ar"] == "تنظيف ومراجعة CSV"
     assert groups[0]["choices"][0]["label_en"]
     assert group_workflows([]) == []
+
+
+def test_document_choice_presets_are_leading_and_valid():
+    from app.services.base import active_field
+    from app.services.cv_formatting.service import CvFormatting  # noqa: F401
+    from app.services.text_to_office.service import TextToOffice
+    from app.services.text_to_word_pdf.service import TextToWordPdf
+    from app.workflows import preset_index
+
+    word = choice_for("professional_document", "word")
+    assert word.defaults() == {"target": "word"}
+    schema = TextToOffice.input_schema
+    assert preset_index(schema, word.defaults()) == 1
+    fields = schema.conversation()
+    assert fields[0].name == "target" and active_field(fields[0], word.defaults())
+
+    both = choice_for("professional_document", "word_pdf")
+    assert both.defaults() == {"output_format": "both"}
+    assert preset_index(TextToWordPdf.input_schema, both.defaults()) == 1

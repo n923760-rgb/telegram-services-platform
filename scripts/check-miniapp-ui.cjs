@@ -53,6 +53,7 @@ print(json.dumps({"language": "ar", "payment_mode": "test_credit", "categories":
 // Legacy category-mode regression uses the same fixture without workflow groups.
 const snapshot = structuredClone(workflowSnapshot);
 delete snapshot.workflows;
+workflowSnapshot.intake_enabled = true;
 
 async function main() {
   const browser = await chromium.launch({
@@ -907,6 +908,7 @@ async function main() {
     });
     const workflowPage = await workflowContext.newPage();
     const workflowErrors = [];
+    let workflowDraftRequest = null;
     workflowPage.on("pageerror", (error) => workflowErrors.push(error.message));
     await workflowPage.addInitScript(() => {
       window.Telegram = {
@@ -932,6 +934,41 @@ async function main() {
           status: 200,
           contentType: "application/json",
           body: JSON.stringify(workflowSnapshot),
+        });
+      }
+      if (
+        url.origin === "https://miniapp.test" &&
+        url.pathname === "/miniapp/api/draft"
+      ) {
+        const payload = route.request().postDataJSON();
+        if (payload.action === "open") workflowDraftRequest = payload;
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            draft: {
+              slug: "text_to_office",
+              name_ar: "إنشاء ملف Word أو Excel",
+              name_en: "Create a Word or Excel file",
+              ready: false,
+              revision: "workflow-revision",
+              request_url: "https://t.me/ExampleBot?start=request_text_to_office",
+              field: {
+                index: 1,
+                kind: "text",
+                choices: [],
+                prompt: { ar: "اكتب المحتوى", en: "Write content" },
+                required: true,
+                multiple: false,
+                received: 0,
+                max_items: 1,
+                max_bytes: 1024,
+                max_length: 12000,
+                single_line: false,
+                skip: { ar: "تخطي", en: "Skip" },
+              },
+            },
+          }),
         });
       }
       if (
@@ -999,6 +1036,26 @@ async function main() {
     assert.equal(
       await workflowPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       true,
+    );
+    await workflowPage.reload();
+    await workflowPage.locator("#notice").waitFor({ state: "hidden" });
+    await workflowPage.locator('[data-workflow="professional_document"]').click();
+    await workflowPage.locator('[data-service="text_to_office"]').click();
+    await workflowPage.locator("#service-start").click();
+    await workflowPage.getByText("اكتب المحتوى", { exact: true }).waitFor();
+    assert.deepEqual(
+      {
+        action: workflowDraftRequest.action,
+        slug: workflowDraftRequest.slug,
+        workflow: workflowDraftRequest.workflow,
+        choice: workflowDraftRequest.choice,
+      },
+      {
+        action: "open",
+        slug: "text_to_office",
+        workflow: "professional_document",
+        choice: "word",
+      },
     );
     assert.deepEqual(workflowErrors, []);
     await workflowContext.close();

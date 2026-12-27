@@ -684,7 +684,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       if (container) container.removeAttribute("aria-busy");
       container = null;
     },
-    open(slug) {
+    open(slug, selection) {
       if (busy || batchRunning) return;
       discardSelections();
       confirmAttempted = false;
@@ -692,7 +692,12 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       receipt = null;
       agreed = false;
       entered = "";
-      retry = { payload: { action: "open", slug } };
+      const payload = { action: "open", slug };
+      if (selection && selection.workflow && selection.choice) {
+        payload.workflow = selection.workflow;
+        payload.choice = selection.choice;
+      }
+      retry = { payload };
       return send(retry);
     },
     get busy() {
