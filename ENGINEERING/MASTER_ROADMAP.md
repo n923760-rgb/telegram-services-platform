@@ -1,3 +1,9 @@
+## AI provider smoke qualification CLI — 2026-12-27
+
+- CHANGE: Added `python -m app.ops.ai_smoke --confirm-live [--image PATH] [--json]` to qualify a configured OpenAI-compatible provider before enabling customer services. Guarded (requires explicit confirmation before reading config, checks AI enabled/key/rates/HTTPS), bounds estimated call cost by `MAX_JOB_COST_SAR`, tests one text JSON schema and optionally one image call, validates JSON and prints provider/model/host/latency/usage/cost without prompt or credential leakage.
+- VALIDATION: 9 unit tests passed (guard reasons, text/image paths, bad JSON/schema, over-budget refusal, confirmation gate); project integrity/Ruff passed. No live provider call was made (AI remains disabled, no key/rates in repo).
+- LIMIT: Smoke check is a single synthetic JSON task, not full Arabic/document output acceptance or billing reconciliation. Requires operator key/rates and explicit `--confirm-live` on the deployment host.
+
 ## Remaining bot surfaces polish — 2026-12-27
 
 - CHANGE: Focused the service detail view by hiding the main-section switcher/hero illustration when a service is open, freeing the first viewport for the title, price and primary CTA. Hidden the Services/Products switcher on Orders/Account/Intake/Review as well. Orders filter chips now use a balanced 2-column grid; bottom navigation keeps consistent vertical icon/label geometry on active and inactive tabs; order metadata and fine-print/action hints use clearer business-palette contrast and size.

@@ -365,6 +365,23 @@ Provider cost is computed from returned usage and the configured model rates and
 explicitly choose either validated name. Requests and reservations use the same
 `AI_MAX_OUTPUT_TOKENS`.
 
+### Provider smoke qualification
+
+Before enabling customer AI services, run one bounded live check against the configured
+provider (it costs one tiny text call, plus one image call if supplied):
+
+```bash
+uv run python -m app.ops.ai_smoke --confirm-live
+uv run python -m app.ops.ai_smoke --confirm-live --image /path/to/sample.png --json
+```
+
+The command refuses to read provider configuration without `--confirm-live`, lists
+missing enablement/key/rate/HTTPS guard conditions, checks the conservative upper bound
+against `MAX_JOB_COST_SAR`, validates the returned JSON object and reports provider,
+model, host, latency, token counts, reported cost and upper bound. It never prints
+prompt content, credentials or raw response text. It is a smoke check, not full
+service acceptance; validate representative outputs and provider terms separately.
+
 ### OpenCode Go / DeepSeek Flash preset
 
 For OpenCode Go, configure `AI_PROVIDER=opencode_go`,
