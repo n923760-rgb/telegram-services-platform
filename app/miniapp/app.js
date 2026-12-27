@@ -691,8 +691,12 @@
     return node;
   }
   function workflowChoiceLabel(service) {
-    const choice = currentWorkflowChoice();
-    return choice ? choice["label_" + lang] : null;
+    const current = activeWorkflow();
+    if (!current) return null;
+    const matching = current.choices.filter(
+      (choice) => choice.service && choice.service.slug === service.slug,
+    );
+    return matching.length === 1 ? matching[0]["label_" + lang] : null;
   }
   function serviceCard(service, choice) {
     const group = groupFor(service);
