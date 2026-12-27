@@ -778,5 +778,6 @@
   "workflow_cards_description": "Printable PDF business cards and QR codes.",
   "workflow_bundles_name": "File bundles",
   "workflow_bundles_description": "Editable Word files with a ready-to-send PDF copy.",
-  "workflow_services_name": "Digital services"
+  "workflow_services_name": "Digital services",
+  "admin_sections_products_empty": "Digital products: no products yet."
 }

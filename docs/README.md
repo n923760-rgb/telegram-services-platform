@@ -4,7 +4,7 @@
 
 - [MINI_APP.md](MINI_APP.md) — Mini App surface, authentication and navigation.
 - [BOT_INFORMATION.md](BOT_INFORMATION.md) — Telegram bot identity, commands and support copy.
-- [SERVICE_WORKFLOWS.md](SERVICE_WORKFLOWS.md) — the two main sections, 10 categories, choices, presets and CLI.
+- [SERVICE_WORKFLOWS.md](SERVICE_WORKFLOWS.md) — the two main sections (empty Digital products placeholder), categories, choices, presets and CLI.
 - [OPERATIONS.md](OPERATIONS.md) — deployment, backup, restore and the OpenCode Go/DeepSeek Flash AI preset.
 - [SERVICE_PORTFOLIO.md](SERVICE_PORTFOLIO.md) — registered service portfolio.
 - [COMMERCIAL_SERVICES.md](COMMERCIAL_SERVICES.md) — commercial scope and service positioning.

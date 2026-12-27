@@ -122,6 +122,8 @@
       browseOutcomes: "اختر ما تريد إنجازه",
       digitalServices: "الخدمات الرقمية",
       digitalProducts: "المنتجات الرقمية",
+      noProducts: "لا توجد منتجات رقمية بعد",
+      noProductsHint: "سيتم إضافة المنتجات هنا قريبًا.",
       backWorkflows: "العودة إلى النتائج",
       serviceCount: "خدمات",
       serviceCountOne: "خدمة واحدة",
@@ -891,13 +893,21 @@
         const grid = element("div", "category-grid");
         for (const item of services) grid.appendChild(workflowCard(item));
         content.appendChild(grid);
+        const ptop = element("div", "section-head products-head");
+        ptop.append(heading(t("digitalProducts"), "section-title"));
+        content.appendChild(ptop);
         if (products.length) {
-          const ptop = element("div", "section-head products-head");
-          ptop.append(heading(t("digitalProducts"), "section-title"));
-          content.appendChild(ptop);
           const pgrid = element("div", "category-grid products-grid");
           for (const item of products) pgrid.appendChild(workflowCard(item));
           content.appendChild(pgrid);
+        } else {
+          const empty = element("div", "card empty products-empty");
+          empty.append(
+            icon("products"),
+            element("h3", "", t("noProducts")),
+            element("p", "sub", t("noProductsHint")),
+          );
+          content.appendChild(empty);
         }
       } else {
         const top = element("div", "section-head");

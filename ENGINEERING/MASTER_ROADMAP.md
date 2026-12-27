@@ -1,3 +1,9 @@
+## Empty Digital products main section — 2026-12-27
+
+- CHANGE: Per owner request, removed the temporary product categories/products from the active workflow registry. Mini App home still renders the **المنتجات الرقمية** main section with a clear empty-state card ("لا توجد منتجات رقمية بعد / سيتم إضافة المنتجات هنا قريبًا"). `/admin` → App sections lists the 7 service categories and explicitly notes digital products are empty. `section="products"` support remains, so future product categories/products appear automatically once added.
+- VALIDATION: Workflow/CLI/API/admin tests (11) passed; Chromium full suite passed with 7 service categories / 18 services + empty Digital products placeholder; project integrity, Ruff and JS syntax passed.
+- LIMIT: Products are intentionally empty; adding categories/products remains code-first via workflow registry + translations. Hosted CI/Telegram acceptance remain.
+
 ## Two main sections: Digital services + Digital products — 2026-12-27
 
 - CHANGE: Introduced workflow `section` (`services` default / `products`) and replaced the single flat `digital_products` outcome with a first-class **Digital products** main section containing three product categories, each with its own product choices: `product_presentations` (ready presentation), `product_cards` (business card PDF + printable QR), and `product_bundles` (Word + PDF bundle). Mini App home now renders **الخدمات الرقمية** and **المنتجات الرقمية** as separate grids; product cards use the gold storefront strip with dedicated icons. Admin `/admin` → App sections prefixes each category with its main section and automatically lists future product categories.

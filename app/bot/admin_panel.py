@@ -128,6 +128,8 @@ async def show_sections(message, lang, page):
     if (page + 1) * PAGE_SIZE < len(workflows):
         items.append((tr("next_page", lang), f"admin:sections:{page + 1}"))
     items.append((tr("admin_back", lang), "admin:home"))
+    if not any(workflow.section == "products" for workflow in workflows):
+        blocks.append(tr("admin_sections_products_empty", lang))
     await message.answer(
         tr("admin_sections_intro", lang)
         + "\n\n"

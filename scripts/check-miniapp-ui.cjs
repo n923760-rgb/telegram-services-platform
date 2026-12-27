@@ -996,7 +996,7 @@ async function main() {
     });
     await workflowPage.goto("https://miniapp.test/miniapp");
     await workflowPage.locator("#notice").waitFor({ state: "hidden" });
-    assert.equal(await workflowPage.locator("[data-workflow]").count(), 10);
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
     assert.equal(await workflowPage.locator("[data-group]").count(), 0);
     assert.equal(
       await workflowPage.locator(".section-title").first().textContent(),
@@ -1006,10 +1006,8 @@ async function main() {
       await workflowPage.locator(".products-head .section-title").textContent(),
       "المنتجات الرقمية",
     );
-    await workflowPage.locator('[data-workflow="product_cards"]').click();
-    assert.equal(await workflowPage.locator("[data-service]").count(), 2);
-    await workflowPage.getByRole("button", { name: "العودة إلى النتائج", exact: true }).click();
-    assert.equal(await workflowPage.locator("[data-workflow]").count(), 10);
+    assert.equal(await workflowPage.locator(".products-empty h3").textContent(), "لا توجد منتجات رقمية بعد");
+    assert.equal(await workflowPage.locator("[data-section='products']").count(), 0);
     await workflowPage.locator('[data-workflow="cv"]').click();
     assert.equal(await workflowPage.locator("[data-service]").count(), 3);
     assert.deepEqual(
@@ -1044,7 +1042,7 @@ async function main() {
     await workflowPage
       .getByRole("button", { name: "العودة إلى النتائج", exact: true })
       .click();
-    assert.equal(await workflowPage.locator("[data-workflow]").count(), 10);
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
     await workflowPage.locator('[data-workflow="professional_document"]').click();
     assert.equal(await workflowPage.locator("[data-service]").count(), 4);
     assert.equal(
@@ -1056,7 +1054,7 @@ async function main() {
       "Word (.docx)",
     );
     await workflowPage.getByRole("button", { name: "العودة إلى النتائج", exact: true }).click();
-    assert.equal(await workflowPage.locator("[data-workflow]").count(), 10);
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
     await workflowPage.locator('[data-workflow="text_studio"]').click();
     assert.equal(await workflowPage.locator("[data-service]").count(), 3);
     await workflowPage.locator('[data-service="text_editing"]').click();
@@ -1081,7 +1079,7 @@ async function main() {
     await workflowPage
       .getByRole("button", { name: "العودة إلى النتائج", exact: true })
       .click();
-    assert.equal(await workflowPage.locator("[data-workflow]").count(), 10);
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
     await workflowPage.locator('[data-workflow="professional_document"]').click();
     await workflowPage.locator('[data-service="text_to_office"]').click();
     await workflowPage.locator("#service-start").click();
@@ -1103,7 +1101,7 @@ async function main() {
     assert.deepEqual(workflowErrors, []);
     await workflowContext.close();
     console.log(
-      "PASS: workflow outcome grid (10 categories / 18 services, services + products), direct and multi-choice navigation, back paths, English switch and mobile width. Synthetic Telegram/API only.",
+      "PASS: workflow outcome grid (7 service categories / 18 services, empty products section), direct and multi-choice navigation, back paths, English switch and mobile width. Synthetic Telegram/API only.",
     );
   } finally {
     await browser.close();

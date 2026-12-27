@@ -140,59 +140,6 @@ WORKFLOWS = (
             WorkflowChoice("qr", "qr_codes", "qr_name"),
         ),
     ),
-    Workflow(
-        slug="product_presentations",
-        name_key="workflow_presentations_name",
-        description_key="workflow_presentations_description",
-        menu_order=110,
-        section="products",
-        choices=(
-            WorkflowChoice(
-                "product_pptx",
-                "text_to_pptx",
-                "workflow_product_pptx",
-                description_key="workflow_product_pptx_description",
-            ),
-        ),
-    ),
-    Workflow(
-        slug="product_cards",
-        name_key="workflow_cards_name",
-        description_key="workflow_cards_description",
-        menu_order=120,
-        section="products",
-        choices=(
-            WorkflowChoice(
-                "product_card",
-                "interactive_card",
-                "workflow_product_card",
-                preset=(("mode", "direct"),),
-                description_key="workflow_product_card_description",
-            ),
-            WorkflowChoice(
-                "product_qr",
-                "qr_codes",
-                "workflow_product_qr",
-                description_key="workflow_product_qr_description",
-            ),
-        ),
-    ),
-    Workflow(
-        slug="product_bundles",
-        name_key="workflow_bundles_name",
-        description_key="workflow_bundles_description",
-        menu_order=130,
-        section="products",
-        choices=(
-            WorkflowChoice(
-                "product_bundle",
-                "text_to_word_pdf",
-                "workflow_product_bundle",
-                preset=(("output_format", "both"),),
-                description_key="workflow_product_bundle_description",
-            ),
-        ),
-    ),
 )
 
 WORKFLOW_BY_SLUG = {workflow.slug: workflow for workflow in WORKFLOWS}

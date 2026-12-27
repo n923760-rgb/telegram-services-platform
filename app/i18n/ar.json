@@ -778,5 +778,6 @@
   "workflow_cards_description": "بطاقات أعمال PDF ورموز QR جاهزة للطباعة.",
   "workflow_bundles_name": "حزم ملفات",
   "workflow_bundles_description": "ملفات Word قابلة للتعديل مع نسخة PDF جاهزة.",
-  "workflow_services_name": "الخدمات الرقمية"
+  "workflow_services_name": "الخدمات الرقمية",
+  "admin_sections_products_empty": "المنتجات الرقمية: لا توجد منتجات بعد."
 }

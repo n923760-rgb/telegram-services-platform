@@ -2509,3 +2509,14 @@ h1 { color: var(--text); }
 
 .products-head { margin-top: 26px; }
 .products-head .section-title { font-size: 19px; }
+
+.products-empty {
+  border: 1px dashed rgba(184, 134, 43, 0.34);
+  background: linear-gradient(150deg, #fffaf0 0%, #f6ecd7 100%);
+  border-radius: 22px;
+  padding: 26px 18px;
+  box-shadow: none;
+}
+.products-empty > .icon { color: #9a6a1c; }
+.products-empty h3 { color: #2f2616; font-size: 16px; }
+.products-empty .sub { color: rgba(47, 38, 22, 0.7); margin-bottom: 0; }

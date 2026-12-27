@@ -22,7 +22,7 @@ def test_all_customer_services_grouped_once():
     covered = [c.service_slug for wf in WORKFLOWS for c in wf.choices]
     assert len(set(covered)) == 18
     assert sorted(set(covered)) == slugs
-    assert len(covered) == 24
+    assert len(covered) == 20
     assert not set(covered) & {
         "echo",
         "local_ocr",
@@ -32,7 +32,7 @@ def test_all_customer_services_grouped_once():
 
 
 def test_workflow_definition_shape_and_lookup():
-    assert len(WORKFLOWS) == 10
+    assert len(WORKFLOWS) == 7
     assert [wf.menu_order for wf in WORKFLOWS] == sorted(wf.menu_order for wf in WORKFLOWS)
     assert all(wf.choices for wf in WORKFLOWS)
     assert choice_for("professional_document", "word").service_slug == "text_to_office"
@@ -82,12 +82,10 @@ def test_group_workflows_filters_unavailable_services_and_orders_outcomes():
         "data_to_excel",
         "text_studio",
         "business_card",
-        "product_cards",
     ]
     assert [choice["service"]["slug"] for group in groups for choice in group["choices"]] == [
         "csv_review",
         "text_editing",
-        "qr_codes",
         "qr_codes",
     ]
     assert groups[0]["choices"][0]["key"] == "csv"
@@ -118,15 +116,9 @@ def test_document_choice_presets_are_leading_and_valid():
     assert preset_index(TextToWordPdf.input_schema, both.defaults()) == 1
 
 
-def test_digital_products_main_section_contains_own_product_categories():
-    products = [workflow for workflow in WORKFLOWS if workflow.section == "products"]
-    assert [workflow.slug for workflow in products] == [
-        "product_presentations",
-        "product_cards",
-        "product_bundles",
-    ]
-    assert all(workflow.section == "services" for workflow in WORKFLOWS[:7])
-    assert choice_for("product_presentations", "product_pptx").service_slug == "text_to_pptx"
-    assert choice_for("product_cards", "product_card").defaults() == {"mode": "direct"}
-    assert choice_for("product_cards", "product_qr").service_slug == "qr_codes"
-    assert choice_for("product_bundles", "product_bundle").defaults() == {"output_format": "both"}
+def test_digital_products_main_section_is_ready_and_empty():
+    assert all(workflow.section == "services" for workflow in WORKFLOWS)
+    assert not any(workflow.section == "products" for workflow in WORKFLOWS)
+    broken = replace(WORKFLOWS[0], section="unknown")
+    with pytest.raises(ValueError, match="invalid workflow section"):
+        validate_workflows(registry.types, (broken, *WORKFLOWS[1:]))

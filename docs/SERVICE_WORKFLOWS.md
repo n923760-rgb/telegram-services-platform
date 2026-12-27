@@ -1,7 +1,7 @@
 # Customer service workflows
 
 `app/workflows` is a presentation-only layer over registered service plugins. It
-groups the 18 customer-visible plugins into two main sections — Digital services (7 categories) and Digital products (3 categories) — with 10 categories total and can apply a
+groups the 18 customer-visible plugins into two main sections — Digital services (7 categories) and a currently empty Digital products section ready for future product categories and can apply a
 server-owned leading preset to a choice. It never creates orders, reserves
 funds, changes prices, changes service slugs or bypasses `InputSchema`
 validation.
@@ -17,9 +17,7 @@ validation.
 | `text_studio` | Text studio | `edit` → `text_editing`; `summary` → `text_summary`; `translate` → `text_translation` | — |
 | `file_tools` | PDF & image tools | `pdf_tools`, `pdf_to_word`, `images_to_pdf`, `ocr`, `enhance` | — |
 | `business_card` | Business card & QR | `card` → `interactive_card`; `qr` → `qr_codes` | — |
-| `product_presentations` | Presentations (products) | `product_pptx` → `text_to_pptx` | — |
-| `product_cards` | Cards & QR (products) | `product_card` → `interactive_card`; `product_qr` → `qr_codes` | `product_card`: `mode=direct` |
-| `product_bundles` | File bundles (products) | `product_bundle` → `text_to_word_pdf` | `product_bundle`: `output_format=both` |
+| `products` section | Digital products (empty) | No product categories yet; add `Workflow(..., section="products")` entries when products are ready. | — |
 
 Internal/admin/replaced plugins (`echo`, `local_ocr`, `hosted_profile`,
 `business_documents`) are excluded. Registry discovery calls
