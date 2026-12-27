@@ -79,4 +79,8 @@ def test_group_workflows_filters_unavailable_services_and_orders_outcomes():
     ]
     assert groups[0]["choices"][0]["key"] == "csv"
     assert groups[0]["choices"][0]["label_key"] == "csv_review_name"
+    assert groups[0]["name_ar"] == "بيانات إلى Excel"
+    assert groups[0]["name_en"] == "Data to Excel"
+    assert groups[0]["choices"][0]["label_ar"] == "تنظيف ومراجعة CSV"
+    assert groups[0]["choices"][0]["label_en"]
     assert group_workflows([]) == []

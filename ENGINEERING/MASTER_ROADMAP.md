@@ -1,3 +1,10 @@
+## Workflow outcome UI — 2026-12-27
+
+- BASE: `feat/service-workflows-foundation` (`b51b559`) on main `142fa94`.
+- CHANGE: Mini App now renders the seven customer outcomes from the localized `workflows` API field when present; single-choice outcomes open the service directly, multi-choice outcomes show their service choices with back paths, and search/filters stay scoped to the active outcome. Legacy category rendering remains as a fallback when no workflows array is provided. Server workflow groups now include localized name/description/choice labels. Updated the Chromium check with a workflow fixture while preserving the legacy category regression fixture.
+- VALIDATION: 28 backend workflow/Mini App tests passed on disposable PostgreSQL 17; real Chromium check passed for 7 outcomes/18 services, direct and multi-choice navigation, back paths, English switch and mobile width, plus the existing catalog/intake/result checks. Ruff and JS syntax checks passed. No production/Telegram/provider call was made.
+- LIMIT: not yet merged or deployed; live Telegram device acceptance and Stars display remain required.
+
 ## Service workflow foundation — 2026-12-27
 
 - BASE: main `142fa941b95d10a9f826a81f027daf14bca4c946`.

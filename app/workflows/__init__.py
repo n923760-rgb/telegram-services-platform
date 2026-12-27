@@ -186,7 +186,9 @@ def workflows_for_service(service_slug):
 
 
 def group_workflows(services):
-    """Return outcome groups in menu order, keeping only actually offered services."""
+    """Return localized outcome groups in menu order for offered services only."""
+    from app.core.i18n import tr
+
     by_slug = {item["slug"]: item for item in services}
     grouped = []
     for workflow in sorted(WORKFLOWS, key=lambda item: item.menu_order):
@@ -194,6 +196,8 @@ def group_workflows(services):
             {
                 "key": choice.key,
                 "label_key": choice.label_key,
+                "label_ar": tr(choice.label_key, "ar"),
+                "label_en": tr(choice.label_key, "en"),
                 "service": by_slug[choice.service_slug],
             }
             for choice in workflow.choices
@@ -205,7 +209,11 @@ def group_workflows(services):
             {
                 "slug": workflow.slug,
                 "name_key": workflow.name_key,
+                "name_ar": tr(workflow.name_key, "ar"),
+                "name_en": tr(workflow.name_key, "en"),
                 "description_key": workflow.description_key,
+                "description_ar": tr(workflow.description_key, "ar"),
+                "description_en": tr(workflow.description_key, "en"),
                 "menu_order": workflow.menu_order,
                 "choices": choices,
             }

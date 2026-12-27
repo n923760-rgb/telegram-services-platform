@@ -6,7 +6,7 @@ const { execFileSync } = require("node:child_process");
 const { chromium } = require("playwright");
 
 const root = path.resolve(__dirname, "..");
-const snapshot = JSON.parse(
+const workflowSnapshot = JSON.parse(
   execFileSync(
     "uv",
     [
@@ -20,14 +20,16 @@ from app.core.settings import config
 from app.miniapp.api import visible_services
 from app.services.registry import registry
 from app.wallet.ledger import halalas
+from app.workflows import group_workflows
 cfg = config()
 cfg.miniapp_bot_username = "ExampleBot"
 cfg.admin_ids = []
 rows = [Service(slug=p.slug, name_ar=p.name_ar, name_en=p.name_en,
     description_ar=p.description_ar, price_halala=halalas(p.price_sar))
     for p in registry.types.values() if registry.can_request(p.slug)]
+services = visible_services(rows, user_id=4242, stars=False, ai_available=True)
 print(json.dumps({"language": "ar", "payment_mode": "test_credit", "categories": [],
-    "services": visible_services(rows, user_id=4242, stars=False, ai_available=True),
+    "services": services, "workflows": group_workflows(services),
     "orders": [{"reference": "demo0001", "name_ar": "مستند تجريبي", "name_en": "Demo document",
     "status": "completed", "payment_mode": "test_credit", "amount": "3.00",
     "status_ar": "مكتمل", "status_en": "Completed", "created_at": "2026-10-22T10:00:00Z"}],
@@ -48,6 +50,9 @@ print(json.dumps({"language": "ar", "payment_mode": "test_credit", "categories":
     },
   ),
 );
+// Legacy category-mode regression uses the same fixture without workflow groups.
+const snapshot = structuredClone(workflowSnapshot);
+delete snapshot.workflows;
 
 async function main() {
   const browser = await chromium.launch({
@@ -894,6 +899,111 @@ async function main() {
     assert.deepEqual(errors, []);
     console.log(
       "PASS: browser catalog groups/search, focus/back/language, exact bot handoff, availability, refresh privacy/failure recovery, Stars/empty/unknown/untrusted data, AR/EN light/dark at 320/390/768px. Synthetic Telegram/API only.",
+    );
+
+    const workflowContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      colorScheme: "light",
+    });
+    const workflowPage = await workflowContext.newPage();
+    const workflowErrors = [];
+    workflowPage.on("pageerror", (error) => workflowErrors.push(error.message));
+    await workflowPage.addInitScript(() => {
+      window.Telegram = {
+        WebApp: {
+          initData: "synthetic-init-data",
+          colorScheme: "light",
+          ready() {},
+          expand() {},
+          close() {},
+          openTelegramLink() {},
+          onEvent() {},
+          BackButton: { show() {}, hide() {}, onClick() {} },
+        },
+      };
+    });
+    await workflowPage.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (
+        url.origin === "https://miniapp.test" &&
+        url.pathname === "/miniapp/api/overview"
+      ) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(workflowSnapshot),
+        });
+      }
+      if (
+        url.origin === "https://miniapp.test" &&
+        [
+          "/miniapp",
+          "/miniapp/app.js",
+          "/miniapp/intake.js",
+          "/miniapp/result-review.js",
+          "/miniapp/publications.js",
+          "/miniapp/styles.css",
+        ].includes(url.pathname)
+      ) {
+        const file = url.pathname === "/miniapp" ? "index.html" : url.pathname.split("/").pop();
+        return route.fulfill({
+          contentType: file.endsWith(".js")
+            ? "application/javascript"
+            : file.endsWith(".css")
+              ? "text/css"
+              : "text/html",
+          body: fs.readFileSync(path.join(root, "app/miniapp", file)),
+        });
+      }
+      return route.fulfill({ body: "" });
+    });
+    await workflowPage.goto("https://miniapp.test/miniapp");
+    await workflowPage.locator("#notice").waitFor({ state: "hidden" });
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
+    assert.equal(await workflowPage.locator("[data-group]").count(), 0);
+    assert.equal(
+      await workflowPage.locator(".section-title").textContent(),
+      "اختر ما تريد إنجازه",
+    );
+    await workflowPage.locator('[data-workflow="cv"]').click();
+    await workflowPage.locator("#service-back").waitFor();
+    assert.match(
+      await workflowPage.locator(".detail-card .section-title").textContent(),
+      /سيرة/,
+    );
+    await workflowPage.locator("#service-back").click();
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
+    await workflowPage.locator('[data-workflow="professional_document"]').click();
+    assert.equal(await workflowPage.locator("[data-service]").count(), 4);
+    assert.equal(
+      await workflowPage.locator(".section-title").textContent(),
+      "مستند احترافي",
+    );
+    assert.equal(
+      await workflowPage.locator('[data-service="text_to_office"] h3').textContent(),
+      "Word (.docx)",
+    );
+    await workflowPage.getByRole("button", { name: "العودة إلى النتائج", exact: true }).click();
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
+    await workflowPage.locator('[data-workflow="text_studio"]').click();
+    assert.equal(await workflowPage.locator("[data-service]").count(), 3);
+    await workflowPage.locator('[data-service="text_editing"]').click();
+    await workflowPage.locator("#service-back").waitFor();
+    await workflowPage.locator("#service-back").click();
+    assert.equal(await workflowPage.locator("[data-service]").count(), 3);
+    await workflowPage.locator("#lang").click();
+    assert.equal(
+      await workflowPage.locator(".section-title").textContent(),
+      "Text studio",
+    );
+    assert.equal(
+      await workflowPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      true,
+    );
+    assert.deepEqual(workflowErrors, []);
+    await workflowContext.close();
+    console.log(
+      "PASS: workflow outcome grid (7 outcomes / 18 services), direct and multi-choice navigation, back paths, English switch and mobile width. Synthetic Telegram/API only.",
     );
   } finally {
     await browser.close();
