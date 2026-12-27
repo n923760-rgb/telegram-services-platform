@@ -1,3 +1,9 @@
+## Top main-section switcher (Services / Digital products) — 2026-12-27
+
+- CHANGE: Moved the Digital products main section into a top segmented switcher directly under the brand bar, above the hero. Selecting **المنتجات الرقمية** updates the hero eyebrow/heading/subtitle and replaces the page content below with the empty products card (search hidden while empty); selecting **الخدمات الرقمية** restores the search and 7-category services grid. Buttons expose `aria-pressed`, ids `#section-services`/`#section-products`, and are re-rendered/translated in AR/EN. Future product categories appear below the products tab automatically.
+- VALIDATION: Chromium complete suite passed switching sections homes, empty-state/no-search assertion, returning to services, all prior intake/catalog results, AR/EN light/dark 320/390/768; project integrity/Ruff/JS syntax passed.
+- LIMIT: Products still intentionally empty; adding categories/products remains code-first (workflow `section="products"`). Hosted CI and Telegram mobile acceptance remain.
+
 ## Empty Digital products main section — 2026-12-27
 
 - CHANGE: Per owner request, removed the temporary product categories/products from the active workflow registry. Mini App home still renders the **المنتجات الرقمية** main section with a clear empty-state card ("لا توجد منتجات رقمية بعد / سيتم إضافة المنتجات هنا قريبًا"). `/admin` → App sections lists the 7 service categories and explicitly notes digital products are empty. `section="products"` support remains, so future product categories/products appear automatically once added.

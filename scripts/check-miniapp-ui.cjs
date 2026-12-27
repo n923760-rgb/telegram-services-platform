@@ -1002,12 +1002,17 @@ async function main() {
       await workflowPage.locator(".section-title").first().textContent(),
       "الخدمات الرقمية",
     );
+    await workflowPage.locator("#section-products").click();
     assert.equal(
-      await workflowPage.locator(".products-head .section-title").textContent(),
-      "المنتجات الرقمية",
+      await workflowPage.locator("#heading").textContent(),
+      "منتجات رقمية جاهزة",
     );
     assert.equal(await workflowPage.locator(".products-empty h3").textContent(), "لا توجد منتجات رقمية بعد");
-    assert.equal(await workflowPage.locator("[data-section='products']").count(), 0);
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 0);
+    assert.equal(await workflowPage.locator("#service-search").count(), 0);
+    await workflowPage.locator("#section-services").click();
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
+    assert.equal(await workflowPage.locator("#heading").textContent(), "ماذا تريد أن تنجز؟");
     await workflowPage.locator('[data-workflow="cv"]').click();
     assert.equal(await workflowPage.locator("[data-service]").count(), 3);
     assert.deepEqual(

@@ -68,3 +68,8 @@ and keeps the legacy category grid as a fallback for old/synthetic payloads.
    invalid presets. The section then appears automatically in the Mini App home,
    `/admin` → App sections, and `python -m app.workflows`.
    No database migration or price change is required for a presentation-only group.
+
+
+## Main-section switcher
+
+The Mini App home has a top segmented switcher between **الخدمات الرقمية** and **المنتجات الرقمية**. Switching updates the hero copy and replaces the content below (services grid or the empty Digital products card); no page reload.

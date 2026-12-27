@@ -11,6 +11,7 @@
   let orderFilter = "all";
   let orderQuery = "";
   let category = null;
+  let mainSection = "services";
   let workflow = null;
   let workflowChoiceKey = null;
   let query = "";
@@ -122,6 +123,9 @@
       browseOutcomes: "اختر ما تريد إنجازه",
       digitalServices: "الخدمات الرقمية",
       digitalProducts: "المنتجات الرقمية",
+      eyebrowProducts: "متجر المنتجات الرقمية",
+      productsHeading: "منتجات رقمية جاهزة",
+      productsSubtitle: "ستظهر المنتجات الجديدة هنا مباشرة بعد إضافتها.",
       noProducts: "لا توجد منتجات رقمية بعد",
       noProductsHint: "سيتم إضافة المنتجات هنا قريبًا.",
       backWorkflows: "العودة إلى النتائج",
@@ -563,9 +567,18 @@
     const allowed = current
       ? new Set(current.choices.map((choice) => choice.service.slug))
       : null;
+    const sectionSlugs =
+      mainSection === "products" && !current && !category
+        ? new Set(
+            availableWorkflows()
+              .filter((item) => item.section === "products")
+              .flatMap((item) => item.choices.map((choice) => choice.service.slug)),
+          )
+        : null;
     const eligible = data.services.filter(
       (service) =>
         (!allowed || allowed.has(service.slug)) &&
+        (!sectionSlugs || sectionSlugs.has(service.slug)) &&
         (!category || category === "all" || groupFor(service).key === category) &&
         (!availableOnly || !service.ai_unavailable),
     );
@@ -613,22 +626,73 @@
       tg.BackButton.show();
     else tg.BackButton.hide();
   }
+  function selectSection(value) {
+    if (value !== "services" && value !== "products") return;
+    if (mainSection === value && tab === "services") return;
+    mainSection = value;
+    if (tab !== "services") {
+      chooseTab("services");
+    } else {
+      selectedService = null;
+      workflow = null;
+      workflowChoiceKey = null;
+      category = null;
+      query = "";
+      availableOnly = false;
+      catalogSort = "default";
+      render();
+      window.scrollTo(0, 0);
+    }
+    focus("section-" + value);
+  }
   function updateChrome() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    document.getElementById("eyebrow").textContent = t("eyebrow");
+    const productsSection = tab === "services" && mainSection === "products";
+    document.getElementById("eyebrow").textContent = t(
+      productsSection ? "eyebrowProducts" : "eyebrow",
+    );
     const brandTag = document.getElementById("brand-tag");
     if (brandTag) brandTag.textContent = t("brandTag");
     document.getElementById("heading").textContent = t(
-      tab === "services" ? "heading" : tab,
+      tab === "services"
+        ? productsSection
+          ? "productsHeading"
+          : "heading"
+        : tab,
     );
     document.getElementById("subtitle").textContent = t(
       tab === "services"
-        ? "subtitle"
+        ? productsSection
+          ? "productsSubtitle"
+          : "subtitle"
         : tab === "orders"
           ? "step3Hint"
           : "botRoleHint",
     );
+    const sectionsNav = document.getElementById("sections");
+    if (sectionsNav) {
+      sectionsNav.setAttribute("aria-label", t("digitalServices") + " / " + t("digitalProducts"));
+      sectionsNav.replaceChildren(
+        ...["services", "products"].map(function (key) {
+          const tabButton = button(
+            "",
+            "section-tab",
+            function () {
+              selectSection(key);
+            },
+          );
+          tabButton.id = "section-" + key;
+          tabButton.dataset.section = key;
+          tabButton.setAttribute("aria-pressed", String(mainSection === key));
+          tabButton.append(
+            icon(key === "services" ? "services" : "products"),
+            element("span", "", t(key === "services" ? "digitalServices" : "digitalProducts")),
+          );
+          return tabButton;
+        }),
+      );
+    }
     document.getElementById("heading").hidden = Boolean(selectedService);
     document.getElementById("subtitle").hidden = Boolean(selectedService);
     document.getElementById("lang").textContent = lang === "ar" ? "EN" : "عربي";
@@ -874,40 +938,43 @@
       status.textContent = "";
       const outcomes = availableWorkflows();
       if (outcomes.length) {
-        const services = outcomes.filter(function (item) {
-          return (item.section || "services") !== "products";
-        });
-        const products = outcomes.filter(function (item) {
-          return item.section === "products";
-        });
-        const top = element("div", "section-head");
-        top.append(
-          heading(t("digitalServices"), "section-title"),
-          button(t("all"), "text-button", function () {
-            category = "all";
-            render();
-            focus("section-title");
-          }),
-        );
-        content.appendChild(top);
-        const grid = element("div", "category-grid");
-        for (const item of services) grid.appendChild(workflowCard(item));
-        content.appendChild(grid);
-        const ptop = element("div", "section-head products-head");
-        ptop.append(heading(t("digitalProducts"), "section-title"));
-        content.appendChild(ptop);
-        if (products.length) {
-          const pgrid = element("div", "category-grid products-grid");
-          for (const item of products) pgrid.appendChild(workflowCard(item));
-          content.appendChild(pgrid);
+        if (mainSection === "products") {
+          const products = outcomes.filter(function (item) {
+            return item.section === "products";
+          });
+          const ptop = element("div", "section-head products-head");
+          ptop.append(heading(t("digitalProducts"), "section-title"));
+          content.appendChild(ptop);
+          if (products.length) {
+            const pgrid = element("div", "category-grid products-grid");
+            for (const item of products) pgrid.appendChild(workflowCard(item));
+            content.appendChild(pgrid);
+          } else {
+            const empty = element("div", "card empty products-empty");
+            empty.append(
+              icon("products"),
+              element("h3", "", t("noProducts")),
+              element("p", "sub", t("noProductsHint")),
+            );
+            content.appendChild(empty);
+          }
         } else {
-          const empty = element("div", "card empty products-empty");
-          empty.append(
-            icon("products"),
-            element("h3", "", t("noProducts")),
-            element("p", "sub", t("noProductsHint")),
+          const services = outcomes.filter(function (item) {
+            return (item.section || "services") !== "products";
+          });
+          const top = element("div", "section-head");
+          top.append(
+            heading(t("digitalServices"), "section-title"),
+            button(t("all"), "text-button", function () {
+              category = "all";
+              render();
+              focus("section-title");
+            }),
           );
-          content.appendChild(empty);
+          content.appendChild(top);
+          const grid = element("div", "category-grid");
+          for (const item of services) grid.appendChild(workflowCard(item));
+          content.appendChild(grid);
         }
       } else {
         const top = element("div", "section-head");
@@ -1102,7 +1169,13 @@
       renderCatalog(content, status);
     });
     search.append(icon("search"), input, clear);
-    screen.append(search, status, content);
+    const emptyProducts =
+      mainSection === "products" &&
+      !availableWorkflows().some(function (item) {
+        return item.section === "products";
+      });
+    if (emptyProducts) screen.append(status, content);
+    else screen.append(search, status, content);
     renderCatalog(content, status);
   }
   function renderServiceDetail() {
