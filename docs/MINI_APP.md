@@ -2,6 +2,11 @@
 
 ## Bot home — 2026-10-24
 
+The project bot username is `@Ma9zabot` (set `MINIAPP_BOT_USERNAME=Ma9zabot`
+in the deployment environment). The bot token stays only in the private `.env`
+or secret store; never put it in the repository or chat.
+
+
 When `MINIAPP_URL` and `MINIAPP_INTAKE_ENABLED` are configured, the bot home shows
 Services, My orders, Support and Help. `/start`, `/menu` and Services offer an
 inline Web App launch with signed Telegram user data. The persistent reply
