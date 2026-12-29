@@ -17,32 +17,39 @@ from app.workflows import (
 
 def test_all_customer_services_grouped_once():
     slugs = [slug for slug in customer_slugs() if slug != "echo"]
-    assert len(slugs) == 18
+    assert len(slugs) == 19
     validate_workflows(registry.types)
     covered = [c.service_slug for wf in WORKFLOWS for c in wf.choices]
-    assert len(set(covered)) == 18
+    assert len(set(covered)) == 19
     assert sorted(set(covered)) == slugs
-    assert len(covered) == 20
+    assert len(covered) == 22
     assert not set(covered) & {
         "echo",
         "local_ocr",
-        "business_documents",
         "hosted_profile",
     }
 
 
 def test_workflow_definition_shape_and_lookup():
-    assert len(WORKFLOWS) == 7
+    assert len(WORKFLOWS) == 8
     assert [wf.menu_order for wf in WORKFLOWS] == sorted(wf.menu_order for wf in WORKFLOWS)
     assert all(wf.choices for wf in WORKFLOWS)
     assert choice_for("professional_document", "word").service_slug == "text_to_office"
     assert choice_for("professional_document", "missing") is None
     assert choice_for("missing", "word") is None
-    assert [c.key for c in WORKFLOWS[1].choices] == [
+    cv_workflow = next(wf for wf in WORKFLOWS if wf.slug == "cv")
+    assert [c.key for c in cv_workflow.choices] == [
         "cv_pdf",
         "cv_text",
         "cv_new",
     ]
+    business = next(wf for wf in WORKFLOWS if wf.slug == "business_documents")
+    assert [c.key for c in business.choices] == ["quotation", "proposal"]
+    assert [c.defaults() for c in business.choices] == [
+        {"kind": "quotation"},
+        {"kind": "proposal"},
+    ]
+    assert registry.types["business_documents"].admin_only is False
     assert choice_for("cv", "cv_pdf").defaults() == {"mode": "edit_pdf"}
     assert choice_for("cv", "cv_text").defaults() == {"mode": "edit_text"}
     assert choice_for("cv", "cv_new").defaults() == {"mode": "create"}

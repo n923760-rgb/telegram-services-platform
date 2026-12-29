@@ -1,7 +1,7 @@
 # Customer service workflows
 
 `app/workflows` is a presentation-only layer over registered service plugins. It
-groups the 18 customer-visible plugins into two main sections — Digital services (7 categories) and a currently empty Digital products section ready for future product categories and can apply a
+groups the 19 customer-visible plugins into two main sections — Digital services (8 categories) and a currently empty Digital products section ready for future product categories and can apply a
 server-owned leading preset to a choice. It never creates orders, reserves
 funds, changes prices, changes service slugs or bypasses `InputSchema`
 validation.
@@ -11,6 +11,7 @@ validation.
 | Outcome slug | Customer label | Choices / services | Preset |
 |---|---|---|---|
 | `professional_document` | Professional document | `word` → `text_to_office`; `pdf` → `text_to_pdf`; `pptx` → `text_to_pptx`; `word_pdf` → `text_to_word_pdf` | `word`: `target=word`; `word_pdf`: `output_format=both` |
+| `business_documents` | Quotes & proposals | `quotation` → `business_documents`; `proposal` → `business_documents` | `kind=quotation` / `proposal` |
 | `cv` | CV | `cv_pdf` → `cv_formatting`; `cv_text` → `cv_formatting`; `cv_new` → `cv_formatting` | `mode=edit_pdf` / `edit_text` / `create` |
 | `meeting_minutes` | Meeting minutes | `minutes` → `meeting_minutes` | — |
 | `data_to_excel` | Data to Excel | `csv` → `csv_review`; `pdf_tables` → `pdf_tables_excel` | — |
@@ -19,8 +20,8 @@ validation.
 | `business_card` | Business card & QR | `card` → `interactive_card`; `qr` → `qr_codes` | — |
 | `products` section | Digital products (empty) | No product categories yet; add `Workflow(..., section="products")` entries when products are ready. | — |
 
-Internal/admin/replaced plugins (`echo`, `local_ocr`, `hosted_profile`,
-`business_documents`) are excluded. Registry discovery calls
+Internal/admin/replaced plugins (`echo`, `local_ocr`, `hosted_profile`) are
+not customer-visible. Registry discovery calls
 `validate_workflows` so a new customer-visible plugin must be assigned to an
 outcome.
 

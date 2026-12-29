@@ -468,6 +468,7 @@
   }
   const workflowStyles = {
     professional_document: ["files", "files"],
+    business_documents: ["files", "work"],
     cv: ["cv", "work"],
     meeting_minutes: ["minutes", "work"],
     data_to_excel: ["data", "files"],
@@ -483,6 +484,8 @@
     pdf: ["files", "files"],
     pptx: ["services", "other"],
     word_pdf: ["files", "files"],
+    quotation: ["data", "files"],
+    proposal: ["writing", "work"],
     cv_pdf: ["files", "files"],
     cv_text: ["writing", "writing"],
     cv_new: ["cv", "work"],

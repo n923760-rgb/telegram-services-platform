@@ -88,12 +88,18 @@ async def test_renderer_failure_releases_and_delivers_nothing(tmp_path, monkeypa
     assert not delivery.files
 
 
-async def test_nonadmin_and_invalid_request_cannot_reserve(tmp_path, monkeypatch):
+async def test_invalid_request_cannot_reserve_for_any_customer(tmp_path, monkeypatch):
     _, price = await prepare(tmp_path, monkeypatch)
     await fund(2)
-    for user, values in ((2, inputs()), (1, inputs(entries="Item | -1 | 1.00"))):
+    for user in (1, 2):
         with pytest.raises(ServiceError):
-            await submit(user, "business_documents", values, price, "business-reject")
+            await submit(
+                user,
+                "business_documents",
+                inputs(entries="Item | -1 | 1.00"),
+                price,
+                "business-reject",
+            )
     async with sessions() as db:
         assert await db.scalar(select(func.count(Order.id))) == 0
         for user in (1, 2):

@@ -1,4 +1,4 @@
-"""Pure administrative business document pilot contract tests."""
+"""Business document contract tests."""
 
 import pytest
 
@@ -31,11 +31,11 @@ def inputs(kind="quotation", **updates):
     }
 
 
-def test_pilot_is_registered_but_excluded_from_public_portfolio():
+def test_service_is_registered_in_public_portfolio():
     plugin = registry.types["business_documents"]
     assert plugin is BusinessDocuments
-    assert plugin.admin_only and not plugin.enabled_by_default
-    assert not registry.can_request(plugin.slug)
+    assert not plugin.admin_only and not plugin.enabled_by_default
+    assert registry.can_request(plugin.slug)
     assert registry.can_request(plugin.slug, admin=True)
     assert not plugin.requires_ai
     assert plugin.worker_requirements == ("office_export",)

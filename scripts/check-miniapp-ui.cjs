@@ -996,7 +996,7 @@ async function main() {
     });
     await workflowPage.goto("https://miniapp.test/miniapp");
     await workflowPage.locator("#notice").waitFor({ state: "hidden" });
-    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 8);
     assert.equal(await workflowPage.locator("[data-group]").count(), 0);
     assert.equal(
       await workflowPage.locator(".section-title").first().textContent(),
@@ -1011,7 +1011,7 @@ async function main() {
     assert.equal(await workflowPage.locator("[data-workflow]").count(), 0);
     assert.equal(await workflowPage.locator("#service-search").count(), 0);
     await workflowPage.locator("#section-services").click();
-    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 8);
     assert.equal(await workflowPage.locator("#heading").textContent(), "ماذا تريد أن تنجز؟");
     await workflowPage.locator('[data-workflow="cv"]').click();
     assert.equal(await workflowPage.locator("[data-service]").count(), 3);
@@ -1047,7 +1047,19 @@ async function main() {
     await workflowPage
       .getByRole("button", { name: "العودة إلى النتائج", exact: true })
       .click();
-    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 8);
+    await workflowPage.locator('[data-workflow="business_documents"]').click();
+    assert.equal(await workflowPage.locator("[data-service]").count(), 2);
+    assert.deepEqual(
+      await workflowPage.locator("[data-choice]").evaluateAll((nodes) =>
+        nodes.map((node) => node.dataset.choice),
+      ),
+      ["quotation", "proposal"],
+    );
+    await workflowPage
+      .getByRole("button", { name: "العودة إلى النتائج", exact: true })
+      .click();
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 8);
     await workflowPage.locator('[data-workflow="professional_document"]').click();
     assert.equal(await workflowPage.locator("[data-service]").count(), 4);
     assert.equal(
@@ -1059,7 +1071,7 @@ async function main() {
       "Word (.docx)",
     );
     await workflowPage.getByRole("button", { name: "العودة إلى النتائج", exact: true }).click();
-    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 8);
     await workflowPage.locator('[data-workflow="text_studio"]').click();
     assert.equal(await workflowPage.locator("[data-service]").count(), 3);
     await workflowPage.locator('[data-service="text_editing"]').click();
@@ -1080,11 +1092,11 @@ async function main() {
     await workflowPage
       .getByRole("button", { name: "جميع الخدمات", exact: true })
       .click();
-    assert.equal(await workflowPage.locator("[data-service]").count(), 18);
+    assert.equal(await workflowPage.locator("[data-service]").count(), 19);
     await workflowPage
       .getByRole("button", { name: "العودة إلى النتائج", exact: true })
       .click();
-    assert.equal(await workflowPage.locator("[data-workflow]").count(), 7);
+    assert.equal(await workflowPage.locator("[data-workflow]").count(), 8);
     await workflowPage.locator('[data-workflow="professional_document"]').click();
     await workflowPage.locator('[data-service="text_to_office"]').click();
     await workflowPage.locator("#service-start").click();
@@ -1106,7 +1118,7 @@ async function main() {
     assert.deepEqual(workflowErrors, []);
     await workflowContext.close();
     console.log(
-      "PASS: workflow outcome grid (7 service categories / 18 services, empty products section), direct and multi-choice navigation, back paths, English switch and mobile width. Synthetic Telegram/API only.",
+      "PASS: workflow outcome grid (8 service categories / 19 services, empty products section), direct and multi-choice navigation, back paths, English switch and mobile width. Synthetic Telegram/API only.",
     );
   } finally {
     await browser.close();

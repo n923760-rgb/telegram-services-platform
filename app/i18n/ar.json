@@ -724,8 +724,8 @@
   "hosted_profile_qr_embedded": "مدمج داخل التصميم + ملفات منفصلة",
   "hosted_profile_qr_separate": "ملفات منفصلة فقط",
   "hosted_profile_pilot_preview": "مسودة اختبار إداري غير منشورة. تشمل ملفات المعاينة ورمز الصفحة كاملة. يلزم نقلها إلى «صفحاتي» ثم معاينة مستقلة وموافقة نشر قبل إتاحتها للزوار. النقل التلقائي غير مفعّل حاليًا.",
-  "business_docs_name": "مستندات الأعمال — اختبار إداري",
-  "business_docs_description": "إنشاء عرض سعر أو مقترح تجاري بصيغتي Word وPDF من بياناتك، دون احتساب ضرائب أو رسوم إضافية. للتأهيل الإداري فقط.",
+  "business_docs_name": "عروض الأسعار والمقترحات",
+  "business_docs_description": "أنشئ عرض سعر أو مقترحاً تجارياً احترافياً بصيغتي Word وPDF من بياناتك، دون احتساب ضرائب أو رسوم إضافية.",
   "business_docs_kind": "اختر نوع المستند.",
   "business_docs_quote": "عرض سعر",
   "business_docs_proposal": "مقترح تجاري",
@@ -779,5 +779,9 @@
   "workflow_bundles_name": "حزم ملفات",
   "workflow_bundles_description": "ملفات Word قابلة للتعديل مع نسخة PDF جاهزة.",
   "workflow_services_name": "الخدمات الرقمية",
-  "admin_sections_products_empty": "المنتجات الرقمية: لا توجد منتجات بعد."
+  "admin_sections_products_empty": "المنتجات الرقمية: لا توجد منتجات بعد.",
+  "workflow_business_docs_name": "عروض ومقترحات",
+  "workflow_business_docs_description": "جهّز عرض سعر بالبنود والأسعار، أو مقترح مشروع بالمخرجات والجدول الزمني والشروط.",
+  "workflow_choice_quote_description": "عرض سعر منظم بجدول البنود والكميات والأسعار.",
+  "workflow_choice_proposal_description": "مقترح مشروع واضح يشمل الهدف والمخرجات والجدول والشروط."
 }

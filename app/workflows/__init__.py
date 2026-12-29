@@ -57,6 +57,28 @@ WORKFLOWS = (
         ),
     ),
     Workflow(
+        slug="business_documents",
+        name_key="workflow_business_docs_name",
+        description_key="workflow_business_docs_description",
+        menu_order=15,
+        choices=(
+            WorkflowChoice(
+                "quotation",
+                "business_documents",
+                "business_docs_quote",
+                preset=(("kind", "quotation"),),
+                description_key="workflow_choice_quote_description",
+            ),
+            WorkflowChoice(
+                "proposal",
+                "business_documents",
+                "business_docs_proposal",
+                preset=(("kind", "proposal"),),
+                description_key="workflow_choice_proposal_description",
+            ),
+        ),
+    ),
+    Workflow(
         slug="cv",
         name_key="cv_name",
         description_key="workflow_cv_description",

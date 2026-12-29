@@ -552,6 +552,41 @@ def cases(assets):
             for lang in ("ar", "en")
         ],
     ]
+    result.extend(
+        [
+            Case(
+                "business_quote",
+                "business_documents",
+                {
+                    "kind": "quotation",
+                    "language": "en",
+                    "reference": "00017",
+                    "supplier": "Supplier",
+                    "customer": "Customer",
+                    "issued_on": "2026-12-03",
+                    "entries": "Document preparation | 3 | 125.50\nReview | 7 | 0.10",
+                },
+                ("00017",),
+            ),
+            Case(
+                "business_proposal",
+                "business_documents",
+                {
+                    "kind": "proposal",
+                    "language": "en",
+                    "reference": "00017",
+                    "supplier": "Supplier",
+                    "customer": "Customer",
+                    "issued_on": "2026-12-03",
+                    "subject": "Project 00017",
+                    "objective": "Improve document processing",
+                    "deliverables": "Editable report\nSource records",
+                    "exclusions": "No ongoing operation",
+                },
+                ("00017",),
+            ),
+        ]
+    )
     card_url = "https://example.invalid/"
     result.append(
         Case(
@@ -627,6 +662,8 @@ def cases(assets):
     # acceptance metadata, not production service dispatch or payment policy.
     deliverables = {
         "business_card": ("business-card.pdf",),
+        "business_quote": ("quotation.docx", "quotation.pdf"),
+        "business_proposal": ("proposal.docx", "proposal.pdf"),
         "business_card_smart_ar": ("business-card.pdf",),
         "business_card_smart_en": ("business-card.pdf",),
         "qr_sheet": ("qr-codes.pdf",),

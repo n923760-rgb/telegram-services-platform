@@ -1,3 +1,9 @@
+## Business quotes and proposals go public — 2026-12-27
+
+- CHANGE: Exposed the existing native `business_documents` plugin to customers (quotation + proposal, Word/PDF, no AI, fixed 3 SAR, still disabled by default until an admin enables it). Added a new leading-preset workflow group "Quotes & proposals" with `quotation` (`kind=quotation`) and `proposal` (`kind=proposal`) choices, localized AR/EN labels/descriptions and Mini App choice icons/tones. Updated acceptance fixture coverage to 37 cases / 19 services and workflow CLI docs.
+- VALIDATION: Targeted workflow/portfolio/business-document/acceptance/catalog/AI-policy suites passed (including the full native acceptance flow with the new deterministic quotation and proposal cases), plus Mini App entry/service-detail/admin-price/activation tests; Chromium full suite PASS with 8 outcomes / 19 services / 22 choices, AR/EN, 320/390/768, back paths and presets. Project integrity, Ruff and JS checks passed.
+- LIMIT: Service remains disabled in existing DBs until an explicit admin activation (`/enable business_documents`) after deploy; new DB sync keeps default-disabled policy. Live production acceptance, activation and browser/Telegram mobile verification still required.
+
 ## Telegram bot verification + preflight — 2026-12-27
 
 - VERIFIED: Ran bot-focused local suites against disposable PostgreSQL 17 with fake Telegram transport/MemoryStorage: 167 dispatcher/navigation/catalog/miniapp-entry/handoff/bot-information tests + 34 admin-price/service-label/business-documents tests + 63 Stars tests + 12 Telegram-environment/webhook tests = **276 passed**. Project integrity/Ruff passed. Live Telegram network/real token was not used.

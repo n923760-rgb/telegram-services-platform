@@ -14,7 +14,7 @@ class BusinessDocuments(BaseService):
     version = "1"
     category = "professional"
     menu_order = 45
-    admin_only = True
+    admin_only = False
     enabled_by_default = False
     requires_ai = False
     price_sar = Decimal("3.00")
