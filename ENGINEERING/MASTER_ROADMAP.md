@@ -1,3 +1,10 @@
+## Full branch review and guard hardening — 2026-12-30
+
+- REVIEW: Audited the full 50-file branch diff, provider/config changes, workflow validation and presets, Mini App stitching/API/drafts, acceptance fixtures, bot/admin additions and new CLIs. No secret or token output paths found; CSP and auth unchanged.
+- FIX: `ai_smoke` now wraps conservative budget-bound failures as `provider_budget_check_failed` and reports unreadable `--image` files without a traceback. `bot_preflight` now warns on `miniapp_url_without_intake`. Synced `.env.example` comment and removed a stray blank line in `docs/MINI_APP.md`.
+- VALIDATION: 188 AI/provider/config/CLI policy tests passed; 241 workflow/portfolio/business-document/acceptance tests passed; 24 bot/workflow/catalog tests passed; 95 Mini App entry/details/admin/activation tests passed; 10 smoke/preflight tests passed; Chromium full suite PASS (8 outcomes / 19 services / 22 choices, AR/EN, 320/390/768); project integrity and Ruff passed. Bandit: no Medium/High findings in reviewed runtime files (Low B101 asserts only in the colocated test helper). Redis-backed draft flow tests remain NOT_RUN locally because Redis is absent.
+- FOLLOW-UP: `styles.css` retains layered historical palette blocks overridden by the final business palette; browser contracts pass, but a dedicated CSS consolidation should be reviewed visually before deployment. Server/Telegram live acceptance remains pending.
+
 ## Business quotes and proposals go public — 2026-12-27
 
 - CHANGE: Exposed the existing native `business_documents` plugin to customers (quotation + proposal, Word/PDF, no AI, fixed 3 SAR, still disabled by default until an admin enables it). Added a new leading-preset workflow group "Quotes & proposals" with `quotation` (`kind=quotation`) and `proposal` (`kind=proposal`) choices, localized AR/EN labels/descriptions and Mini App choice icons/tones. Updated acceptance fixture coverage to 37 cases / 19 services and workflow CLI docs.

@@ -33,6 +33,8 @@ def test_token_admin_and_miniapp_coherence_errors():
     assert "admin_ids_missing" in inspect(make(admin_ids=[]))["errors"]
     result = inspect(make(miniapp_intake_enabled=True, miniapp_url=""))
     assert "miniapp_url_required" in result["errors"]
+    result = inspect(make(miniapp_url="https://mini.example/miniapp", miniapp_intake_enabled=False))
+    assert "miniapp_url_without_intake" in result["warnings"]
     result = inspect(
         make(
             miniapp_intake_enabled=False,

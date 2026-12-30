@@ -81,6 +81,23 @@ async def test_smoke_refuses_when_upper_bound_exceeds_job_budget():
         await ai_smoke.run_smoke(cfg(), FakeProvider(bound=Decimal("2.01")))
 
 
+async def test_smoke_wraps_budget_check_failure_without_calling_provider():
+    class BrokenBound(FakeProvider):
+        def upper_bound(self, schema, text, prompt, images):
+            raise RuntimeError("bad pricing")
+
+    provider = BrokenBound()
+    with pytest.raises(ai_smoke.SmokeError, match="provider_budget_check_failed"):
+        await ai_smoke.run_smoke(cfg(), provider)
+    assert provider.calls == []
+
+
+def test_cli_reports_unreadable_image_without_traceback(monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(ai_smoke, "config", lambda: cfg())
+    assert ai_smoke.main(["--confirm-live", "--image", str(tmp_path / "missing.png")]) == 2
+    assert "Cannot read image file" in capsys.readouterr().out
+
+
 def test_cli_requires_explicit_confirmation_before_any_provider_call(monkeypatch, capsys):
     def forbidden(*args, **kwargs):
         raise AssertionError("must not read provider config before confirmation")

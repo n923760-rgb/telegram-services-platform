@@ -25,6 +25,8 @@ def inspect(cfg=None):
         warnings.append("production_on_telegram_test_environment")
     if cfg.miniapp_intake_enabled and not cfg.miniapp_url:
         errors.append("miniapp_url_required")
+    if cfg.miniapp_url and not cfg.miniapp_intake_enabled:
+        warnings.append("miniapp_url_without_intake")
     if cfg.miniapp_confirm_enabled and not cfg.miniapp_intake_enabled:
         warnings.append("miniapp_confirm_without_intake")
     if cfg.miniapp_url and not cfg.miniapp_bot_username:

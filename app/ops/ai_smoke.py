@@ -40,7 +40,10 @@ async def run_smoke(cfg, provider, image_bytes=None, timeout=90):
         "additionalProperties": False,
     }
     images = [image_bytes] if image_bytes else []
-    bound = provider.upper_bound(schema, TEXT, PROMPT, images)
+    try:
+        bound = provider.upper_bound(schema, TEXT, PROMPT, images)
+    except Exception as error:
+        raise SmokeError("provider_budget_check_failed") from error
     if bound > cfg.max_job_cost_sar:
         raise SmokeError("budget_bound_exceeded")
     started = time.monotonic()
@@ -105,7 +108,11 @@ def main(argv=None):
         from pathlib import Path
 
         path = Path(args.image)
-        image_bytes = path.read_bytes()
+        try:
+            image_bytes = path.read_bytes()
+        except OSError:
+            print("Cannot read image file")
+            return 2
         if len(image_bytes) > cfg.max_file_bytes:
             print("Image exceeds MAX_FILE_BYTES")
             return 2

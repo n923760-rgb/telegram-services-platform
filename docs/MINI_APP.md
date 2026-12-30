@@ -2,7 +2,6 @@
 
 ## Bot home — 2026-10-24
 
-
 When `MINIAPP_URL` and `MINIAPP_INTAKE_ENABLED` are configured, the bot home shows
 Services, My orders, Support and Help. `/start`, `/menu` and Services offer an
 inline Web App launch with signed Telegram user data. The persistent reply
