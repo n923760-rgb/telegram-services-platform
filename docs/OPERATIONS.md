@@ -386,7 +386,7 @@ provider (it costs one tiny text call, plus one image call if supplied):
 
 ```bash
 uv run python -m app.ops.ai_smoke --confirm-live
-uv run python -m app.ops.ai_smoke --confirm-live --image /path/to/sample.png --json
+uv run python -m app.ops.ai_smoke -c -i /path/to/sample.png -j
 ```
 
 The command refuses to read provider configuration without `--confirm-live`, lists

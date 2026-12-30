@@ -1,3 +1,9 @@
+## Short aliases for AI smoke CLI — 2026-12-30
+
+- CHANGE: Added `-c/--confirm-live`, `-i/--image`, `-j/--json` aliases to `app.ops.ai_smoke` so mobile keyboards that replace ASCII `--` with an em dash still work; documented image example with short flags and added a CLI test.
+- VALIDATION: `test_ai_smoke_unit.py` + Ruff + project integrity passed.
+- LIMIT: No live provider call was made; AI configuration/key/rates remain operator inputs.
+
 ## Add non-tax invoice to business document workflow — 2026-12-30
 
 - CHANGE: Extended `business_documents` v2 with `kind=invoice`: optional `due_on` (cannot precede issue date), exact integer-halala totals, Word/PDF pair and explicit "non-tax invoice / no taxes or fees calculated" disclaimer; no tax-rate field. Added the `invoice` workflow choice with preset `kind=invoice`, AR/EN labels/descriptions, Mini App icon style and acceptance case `business_invoice` (38 cases total). Reordered required items before optional validity/due date fields.

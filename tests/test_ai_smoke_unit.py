@@ -98,6 +98,12 @@ def test_cli_reports_unreadable_image_without_traceback(monkeypatch, capsys, tmp
     assert "Cannot read image file" in capsys.readouterr().out
 
 
+def test_cli_accepts_short_flags_for_mobile_keyboards(monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(ai_smoke, "config", lambda: cfg())
+    assert ai_smoke.main(["-c", "-i", str(tmp_path / "missing.png"), "-j"]) == 2
+    assert "Cannot read image file" in capsys.readouterr().out
+
+
 def test_cli_requires_explicit_confirmation_before_any_provider_call(monkeypatch, capsys):
     def forbidden(*args, **kwargs):
         raise AssertionError("must not read provider config before confirmation")

@@ -89,9 +89,9 @@ async def run_smoke(cfg, provider, image_bytes=None, timeout=90):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--confirm-live", action="store_true")
-    parser.add_argument("--image", help="Optional local image to test vision input")
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument("-c", "--confirm-live", action="store_true")
+    parser.add_argument("-i", "--image", help="Optional local image to test vision input")
+    parser.add_argument("-j", "--json", action="store_true")
     args = parser.parse_args(argv)
     if not args.confirm_live:
         print(
