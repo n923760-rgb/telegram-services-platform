@@ -59,7 +59,14 @@ async def run_smoke(cfg, provider, image_bytes=None, timeout=90):
     except SmokeError:
         raise
     except Exception as error:
-        raise SmokeError("provider_call_failed") from error
+        status = getattr(error, "status_code", None)
+        reason = getattr(error, "reason", None)
+        detail = "provider_call_failed"
+        if status:
+            detail += f" status={status}"
+        if reason:
+            detail += f" reason={reason}"
+        raise SmokeError(detail) from error
     elapsed = (time.monotonic() - started) * 1000
     try:
         payload = json.loads(response.content)

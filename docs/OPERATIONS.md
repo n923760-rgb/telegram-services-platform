@@ -403,8 +403,9 @@ For OpenCode Go, configure `AI_PROVIDER=opencode_go`,
 `AI_API_KEY` from the operator secret store (never commit it). Keep
 `AI_INPUT_USD_PER_MILLION` and `AI_OUTPUT_USD_PER_MILLION` equal to current operator-verified
 rates before setting `AI_ENABLED=true`; defaults remain zero/false. The adapter uses the
-chat-completions endpoint `/chat/completions` and the `max_tokens` limit field; it does not
-send DeepSeek-specific `thinking` fields through OpenCode Go. Start with service enablement
+chat-completions endpoint `/chat/completions`, the `max_tokens` limit field, an
+identifying `User-Agent`, and the required `x-opencode-session` header per request; it
+does not send DeepSeek-specific `thinking` fields through OpenCode Go. Start with service enablement
 and a single smoke order after provider pause/reconciliation checks. Other OpenAI-compatible
 endpoints remain available with `AI_PROVIDER=openai_compatible`.
 Thinking/model settings are unchanged; reported completion usage is never clamped.

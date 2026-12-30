@@ -1,3 +1,9 @@
+## OpenCode Go request headers + safe HTTP error reason — 2026-12-30
+
+- FIX: OpenCode Go requests now send `x-opencode-session` (per-request UUID) and an identifying `User-Agent`, addressing the relay's HTTP 400 MissingSessionID requirement. Provider HTTP failures retain only a short, pattern-validated error code/type/param (never messages/content) for smoke diagnostics; `ai_smoke` reports `provider_call_failed status=... reason=...`.
+- VALIDATION: 50 AI smoke/provider/OpenCode tests passed (including session header and safe error-code tests); Ruff/project integrity passed.
+- LIMIT: No live key/request was available in the agent environment; user must rerun `ai_smoke -c`. Visual/image support still depends on the provider/model (DeepSeek V4.1 Flash catalog lists text input).
+
 ## Short aliases for AI smoke CLI — 2026-12-30
 
 - CHANGE: Added `-c/--confirm-live`, `-i/--image`, `-j/--json` aliases to `app.ops.ai_smoke` so mobile keyboards that replace ASCII `--` with an em dash still work; documented image example with short flags and added a CLI test.

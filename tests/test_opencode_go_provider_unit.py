@@ -2,6 +2,8 @@
 
 from decimal import Decimal
 
+import httpx
+
 from app.core.settings import Config
 from app.providers.ai.openai_compatible import OpenAICompatible
 
@@ -71,3 +73,27 @@ def test_env_example_documents_opencode_go_and_openai_compatible():
     assert "AI_BASE_URL=https://opencode.ai/zen/go/v1" in env
     assert "AI_MODEL=deepseek-v4.1-flash" in env
     assert "openai_compatible" in env
+
+
+async def test_opencode_go_sends_session_and_user_agent_headers(monkeypatch):
+    cfg = make_config()
+    monkeypatch.setattr("app.providers.ai.openai_compatible.config", lambda: cfg)
+    seen = []
+
+    def transport(request):
+        seen.append(request)
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "{}"}}],
+                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+        await OpenAICompatible(client).extract_from_text({}, "text", "prompt")
+    assert len(seen) == 1
+    assert seen[0].headers["x-opencode-session"]
+    assert seen[0].headers["x-opencode-session"].count("-") == 4
+    assert seen[0].headers["user-agent"] == "telegram-services-platform/1.0"
+    assert seen[0].headers["authorization"].startswith("Bearer ")
