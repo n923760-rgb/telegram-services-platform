@@ -11,7 +11,7 @@ from app.services.registry import registry
 def inputs(kind="quotation", **updates):
     details = (
         {"entries": "Document preparation | 3 | 125.50\nReview | 7 | 0.10"}
-        if kind == "quotation"
+        if kind in {"quotation", "invoice"}
         else {
             "subject": "Project 00017",
             "objective": "Improve document processing",
@@ -27,6 +27,7 @@ def inputs(kind="quotation", **updates):
         "customer": "Customer",
         "issued_on": "2026-12-03",
         **details,
+        **({"due_on": "2026-12-17"} if kind == "invoice" else {}),
         **updates,
     }
 

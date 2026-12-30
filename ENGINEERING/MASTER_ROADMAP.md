@@ -1,3 +1,9 @@
+## Add non-tax invoice to business document workflow — 2026-12-30
+
+- CHANGE: Extended `business_documents` v2 with `kind=invoice`: optional `due_on` (cannot precede issue date), exact integer-halala totals, Word/PDF pair and explicit "non-tax invoice / no taxes or fees calculated" disclaimer; no tax-rate field. Added the `invoice` workflow choice with preset `kind=invoice`, AR/EN labels/descriptions, Mini App icon style and acceptance case `business_invoice` (38 cases total). Reordered required items before optional validity/due date fields.
+- VALIDATION: 228 workflow/business-document/AI-policy/acceptance tests passed including native full acceptance flow; Chromium full suite PASS (8 outcomes / 19 services / 23 choices, AR/EN, 320/390/768); project integrity, Ruff and JS checks passed.
+- LIMIT: Service remains disabled by default until admin enables `business_documents`; invoice is explicitly non-tax and must not be presented as a VAT tax invoice. Live Telegram/provider acceptance not performed.
+
 ## Full branch review and guard hardening — 2026-12-30
 
 - REVIEW: Audited the full 50-file branch diff, provider/config changes, workflow validation and presets, Mini App stitching/API/drafts, acceptance fixtures, bot/admin additions and new CLIs. No secret or token output paths found; CSP and auth unchanged.

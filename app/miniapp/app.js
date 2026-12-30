@@ -486,6 +486,7 @@
     word_pdf: ["files", "files"],
     quotation: ["data", "files"],
     proposal: ["writing", "work"],
+    invoice: ["data", "work"],
     cv_pdf: ["files", "files"],
     cv_text: ["writing", "writing"],
     cv_new: ["cv", "work"],

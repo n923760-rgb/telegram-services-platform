@@ -43,7 +43,7 @@ async def prepare(tmp_path, monkeypatch):
     return Delivery(LocalStorage(tmp_path)), price
 
 
-@pytest.mark.parametrize("kind", ["quotation", "proposal"])
+@pytest.mark.parametrize("kind", ["quotation", "proposal", "invoice"])
 async def test_actual_native_pair_delivery_and_single_capture(tmp_path, monkeypatch, kind):
     delivery, price = await prepare(tmp_path, monkeypatch)
     oid = await submit(1, "business_documents", inputs(kind), price, "business-pilot")
@@ -55,7 +55,7 @@ async def test_actual_native_pair_delivery_and_single_capture(tmp_path, monkeypa
     assert len(delivery.results) == 1
     native = Document(BytesIO(files[f"{kind}.docx"]))
     assert "00017" in "\n".join(p.text for p in native.paragraphs)
-    if kind == "quotation":
+    if kind in {"quotation", "invoice"}:
         assert native.tables[0].cell(1, 3).text == "376.50"
         assert "377.20" in "\n".join(p.text for p in native.paragraphs)
     else:

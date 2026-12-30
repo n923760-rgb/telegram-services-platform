@@ -9,7 +9,7 @@ def test_snapshot_covers_customer_portfolio_without_internal_plugins():
     data = snapshot()
     assert data["workflow_count"] == 8
     assert data["service_count"] == 19
-    assert data["choices_count"] == 22
+    assert data["choices_count"] == 23
     slugs = {
         choice["service"]["slug"] for group in data["workflows"] for choice in group["choices"]
     }
@@ -24,6 +24,6 @@ def test_json_and_human_output(capsys):
     assert data["workflow_count"] == 8
     assert main(["--lang", "en"]) == 0
     text = capsys.readouterr().out
-    assert "8 outcomes / 19 services / 22 choices" in text
+    assert "8 outcomes / 19 services / 23 choices" in text
     assert "- cv: " in text
     assert "cv_text: Edit CV (text) -> cv_formatting" in text

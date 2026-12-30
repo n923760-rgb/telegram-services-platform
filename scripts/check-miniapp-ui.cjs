@@ -1049,12 +1049,12 @@ async function main() {
       .click();
     assert.equal(await workflowPage.locator("[data-workflow]").count(), 8);
     await workflowPage.locator('[data-workflow="business_documents"]').click();
-    assert.equal(await workflowPage.locator("[data-service]").count(), 2);
+    assert.equal(await workflowPage.locator("[data-service]").count(), 3);
     assert.deepEqual(
       await workflowPage.locator("[data-choice]").evaluateAll((nodes) =>
         nodes.map((node) => node.dataset.choice),
       ),
-      ["quotation", "proposal"],
+      ["quotation", "proposal", "invoice"],
     );
     await workflowPage
       .getByRole("button", { name: "العودة إلى النتائج", exact: true })

@@ -569,6 +569,21 @@ def cases(assets):
                 ("00017",),
             ),
             Case(
+                "business_invoice",
+                "business_documents",
+                {
+                    "kind": "invoice",
+                    "language": "en",
+                    "reference": "00017",
+                    "supplier": "Supplier",
+                    "customer": "Customer",
+                    "issued_on": "2026-12-03",
+                    "due_on": "2026-12-17",
+                    "entries": "Document preparation | 3 | 125.50\nReview | 7 | 0.10",
+                },
+                ("00017",),
+            ),
+            Case(
                 "business_proposal",
                 "business_documents",
                 {
@@ -664,6 +679,7 @@ def cases(assets):
         "business_card": ("business-card.pdf",),
         "business_quote": ("quotation.docx", "quotation.pdf"),
         "business_proposal": ("proposal.docx", "proposal.pdf"),
+        "business_invoice": ("invoice.docx", "invoice.pdf"),
         "business_card_smart_ar": ("business-card.pdf",),
         "business_card_smart_en": ("business-card.pdf",),
         "qr_sheet": ("qr-codes.pdf",),

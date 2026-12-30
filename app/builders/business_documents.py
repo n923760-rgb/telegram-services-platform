@@ -62,6 +62,17 @@ class Quotation(BusinessDocument):
         return self
 
 
+class Invoice(BusinessDocument):
+    due_on: DateText | None = None
+    items: list[QuotationItem] = Field(min_length=1, max_length=30)
+
+    @model_validator(mode="after")
+    def due_date(self):
+        if self.due_on is not None and self.due_on < self.issued_on:
+            raise ValueError("due date cannot precede issue date")
+        return self
+
+
 class Proposal(BusinessDocument):
     subject: Line
     objective: Detail
@@ -160,6 +171,53 @@ def proposal_document(data: Proposal) -> WordDocument:
             sections.append(WordSection(heading=heading, bullets=values))
     return WordDocument(
         title="مقترح تجاري" if ar else "Business proposal",
+        design=WordDesign(theme="modern"),
+        sections=sections,
+    )
+
+
+def invoice_document(data: Invoice) -> WordDocument:
+    """Non-tax invoice summary using supplied items and integer halalas."""
+    data = Invoice.model_validate(data.model_dump())
+    ar = data.language == "ar"
+    details = _parties(data)
+    if data.due_on is not None:
+        label = "تاريخ الاستحقاق" if ar else "Due date"
+        details.paragraphs.append(f"{label}: {data.due_on}")
+    rows = [
+        [
+            item.description,
+            str(item.quantity),
+            item.unit_price_sar,
+            _money(item.amount_halalas()),
+        ]
+        for item in data.items
+    ]
+    columns = (
+        ["البند", "الكمية", "سعر الوحدة (SAR)", "المبلغ (SAR)"]
+        if ar
+        else ["Item", "Quantity", "Unit price (SAR)", "Amount (SAR)"]
+    )
+    total = _money(sum(item.amount_halalas() for item in data.items))
+    label = "المجموع (SAR)" if ar else "Total (SAR)"
+    disclaimer = (
+        "فاتورة غير ضريبية. لم تُحتسب أي ضرائب أو رسوم إضافية."
+        if ar
+        else "Non-tax invoice. No additional taxes or fees have been calculated."
+    )
+    sections = [
+        details,
+        WordSection(
+            heading="البنود" if ar else "Items",
+            tables=[WordTable(columns=columns, rows=rows)],
+        ),
+        WordSection(heading="المجموع" if ar else "Total", paragraphs=[f"{label}: {total}"]),
+    ]
+    if data.terms:
+        sections.append(WordSection(heading="الشروط" if ar else "Terms", bullets=data.terms))
+    sections.append(WordSection(paragraphs=[disclaimer]))
+    return WordDocument(
+        title="فاتورة غير ضريبية" if ar else "Non-tax invoice",
         design=WordDesign(theme="modern"),
         sections=sections,
     )

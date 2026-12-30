@@ -306,6 +306,7 @@ async def test_complete_native_portfolio_acceptance_in_ci(tmp_path, monkeypatch)
         "qr_sheet",
         "business_quote",
         "business_proposal",
+        "business_invoice",
     }
     assert await acceptance.execute(names, native_only=True) == 0
     report = json.loads((path / "report.json").read_text())

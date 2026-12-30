@@ -76,6 +76,13 @@ WORKFLOWS = (
                 preset=(("kind", "proposal"),),
                 description_key="workflow_choice_proposal_description",
             ),
+            WorkflowChoice(
+                "invoice",
+                "business_documents",
+                "business_docs_invoice",
+                preset=(("kind", "invoice"),),
+                description_key="workflow_choice_invoice_description",
+            ),
         ),
     ),
     Workflow(

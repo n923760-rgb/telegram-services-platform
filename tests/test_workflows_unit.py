@@ -22,7 +22,7 @@ def test_all_customer_services_grouped_once():
     covered = [c.service_slug for wf in WORKFLOWS for c in wf.choices]
     assert len(set(covered)) == 19
     assert sorted(set(covered)) == slugs
-    assert len(covered) == 22
+    assert len(covered) == 23
     assert not set(covered) & {
         "echo",
         "local_ocr",
@@ -44,10 +44,11 @@ def test_workflow_definition_shape_and_lookup():
         "cv_new",
     ]
     business = next(wf for wf in WORKFLOWS if wf.slug == "business_documents")
-    assert [c.key for c in business.choices] == ["quotation", "proposal"]
+    assert [c.key for c in business.choices] == ["quotation", "proposal", "invoice"]
     assert [c.defaults() for c in business.choices] == [
         {"kind": "quotation"},
         {"kind": "proposal"},
+        {"kind": "invoice"},
     ]
     assert registry.types["business_documents"].admin_only is False
     assert choice_for("cv", "cv_pdf").defaults() == {"mode": "edit_pdf"}
