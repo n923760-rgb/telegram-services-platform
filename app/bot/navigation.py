@@ -44,19 +44,14 @@ def create_router():
         await register(user_id)
         await leave_support(state)
         if miniapp_services_enabled():
+            # Telegram cannot replace a reply keyboard through editMessageReplyMarkup.
+            # Mini App mode sends one message with the authenticated inline launcher.
             welcome = tr(
                 "miniapp_stars_welcome" if config().stars_enabled else "miniapp_welcome", lang
             )
-            entry = await message.answer(
-                welcome, reply_markup=home_keyboard(lang, admin=user_id in config().admin_ids)
-            )
             items = await section_controls(state, lang)
             items = [item for item in items if item[1] != "menu:home"]
-            await message.bot.edit_message_reply_markup(
-                chat_id=entry.chat.id,
-                message_id=entry.message_id,
-                reply_markup=miniapp_launch(lang, items),
-            )
+            await message.answer(welcome, reply_markup=miniapp_launch(lang, items))
             return
         await message.answer(
             tr(
