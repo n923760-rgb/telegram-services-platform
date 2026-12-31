@@ -29,8 +29,11 @@ class Element {
 }
 function all(node) { return [node, ...node.children.flatMap(all)]; }
 const root = new Element("html");
+const body = new Element("body");
+root.appendChild(body);
 const document = {
   documentElement: root,
+  body,
   createElement: tag => new Element(tag),
   createElementNS: (_, tag) => new Element(tag),
   createTextNode: text => Object.assign(new Element("#text"), { textContent: text }),
