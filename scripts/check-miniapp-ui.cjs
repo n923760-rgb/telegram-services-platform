@@ -233,10 +233,14 @@ async function main() {
         [
           "/miniapp",
           "/miniapp/app.js",
+          "/miniapp/catalog-data.js",
           "/miniapp/intake.js",
           "/miniapp/result-review.js",
           "/miniapp/publications.js",
           "/miniapp/styles.css",
+          "/miniapp/styles-base.css",
+          "/miniapp/styles-screens.css",
+          "/miniapp/styles-modules.css",
         ].includes(pathname)
       ) {
         assert.equal(route.request().method(), "GET");
@@ -976,10 +980,14 @@ async function main() {
         [
           "/miniapp",
           "/miniapp/app.js",
+          "/miniapp/catalog-data.js",
           "/miniapp/intake.js",
           "/miniapp/result-review.js",
           "/miniapp/publications.js",
           "/miniapp/styles.css",
+          "/miniapp/styles-base.css",
+          "/miniapp/styles-screens.css",
+          "/miniapp/styles-modules.css",
         ].includes(url.pathname)
       ) {
         const file = url.pathname === "/miniapp" ? "index.html" : url.pathname.split("/").pop();

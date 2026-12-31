@@ -79,6 +79,32 @@ async def miniapp_styles():
     return FileResponse(ASSETS / "styles.css", media_type="text/css", headers=STATIC_HEADERS)
 
 
+@router.get("/miniapp/styles-base.css")
+async def miniapp_styles_base():
+    return FileResponse(ASSETS / "styles-base.css", media_type="text/css", headers=STATIC_HEADERS)
+
+
+@router.get("/miniapp/styles-screens.css")
+async def miniapp_styles_screens():
+    return FileResponse(
+        ASSETS / "styles-screens.css", media_type="text/css", headers=STATIC_HEADERS
+    )
+
+
+@router.get("/miniapp/styles-modules.css")
+async def miniapp_styles_modules():
+    return FileResponse(
+        ASSETS / "styles-modules.css", media_type="text/css", headers=STATIC_HEADERS
+    )
+
+
+@router.get("/miniapp/catalog-data.js")
+async def miniapp_catalog_data_script():
+    return FileResponse(
+        ASSETS / "catalog-data.js", media_type="application/javascript", headers=STATIC_HEADERS
+    )
+
+
 @router.get("/miniapp/intake.js")
 async def miniapp_intake_script():
     return FileResponse(

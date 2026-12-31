@@ -57,7 +57,17 @@ def test_missing_server_token_is_not_auth():
 
 
 @pytest.mark.parametrize(
-    "path", ["/miniapp", "/miniapp/app.js", "/miniapp/styles.css", "/miniapp/result-review.js"]
+    "path",
+    [
+        "/miniapp",
+        "/miniapp/app.js",
+        "/miniapp/catalog-data.js",
+        "/miniapp/styles.css",
+        "/miniapp/styles-base.css",
+        "/miniapp/styles-screens.css",
+        "/miniapp/styles-modules.css",
+        "/miniapp/result-review.js",
+    ],
 )
 async def test_ui_assets_are_available_without_silent_checkout(path):
     async with httpx.AsyncClient(

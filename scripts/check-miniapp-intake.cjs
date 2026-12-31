@@ -244,7 +244,11 @@ async function main() {
         [
           "index.html",
           "app.js",
+          "catalog-data.js",
           "styles.css",
+          "styles-base.css",
+          "styles-screens.css",
+          "styles-modules.css",
           "intake.js",
           "result-review.js",
         ].includes(asset),
