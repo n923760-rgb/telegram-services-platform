@@ -1,6 +1,8 @@
 import base64
 import json
 import logging
+import re
+import uuid
 from decimal import ROUND_UP, Decimal
 from typing import Literal
 from urllib.parse import urlsplit
@@ -24,10 +26,12 @@ class ProviderRequestFailure(ServiceError):
         *,
         transient: bool,
         status_code: int | None = None,
+        reason: str | None = None,
     ):
         super().__init__("provider_failed", transient=transient)
         self.category = category
         self.status_code = status_code
+        self.reason = reason
 
 
 class OpenAICompatible(AIProvider):
@@ -41,13 +45,15 @@ class OpenAICompatible(AIProvider):
         selected = self.cfg.ai_token_limit_parameter
         if selected != "auto":
             return selected
-        # DeepSeek documents max_tokens, not OpenAI's newer parameter. Match the
-        # exact official host; proxies/custom endpoints require an explicit choice.
-        return (
-            "max_tokens"
-            if urlsplit(self.cfg.ai_base_url).hostname == "api.deepseek.com"
-            else "max_completion_tokens"
-        )
+        # DeepSeek documents max_tokens. OpenCode Go exposes the same DeepSeek
+        # Flash/Pro models behind an OpenAI-compatible relay that accepts the
+        # legacy chat-completions limit field, so select it explicitly there too.
+        host = urlsplit(self.cfg.ai_base_url).hostname
+        if (
+            self.cfg.ai_provider == "opencode_go" and host == "opencode.ai"
+        ) or host == "api.deepseek.com":
+            return "max_tokens"
+        return "max_completion_tokens"
 
     def rates(self):
         cfg = self.cfg
@@ -118,6 +124,22 @@ class OpenAICompatible(AIProvider):
                 body.pop("temperature")  # Documented as ignored in thinking mode.
         return body
 
+    @staticmethod
+    def safe_error_label(response):
+        """Return only a short provider error code/type, never messages or content."""
+        try:
+            payload = response.json()
+        except ValueError:
+            return None
+        error = payload.get("error") if isinstance(payload, dict) else None
+        if not isinstance(error, dict):
+            return None
+        for key in ("code", "type", "param"):
+            value = error.get(key)
+            if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,80}", value):
+                return value
+        return None
+
     async def call(self, schema, text, prompt, images):
         self.rates()
         body = self.request_body(schema, text, prompt, images)
@@ -125,10 +147,17 @@ class OpenAICompatible(AIProvider):
         client = self.client or httpx.AsyncClient(
             timeout=httpx.Timeout(60, connect=10), follow_redirects=False
         )
+        headers = {"Authorization": "Bearer " + self.cfg.ai_api_key.get_secret_value()}
+        if (
+            self.cfg.ai_provider == "opencode_go"
+            or urlsplit(self.cfg.ai_base_url).hostname == "opencode.ai"
+        ):
+            headers["User-Agent"] = "telegram-services-platform/1.0"
+            headers["x-opencode-session"] = str(uuid.uuid4())
         try:
             response = await client.post(
                 self.cfg.ai_base_url.rstrip("/") + "/chat/completions",
-                headers={"Authorization": "Bearer " + self.cfg.ai_api_key.get_secret_value()},
+                headers=headers,
                 json=body,
             )
             if response.status_code != 200:
@@ -137,6 +166,7 @@ class OpenAICompatible(AIProvider):
                     "http_status",
                     transient=response.status_code == 429 or response.status_code >= 500,
                     status_code=response.status_code,
+                    reason=self.safe_error_label(response),
                 )
             data = response.json()
             if not isinstance(data, dict):

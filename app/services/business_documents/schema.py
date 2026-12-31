@@ -2,7 +2,7 @@
 
 import re
 
-from app.builders.business_documents import Proposal, Quotation
+from app.builders.business_documents import Invoice, Proposal, Quotation
 from app.services.base import ServiceError
 
 
@@ -21,7 +21,7 @@ def parse(inputs):
         data = {key: value for key, value in inputs.items() if value is not None}
         kind = data.pop("kind")
         data["terms"] = _lines(data.get("terms"))
-        if kind == "quotation":
+        if kind in {"quotation", "invoice"}:
             rows = []
             for line in _lines(data.pop("entries")):
                 fields = line.split("|")
@@ -37,7 +37,8 @@ def parse(inputs):
                         "unit_price_sar": price,
                     }
                 )
-            return Quotation.model_validate({**data, "items": rows})
+            model = Quotation if kind == "quotation" else Invoice
+            return model.model_validate({**data, "items": rows})
         if kind == "proposal":
             for key in ("deliverables", "exclusions", "schedule"):
                 data[key] = _lines(data.get(key))

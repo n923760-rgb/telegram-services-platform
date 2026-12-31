@@ -311,6 +311,20 @@ never reconcile it with an assumed zero, an estimated range or by subtracting a
 conservative calculated cost from an aggregate paid amount. Invoice adjustments
 and live recovery remain separately reviewed operational actions.
 
+## Bot preflight
+
+Before starting the polling bot on a host, run the read-only check:
+
+```bash
+uv run python -m app.ops.bot_preflight --json
+```
+
+It validates bot token presence/format, admin IDs, Telegram mode/API environment,
+Mini App flag coherence, AI enablement configuration and service/workflow registry
+without calling Telegram, the database or the AI provider. It never prints the
+token or any secret. A `READY` result means configuration is coherent, not that
+live Telegram acceptance has been performed.
+
 ## Private read-only order diagnostics
 
 Run `docker compose exec -T worker python -m app.ops.order_diagnostics C64ECF1E`
@@ -360,9 +374,40 @@ message/file, while ledger settlement and refunds remain idempotent. Never claim
 
 
 Provider cost is computed from returned usage and the configured model rates and exchange rate.
-`AI_TOKEN_LIMIT_PARAMETER=auto` uses `max_tokens` on exact `api.deepseek.com` and
-`max_completion_tokens` elsewhere. Custom gateways may explicitly choose either
-validated name. Requests and reservations use the same `AI_MAX_OUTPUT_TOKENS`.
+`AI_TOKEN_LIMIT_PARAMETER=auto` uses `max_tokens` on exact `api.deepseek.com` and the
+`opencode_go` preset at `opencode.ai`, and `max_completion_tokens` elsewhere. Custom gateways may
+explicitly choose either validated name. Requests and reservations use the same
+`AI_MAX_OUTPUT_TOKENS`.
+
+### Provider smoke qualification
+
+Before enabling customer AI services, run one bounded live check against the configured
+provider (it costs one tiny text call, plus one image call if supplied):
+
+```bash
+uv run python -m app.ops.ai_smoke --confirm-live
+uv run python -m app.ops.ai_smoke -c -i /path/to/sample.png -j
+```
+
+The command refuses to read provider configuration without `--confirm-live`, lists
+missing enablement/key/rate/HTTPS guard conditions, checks the conservative upper bound
+against `MAX_JOB_COST_SAR`, validates the returned JSON object and reports provider,
+model, host, latency, token counts, reported cost and upper bound. It never prints
+prompt content, credentials or raw response text. It is a smoke check, not full
+service acceptance; validate representative outputs and provider terms separately.
+
+### OpenCode Go / DeepSeek Flash preset
+
+For OpenCode Go, configure `AI_PROVIDER=opencode_go`,
+`AI_BASE_URL=https://opencode.ai/zen/go/v1`, `AI_MODEL=deepseek-v4.1-flash`, and
+`AI_API_KEY` from the operator secret store (never commit it). Keep
+`AI_INPUT_USD_PER_MILLION` and `AI_OUTPUT_USD_PER_MILLION` equal to current operator-verified
+rates before setting `AI_ENABLED=true`; defaults remain zero/false. The adapter uses the
+chat-completions endpoint `/chat/completions`, the `max_tokens` limit field, an
+identifying `User-Agent`, and the required `x-opencode-session` header per request; it
+does not send DeepSeek-specific `thinking` fields through OpenCode Go. Start with service enablement
+and a single smoke order after provider pause/reconciliation checks. Other OpenAI-compatible
+endpoints remain available with `AI_PROVIDER=openai_compatible`.
 Thinking/model settings are unchanged; reported completion usage is never clamped.
 After a cap-contract failure, keep the provider paused until the corrected deployed
 request is verified and billing exposure is reviewed. Do not release uncertain holds

@@ -32,6 +32,7 @@ from app.services.base import ServiceError
 from app.services.catalog import CATEGORY_KEYS, ordered
 from app.services.registry import registry
 from app.wallet.ledger import sar
+from app.workflows import WORKFLOWS
 
 PAGE_SIZE = 6
 TTL = 300
@@ -63,6 +64,7 @@ def controls(lang):
         [
             (tr("admin_readiness", lang), "admin:readiness:0"),
             (tr("admin_services", lang), "admin:services:0"),
+            (tr("admin_sections", lang), "admin:sections:0"),
             (tr("admin_activation_history", lang), "admin:activation_history"),
             (tr("admin_orders", lang), "admin:orders"),
             (tr("admin_stars", lang), "admin:stars"),
@@ -96,6 +98,45 @@ async def show_services(message, lang, page):
     items.append((tr("admin_back", lang), "admin:home"))
     await message.answer(
         tr("admin_services_text", lang) + "\n\n" + "\n\n".join(details), reply_markup=buttons(items)
+    )
+
+
+async def show_sections(message, lang, page):
+    async with sessions() as db:
+        rows = {row.slug: row for row in (await db.scalars(select(Service))).all()}
+    workflows = sorted(WORKFLOWS, key=lambda item: item.menu_order)
+    page = min(max(page, 0), max((len(workflows) - 1) // PAGE_SIZE, 0))
+    pages = max(1, (len(workflows) + PAGE_SIZE - 1) // PAGE_SIZE)
+    blocks = []
+    for workflow in workflows[page * PAGE_SIZE : (page + 1) * PAGE_SIZE]:
+        section_name = tr(
+            "workflow_products_name"
+            if workflow.section == "products"
+            else "workflow_services_name",
+            lang,
+        )
+        lines = [f"[{section_name}] {tr(workflow.name_key, lang)} — {workflow.slug}"]
+        for choice in workflow.choices:
+            row = rows.get(choice.service_slug)
+            name = (row.name_en if lang == "en" else row.name_ar) if row else choice.service_slug
+            status = tr("admin_enabled" if row and row.enabled else "admin_disabled", lang)
+            lines.append(f"• {tr(choice.label_key, lang)} → {name} [{status}]")
+        blocks.append("\n".join(lines))
+    items = []
+    if page:
+        items.append((tr("previous_page", lang), f"admin:sections:{page - 1}"))
+    if (page + 1) * PAGE_SIZE < len(workflows):
+        items.append((tr("next_page", lang), f"admin:sections:{page + 1}"))
+    items.append((tr("admin_back", lang), "admin:home"))
+    if not any(workflow.section == "products" for workflow in workflows):
+        blocks.append(tr("admin_sections_products_empty", lang))
+    await message.answer(
+        tr("admin_sections_intro", lang)
+        + "\n\n"
+        + tr("catalog_page", lang, page=page + 1, pages=pages)
+        + "\n\n"
+        + "\n\n".join(blocks),
+        reply_markup=buttons(items),
     )
 
 
@@ -225,6 +266,12 @@ def create_router():
             ):
                 await callback.answer()
                 await show_services(callback.message, lang, int(parts[2]))
+                return
+            elif (
+                len(parts) == 3 and parts[1] == "sections" and re.fullmatch(r"[0-9]{1,5}", parts[2])
+            ):
+                await callback.answer()
+                await show_sections(callback.message, lang, int(parts[2]))
                 return
             elif (
                 len(parts) == 3

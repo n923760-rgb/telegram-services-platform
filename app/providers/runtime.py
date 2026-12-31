@@ -26,8 +26,11 @@ class Runtime:
     presentation_renderer: PresentationRenderer | None = None
 
 
+SUPPORTED_AI_PROVIDERS = {"openai_compatible", "opencode_go"}
+
+
 def provider():
-    if config().ai_provider != "openai_compatible":
+    if config().ai_provider not in SUPPORTED_AI_PROVIDERS:
         raise ValueError("unsupported configured provider")
     return OpenAICompatible()
 

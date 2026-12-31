@@ -13,6 +13,14 @@ Stars price. It also provides order-status totals, today's Stars report and the
 last five recorded price edits (Riyadh time). Opening controls creates no order,
 reservation or provider call, and preserves customer intake/support state.
 
+### App sections
+
+`/admin` → App sections (أقسام التطبيق) lists every Mini App outcome section
+with its services, choice labels and current enabled/disabled state, using the
+same workflow registry as the Mini App. New workflow sections appear here
+automatically after deployment; no dashboard edit is needed. This view is
+read-only and never changes services, prices, orders or funds.
+
 ### Manage services and service prices
 
 `/admin` → Manage services (إدارة الخدمات) → choose a service. For price editing,

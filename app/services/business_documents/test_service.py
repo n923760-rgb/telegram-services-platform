@@ -1,4 +1,4 @@
-"""Pure administrative business document pilot contract tests."""
+"""Business document contract tests."""
 
 import pytest
 
@@ -11,7 +11,7 @@ from app.services.registry import registry
 def inputs(kind="quotation", **updates):
     details = (
         {"entries": "Document preparation | 3 | 125.50\nReview | 7 | 0.10"}
-        if kind == "quotation"
+        if kind in {"quotation", "invoice"}
         else {
             "subject": "Project 00017",
             "objective": "Improve document processing",
@@ -27,15 +27,16 @@ def inputs(kind="quotation", **updates):
         "customer": "Customer",
         "issued_on": "2026-12-03",
         **details,
+        **({"due_on": "2026-12-17"} if kind == "invoice" else {}),
         **updates,
     }
 
 
-def test_pilot_is_registered_but_excluded_from_public_portfolio():
+def test_service_is_registered_in_public_portfolio():
     plugin = registry.types["business_documents"]
     assert plugin is BusinessDocuments
-    assert plugin.admin_only and not plugin.enabled_by_default
-    assert not registry.can_request(plugin.slug)
+    assert not plugin.admin_only and not plugin.enabled_by_default
+    assert registry.can_request(plugin.slug)
     assert registry.can_request(plugin.slug, admin=True)
     assert not plugin.requires_ai
     assert plugin.worker_requirements == ("office_export",)

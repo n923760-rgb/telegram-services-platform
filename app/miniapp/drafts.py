@@ -32,6 +32,7 @@ from app.orders.drafts import new_draft
 from app.payments.stars import terms_hash
 from app.services.base import InputSchema, ServiceError, active_field, get_input, set_input
 from app.services.registry import registry
+from app.workflows import choice_for, preset_index
 
 router = APIRouter()
 HEADERS = {"Cache-Control": "no-store"}
@@ -40,8 +41,10 @@ HEADERS = {"Cache-Control": "no-store"}
 class DraftRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     init_data: str = Field(min_length=1, max_length=8192)
-    action: Literal["view", "open", "answer", "skip", "done", "edit", "abort"] = "view"
+    action: Literal["view", "open", "answer", "skip", "done", "edit", "abort", "discard"] = "view"
     slug: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{0,39}$")
+    workflow: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{0,39}$")
+    choice: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{0,39}$")
     revision: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     operation: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
     value: str | None = Field(default=None, max_length=12000)
@@ -266,8 +269,22 @@ def check_operation(data, payload, digest):
 async def apply_request(state, user_id, payload, *, upload=None):
     data = await state.get_data()
     stage = await state.get_state()
+    if payload.action == "discard":
+        await state.clear()
+        return {"draft": None}
     if data.get("key") and stage not in {"collect", "confirm"}:
         fail(409, "draft_saved")
+    if (
+        data.get("key")
+        and stage in {"collect", "confirm"}
+        and payload.action == "open"
+        and (payload.slug != data.get("slug") or payload.workflow or payload.choice)
+    ):
+        # A deliberate new service or preset selection replaces the old draft.
+        # Validation below still runs before persist() overwrites Redis, so an
+        # invalid request leaves the existing draft intact.
+        data = {}
+        stage = None
     if not data.get("key"):
         if payload.action == "view":
             return {"draft": None}
@@ -275,7 +292,20 @@ async def apply_request(state, user_id, payload, *, upload=None):
             fail(409, "resume_none")
         async with sessions() as db:
             service, available = await service_for(db, user_id, payload.slug)
-        data = new_draft(service)
+        inputs, start = {}, 0
+        if payload.workflow or payload.choice:
+            if not (payload.workflow and payload.choice):
+                fail(400, "invalid_request")
+            selection = choice_for(payload.workflow, payload.choice)
+            if not selection or selection.service_slug != service.slug:
+                fail(400, "invalid_request")
+            preset = selection.defaults()
+            try:
+                start = preset_index(InputSchema.model_validate(service.input_schema), preset)
+            except ValueError:
+                fail(400, "invalid_request")
+            inputs = preset
+        data = new_draft(service, inputs=inputs, index=start)
         await persist(state, data)
         return {"draft": view(data, available, user_id)}
     async with sessions() as db:

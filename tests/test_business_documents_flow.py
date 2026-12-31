@@ -43,7 +43,7 @@ async def prepare(tmp_path, monkeypatch):
     return Delivery(LocalStorage(tmp_path)), price
 
 
-@pytest.mark.parametrize("kind", ["quotation", "proposal"])
+@pytest.mark.parametrize("kind", ["quotation", "proposal", "invoice"])
 async def test_actual_native_pair_delivery_and_single_capture(tmp_path, monkeypatch, kind):
     delivery, price = await prepare(tmp_path, monkeypatch)
     oid = await submit(1, "business_documents", inputs(kind), price, "business-pilot")
@@ -55,7 +55,7 @@ async def test_actual_native_pair_delivery_and_single_capture(tmp_path, monkeypa
     assert len(delivery.results) == 1
     native = Document(BytesIO(files[f"{kind}.docx"]))
     assert "00017" in "\n".join(p.text for p in native.paragraphs)
-    if kind == "quotation":
+    if kind in {"quotation", "invoice"}:
         assert native.tables[0].cell(1, 3).text == "376.50"
         assert "377.20" in "\n".join(p.text for p in native.paragraphs)
     else:
@@ -88,12 +88,18 @@ async def test_renderer_failure_releases_and_delivers_nothing(tmp_path, monkeypa
     assert not delivery.files
 
 
-async def test_nonadmin_and_invalid_request_cannot_reserve(tmp_path, monkeypatch):
+async def test_invalid_request_cannot_reserve_for_any_customer(tmp_path, monkeypatch):
     _, price = await prepare(tmp_path, monkeypatch)
     await fund(2)
-    for user, values in ((2, inputs()), (1, inputs(entries="Item | -1 | 1.00"))):
+    for user in (1, 2):
         with pytest.raises(ServiceError):
-            await submit(user, "business_documents", values, price, "business-reject")
+            await submit(
+                user,
+                "business_documents",
+                inputs(entries="Item | -1 | 1.00"),
+                price,
+                "business-reject",
+            )
     async with sessions() as db:
         assert await db.scalar(select(func.count(Order.id))) == 0
         for user in (1, 2):

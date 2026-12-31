@@ -1,3 +1,157 @@
+## OpenCode Go request headers + safe HTTP error reason — 2026-12-30
+
+- FIX: OpenCode Go requests now send `x-opencode-session` (per-request UUID) and an identifying `User-Agent`, addressing the relay's HTTP 400 MissingSessionID requirement. Provider HTTP failures retain only a short, pattern-validated error code/type/param (never messages/content) for smoke diagnostics; `ai_smoke` reports `provider_call_failed status=... reason=...`.
+- VALIDATION: 50 AI smoke/provider/OpenCode tests passed (including session header and safe error-code tests); Ruff/project integrity passed.
+- LIMIT: No live key/request was available in the agent environment; user must rerun `ai_smoke -c`. Visual/image support still depends on the provider/model (DeepSeek V4.1 Flash catalog lists text input).
+
+## Short aliases for AI smoke CLI — 2026-12-30
+
+- CHANGE: Added `-c/--confirm-live`, `-i/--image`, `-j/--json` aliases to `app.ops.ai_smoke` so mobile keyboards that replace ASCII `--` with an em dash still work; documented image example with short flags and added a CLI test.
+- VALIDATION: `test_ai_smoke_unit.py` + Ruff + project integrity passed.
+- LIMIT: No live provider call was made; AI configuration/key/rates remain operator inputs.
+
+## Add non-tax invoice to business document workflow — 2026-12-30
+
+- CHANGE: Extended `business_documents` v2 with `kind=invoice`: optional `due_on` (cannot precede issue date), exact integer-halala totals, Word/PDF pair and explicit "non-tax invoice / no taxes or fees calculated" disclaimer; no tax-rate field. Added the `invoice` workflow choice with preset `kind=invoice`, AR/EN labels/descriptions, Mini App icon style and acceptance case `business_invoice` (38 cases total). Reordered required items before optional validity/due date fields.
+- VALIDATION: 228 workflow/business-document/AI-policy/acceptance tests passed including native full acceptance flow; Chromium full suite PASS (8 outcomes / 19 services / 23 choices, AR/EN, 320/390/768); project integrity, Ruff and JS checks passed.
+- LIMIT: Service remains disabled by default until admin enables `business_documents`; invoice is explicitly non-tax and must not be presented as a VAT tax invoice. Live Telegram/provider acceptance not performed.
+
+## Full branch review and guard hardening — 2026-12-30
+
+- REVIEW: Audited the full 50-file branch diff, provider/config changes, workflow validation and presets, Mini App stitching/API/drafts, acceptance fixtures, bot/admin additions and new CLIs. No secret or token output paths found; CSP and auth unchanged.
+- FIX: `ai_smoke` now wraps conservative budget-bound failures as `provider_budget_check_failed` and reports unreadable `--image` files without a traceback. `bot_preflight` now warns on `miniapp_url_without_intake`. Synced `.env.example` comment and removed a stray blank line in `docs/MINI_APP.md`.
+- VALIDATION: 188 AI/provider/config/CLI policy tests passed; 241 workflow/portfolio/business-document/acceptance tests passed; 24 bot/workflow/catalog tests passed; 95 Mini App entry/details/admin/activation tests passed; 10 smoke/preflight tests passed; Chromium full suite PASS (8 outcomes / 19 services / 22 choices, AR/EN, 320/390/768); project integrity and Ruff passed. Bandit: no Medium/High findings in reviewed runtime files (Low B101 asserts only in the colocated test helper). Redis-backed draft flow tests remain NOT_RUN locally because Redis is absent.
+- FOLLOW-UP: `styles.css` retains layered historical palette blocks overridden by the final business palette; browser contracts pass, but a dedicated CSS consolidation should be reviewed visually before deployment. Server/Telegram live acceptance remains pending.
+
+## Business quotes and proposals go public — 2026-12-27
+
+- CHANGE: Exposed the existing native `business_documents` plugin to customers (quotation + proposal, Word/PDF, no AI, fixed 3 SAR, still disabled by default until an admin enables it). Added a new leading-preset workflow group "Quotes & proposals" with `quotation` (`kind=quotation`) and `proposal` (`kind=proposal`) choices, localized AR/EN labels/descriptions and Mini App choice icons/tones. Updated acceptance fixture coverage to 37 cases / 19 services and workflow CLI docs.
+- VALIDATION: Targeted workflow/portfolio/business-document/acceptance/catalog/AI-policy suites passed (including the full native acceptance flow with the new deterministic quotation and proposal cases), plus Mini App entry/service-detail/admin-price/activation tests; Chromium full suite PASS with 8 outcomes / 19 services / 22 choices, AR/EN, 320/390/768, back paths and presets. Project integrity, Ruff and JS checks passed.
+- LIMIT: Service remains disabled in existing DBs until an explicit admin activation (`/enable business_documents`) after deploy; new DB sync keeps default-disabled policy. Live production acceptance, activation and browser/Telegram mobile verification still required.
+
+## Telegram bot verification + preflight — 2026-12-27
+
+- VERIFIED: Ran bot-focused local suites against disposable PostgreSQL 17 with fake Telegram transport/MemoryStorage: 167 dispatcher/navigation/catalog/miniapp-entry/handoff/bot-information tests + 34 admin-price/service-label/business-documents tests + 63 Stars tests + 12 Telegram-environment/webhook tests = **276 passed**. Project integrity/Ruff passed. Live Telegram network/real token was not used.
+- CHANGE: Added read-only `python -m app.ops.bot_preflight [--json]` checking token presence/format, admin IDs, Telegram mode/API environment, Mini App flag coherence, AI config and registry counts without network/DB or printing secrets; 3 unit tests added.
+- LIMIT: Live Telegram polling/webhook, real BotFather profile/menu configuration, mobile keyboard/scrolling and provider acceptance still require operator token and staging checks. Redis is not installed in this workspace so tests used MemoryStorage/fake infrastructure.
+
+## AI provider smoke qualification CLI — 2026-12-27
+
+- CHANGE: Added `python -m app.ops.ai_smoke --confirm-live [--image PATH] [--json]` to qualify a configured OpenAI-compatible provider before enabling customer services. Guarded (requires explicit confirmation before reading config, checks AI enabled/key/rates/HTTPS), bounds estimated call cost by `MAX_JOB_COST_SAR`, tests one text JSON schema and optionally one image call, validates JSON and prints provider/model/host/latency/usage/cost without prompt or credential leakage.
+- VALIDATION: 9 unit tests passed (guard reasons, text/image paths, bad JSON/schema, over-budget refusal, confirmation gate); project integrity/Ruff passed. No live provider call was made (AI remains disabled, no key/rates in repo).
+- LIMIT: Smoke check is a single synthetic JSON task, not full Arabic/document output acceptance or billing reconciliation. Requires operator key/rates and explicit `--confirm-live` on the deployment host.
+
+## Remaining bot surfaces polish — 2026-12-27
+
+- CHANGE: Focused the service detail view by hiding the main-section switcher/hero illustration when a service is open, freeing the first viewport for the title, price and primary CTA. Hidden the Services/Products switcher on Orders/Account/Intake/Review as well. Orders filter chips now use a balanced 2-column grid; bottom navigation keeps consistent vertical icon/label geometry on active and inactive tabs; order metadata and fine-print/action hints use clearer business-palette contrast and size.
+- VALIDATION: Chromium full regression suite (AR/EN, light/dark, 320/390/768, intake/catalog/workflow/orders/account) PASS; Ruff/JS/project integrity passed.
+- LIMIT: Live Telegram mobile rendering and real-device scroll/keyboard acceptance remain; no backend behavior changed.
+
+## Restore previous brand name: يسر / Yusr — 2026-12-27
+
+- CHANGE: Per owner request, restored previous brand name **يسر / Yusr** and removed the temporary "خدماتك / Khadamatak" naming from bot welcome/description, Mini App title/brand lockup/eyebrow/loading copy and AR/EN strings. Removed duplicate repetition of the brand in the eyebrow (now "خدمات رقمية") and generic "خدماتك" wording where it could read as a name. Business palette, layout, services, products placeholder and all flows unchanged.
+- VALIDATION: i18n parity/project integrity checks; JS syntax; Chromium regression suite (AR/EN, light/dark, 320/390/768, all flows).
+- LIMIT: Brand name appears in Telegram bot profile via BotFather (operator-managed, not in repo); update profile separately if needed.
+
+## Bot branding and account copy polish — 2026-12-27
+
+- CHANGE: Unified bot identity copy from "يسر/Yusr" to "خدماتك/Khadamatak" across welcome, Stars welcome, Mini App welcome, and bot description in AR/EN; rewrote welcome copy around the digital workspace and service/product promise. Added a dedicated Account hero subtitle instead of duplicating the support card wording. Mini App title now "خدماتك | مساحة عمل رقمية". Existing commands, buttons, flows and safety text preserved.
+- VALIDATION: i18n parity/project integrity checks; JS syntax; browser regression suite (AR/EN, light/dark, 320/390/768, all flows).
+- LIMIT: Bot chat UI itself remains Telegram-native (text/buttons); copy/branding only. Live Telegram visual acceptance remains.
+
+## Top main-section switcher (Services / Digital products) — 2026-12-27
+
+- CHANGE: Moved the Digital products main section into a top segmented switcher directly under the brand bar, above the hero. Selecting **المنتجات الرقمية** updates the hero eyebrow/heading/subtitle and replaces the page content below with the empty products card (search hidden while empty); selecting **الخدمات الرقمية** restores the search and 7-category services grid. Buttons expose `aria-pressed`, ids `#section-services`/`#section-products`, and are re-rendered/translated in AR/EN. Future product categories appear below the products tab automatically.
+- VALIDATION: Chromium complete suite passed switching sections homes, empty-state/no-search assertion, returning to services, all prior intake/catalog results, AR/EN light/dark 320/390/768; project integrity/Ruff/JS syntax passed.
+- LIMIT: Products still intentionally empty; adding categories/products remains code-first (workflow `section="products"`). Hosted CI and Telegram mobile acceptance remain.
+
+## Empty Digital products main section — 2026-12-27
+
+- CHANGE: Per owner request, removed the temporary product categories/products from the active workflow registry. Mini App home still renders the **المنتجات الرقمية** main section with a clear empty-state card ("لا توجد منتجات رقمية بعد / سيتم إضافة المنتجات هنا قريبًا"). `/admin` → App sections lists the 7 service categories and explicitly notes digital products are empty. `section="products"` support remains, so future product categories/products appear automatically once added.
+- VALIDATION: Workflow/CLI/API/admin tests (11) passed; Chromium full suite passed with 7 service categories / 18 services + empty Digital products placeholder; project integrity, Ruff and JS syntax passed.
+- LIMIT: Products are intentionally empty; adding categories/products remains code-first via workflow registry + translations. Hosted CI/Telegram acceptance remain.
+
+## Two main sections: Digital services + Digital products — 2026-12-27
+
+- CHANGE: Introduced workflow `section` (`services` default / `products`) and replaced the single flat `digital_products` outcome with a first-class **Digital products** main section containing three product categories, each with its own product choices: `product_presentations` (ready presentation), `product_cards` (business card PDF + printable QR), and `product_bundles` (Word + PDF bundle). Mini App home now renders **الخدمات الرقمية** and **المنتجات الرقمية** as separate grids; product cards use the gold storefront strip with dedicated icons. Admin `/admin` → App sections prefixes each category with its main section and automatically lists future product categories.
+- VALIDATION: Workflow unit/CLI/API + admin sections tests passed (11 tests); Chromium full suite passed with 10 categories / 18 services, 2 services inside Cards & QR product category, back paths, AR/EN, 320/390/768; project integrity, Ruff and JS syntax passed.
+- LIMIT: Adding a product or product category remains code-first via the workflow registry + service plugin/i18n (no no-code form yet); hosted CI and live Telegram acceptance remain.
+
+## Digital products section — 2026-12-27
+
+- CHANGE: Added an eighth customer outcome `digital_products` ("منتجات رقمية" / Digital products) with four productised choices over existing validated services: ready presentation (`text_to_pptx`), business card PDF (`interactive_card`, preset `mode=direct`), Word + PDF bundle (`text_to_word_pdf`, preset `output_format=both`) and printable QR codes (`qr_codes`). Added AR/EN labels/descriptions, dedicated products/pptx icons and a gold-trimmed storefront strip in the Business palette; workflow registry now allows a service to be offered by multiple sections while still rejecting duplicate choices/presets within one workflow. The section appears automatically in the Mini App and `/admin` → App sections.
+- VALIDATION: 58 workflow/CLI/API/admin/portfolio/AI-policy tests passed; Chromium suite passed all flows with 8 outcomes / 18 services including opening digital products and returning; project integrity/Ruff/JS syntax passed.
+- LIMIT: Digital products currently repackage existing service outputs; no new inventory, external accounts/subscriptions, entitlements or new payment flow. Admin no-code section creation is still not implemented (code-first workflow + automatic dashboard listing). Hosted CI/Telegram acceptance remain.
+
+## Business navy palette + admin app-sections view — 2026-12-27
+
+- CHANGE (UI): Added Business Edition palette after the light porcelain pass: trustworthy navy/steel-blue primary and featured card, teal operations accent, restrained gold details, cool platinum icon tiles, cloud-blue canvas and white surfaces. Contrast checked for white on navy/blue gradients and muted text; all layouts/unlocks unchanged.
+- CHANGE (admin/extensibility): `/admin` now includes App sections (`admin:sections:<page>`) listing all workflow sections, their choices and each target service's current enabled/disabled state with pagination; new workflow definitions appear automatically. Documented in `docs/ADMIN_PANEL.md` and added a precise 4-step "Adding a new section later" guide in `docs/SERVICE_WORKFLOWS.md` (service plugin → i18n → Workflow definition → validation; no migration/price change). Added dispatcher regression test.
+- VALIDATION: Admin sections regression test passed on disposable PostgreSQL 17; Chromium UI suites all PASS; project integrity and Ruff passed.
+- LIMIT: Adding a brand-new section is still code-first (plugin + workflow registry + translations), not a no-code admin form; admin panel view is read-only for sections. Hosted CI and live Telegram acceptance remain.
+
+## Light Porcelain palette using UI/UX design skill — 2026-12-27
+
+- CHANGE: Appended Porcelain Light palette after the violet edition per owner request (lighter, different, harmonious): lavender-mist canvas, iris-violet primary CTAs and featured card with WCAG-checked white text, cream icon tiles across outcome cards, soft mint CV card, warm gold details, lighter glass surfaces and accessible muted text. Contrast targets checked for white on violet gradients and muted/placeholder text; inherited layout, RTL/LTR, 44px targets and interactions unchanged.
+- VALIDATION: Chromium suite passed all flows (3 PASS suites, AR/EN light/dark 320/390/768, 7 outcomes/18 services); visual QA at 390px confirms lighter palette; project integrity check and Ruff passed.
+- LIMIT: Hosted CI, native mobile visual review and final production design approval remain.
+
+## OpenCode Go / DeepSeek Flash preset + branded Mini App visual redesign — 2026-12-27
+
+- BASE: `chore/ui-polish-hygiene` (`0e07162`).
+- CHANGE (AI): Default settings and `.env.example` now target the OpenCode Go OpenAI-compatible preset (`AI_PROVIDER=opencode_go`, `https://opencode.ai/zen/go/v1`, `deepseek-v4.1-flash`). Runtime accepts `opencode_go` plus the existing `openai_compatible` gateway; adapter selects `max_tokens` for the OpenCode Go/DeepSeek hosts while preserving host-based behavior for custom endpoints. AI stays disabled and rate defaults stay zero until operator supplies the secret key, positive current rates and explicitly enables it. Docs updated.
+- CHANGE (UI): Redesigned Mini App with emerald/brass brand system, custom brand lockup and hero document SVG, bento outcome grid (featured emerald document, brass CV, 2x2 service categories, compact QR strip), floating glass bottom navigation, glass search and refreshed service/detail/intake surfaces. Added distinct icons for CV/minutes/data/QR, Arabic/English singular count labels, translated brand tag and improved mobile type/contrast. All existing IDs, callbacks, 44px targets, RTL/LTR and legacy fallback preserved.
+- VALIDATION: 86 provider/completion + 69 workflow/miniapp + 78 recovery/acceptance tests passed; Chromium browser suite passed all intake/catalog/workflow flows (AR/EN light/dark 320/390/768, 7 outcomes/18 services, back paths, preset request); project integrity checker OK; Ruff OK. Screenshots captured at light/dark AR/EN 390px for visual review and follow-up fixes (icons, singular count, brand localization, contrast/type).
+- LIMIT: No live OpenCode Go call was made: no key/pricing/vision-qualification in repo; AI_ENABLED remains false. Verify DeepSeek Flash image-input support for image services and validate provider responses/rates before enabling. Hosted CI, native mobile keyboard/scroll and production rollout remain.
+
+## Project integrity checker — 2026-12-27
+
+- BASE: `chore/ui-polish-hygiene` (`8b34583`).
+- CHANGE: Add read-only `scripts/check_project.py`: validates required root files, Python AST parsing, i18n JSON validity/parity/non-empty values, linear single-head migration graph, local Markdown links, and forbidden tracked generated/secret files. Add unit tests and keep project docs index/workflows documentation in the same cleanliness pass.
+- VALIDATION: checker reports OK for the project and all 11 local worktrees (617–624 Python files each, single migration head; provenance branch head 0017, others 0016); 2 unit tests passed. No production or network access.
+- LIMIT: checker does not replace CI tests, Docker build, provider acceptance or a full secret scanner; it is a fast local hygiene gate.
+
+## Project hygiene and Mini App polish — 2026-12-27
+
+- BASE: `feat/workflow-choice-presets` (`1b020ae`).
+- CHANGE: Tighten `.gitignore`/`.dockerignore` (caches, tests, docs, engineering metadata out of runtime image); add `docs/README.md` documentation index and `docs/SERVICE_WORKFLOWS.md`; shorten and align CV variant labels/descriptions; give each workflow choice a distinct icon tone; fix missing `tone-services` mapping for the business-card outcome; raise service-description/category-count/credit-label type to 12/12/11px.
+- VALIDATION: 49 backend workflow/CLI/draft/portfolio tests passed on disposable PostgreSQL 17; Chromium check passed all legacy intake/catalog/result and workflow outcome checks (7 outcomes / 18 services, AR/EN light/dark 320/390/768, back paths, preset payload); ruff and JS syntax passed. Visual review of 390px AR/CV screenshots completed with Playwright + vision analysis; no horizontal overflow and all visible buttons ≥44px.
+- LIMIT: docs index references existing docs; no visual change to service detail beyond labels/icons; full hosted CI, native device tests and production rollout remain.
+
+## CV outcome variants — 2026-12-27
+
+- BASE: `feat/workflow-choice-presets` (`50c8651`).
+- CHANGE: Split the CV outcome into three explicit choices (`cv_pdf`, `cv_text`, `cv_new`) backed by server-owned `mode` presets on the same service. Workflow validation now permits repeated service references only inside one workflow when every duplicate carries a distinct non-empty leading preset. The Mini App renders per-choice cards and preserves the chosen variant when opening intake. No service slug, schema, price or order change.
+- VALIDATION: 51 backend workflow/draft/portfolio tests passed (including CV preset opens at language step); real Chromium check passed for three CV choices, back paths, and existing workflow/intake flows. Ruff and JS syntax passed.
+- LIMIT: full hosted CI and live provider/Telegram acceptance remain; this branch is ahead of `feat/workflow-outcome-ui` and is mergeable with the CV three-step branch.
+
+## Workflow choice presets — 2026-12-27
+
+- BASE: `feat/workflow-outcome-ui` (`e7408ac`) on main `142fa94`.
+- CHANGE: Add validated leading presets to workflow choices (`word` sets `text_to_office.target=word`; `word_pdf` sets `text_to_word_pdf.output_format=both`). The authenticated Mini App draft-open request accepts optional `workflow` + `choice`, validates exact service match, prepends the server-owned preset and starts at the next field. Frontend passes outcome context when opening intake. Unknown/mismatched context is rejected 400; existing draft-open requests unchanged.
+- VALIDATION: 36 backend workflow/draft tests passed; real Chromium check passed including payload assertion that opening Word from the professional-document outcome sends `workflow=professional_document&choice=word` and shows the next field. Ruff and JS syntax passed. No provider, Telegram or production call.
+- LIMIT: other duplicate-target/intake refinements and live provider/Telegram acceptance remain.
+
+## Workflow outcome UI — 2026-12-27
+
+- BASE: `feat/service-workflows-foundation` (`b51b559`) on main `142fa94`.
+- CHANGE: Mini App now renders the seven customer outcomes from the localized `workflows` API field when present; single-choice outcomes open the service directly, multi-choice outcomes show their service choices with back paths, and search/filters stay scoped to the active outcome. Legacy category rendering remains as a fallback when no workflows array is provided. Server workflow groups now include localized name/description/choice labels. Updated the Chromium check with a workflow fixture while preserving the legacy category regression fixture.
+- VALIDATION: 28 backend workflow/Mini App tests passed on disposable PostgreSQL 17; real Chromium check passed for 7 outcomes/18 services, direct and multi-choice navigation, back paths, English switch and mobile width, plus the existing catalog/intake/result checks. Ruff and JS syntax checks passed. No production/Telegram/provider call was made.
+- LIMIT: not yet merged or deployed; live Telegram device acceptance and Stars display remain required.
+
+## Service workflow foundation — 2026-12-27
+
+- BASE: main `142fa941b95d10a9f826a81f027daf14bca4c946`.
+- CHANGE: Add `app/workflows` presentation-only outcome groups: 7 workflows cover all 18 customer-visible service plugins exactly once (internal echo/local_ocr/admin plugins excluded). Registry discovery validates structural grouping and rejects ungrouped customer plugins; Mini App overview now returns an additive `workflows` array grouped in menu order from actually visible services. No service slugs, schemas, prices, orders or payment settings changed.
+- VALIDATION: 17 new workflow tests passed; focused Mini App/catalog/portfolio regression set 78 passed on disposable PostgreSQL 17 with migration head `0016`. Ruff check/format passed. No browser acceptance, provider call, Stars or production deployment was performed.
+- LIMIT: workflow UI rendering and simplified intake are not implemented yet; current Mini App continues to render service categories until a separately verified frontend change is added.
+## Pillow/pypdf dependency compatibility fix — 2026-12-27
+
+- BASE: main `142fa941b95d10a9f826a81f027daf14bca4c946`.
+- CHANGE: Upgrade locked dependencies from known-vulnerable pins: Pillow 12.3.0→13.0.0, pypdf 6.19.0→7.4.2, certifi 2026.7.22→2026.11.20, opentelemetry-api 1.45.0→1.46.2; update `pyproject.toml` lower/upper bounds and regenerate `uv.lock` + `requirements.lock`. Normalize CRLF/CR to LF only while measuring Excel cell width (Pillow 13 Raqm layout rejects embedded carriage returns); stored cell values remain unchanged. Adjust the form-extraction length boundary test for pypdf 7's removal of the trailing newline while retaining the exact output and limit assertions.
+- VALIDATION: 134 targeted CSV/PDF tests and 692 service tests passed on the upgraded environment; OSV gate with the updated lock now exits 0 with 0 blocking findings (1 MEDIUM advisory). Ruff check/format passed; `uv sync --locked` passed. Full 4,935-test CI suite, browser/native worker acceptance and production rollout remain for owner/CI.
+- LIMIT: full targeted dependency-file run exceeded the local 600s tool budget; hosted CI is still required before merge.
+
 ## Provider-safe failure diagnostics V1 — 2026-12-04
 
 - BASE: production source `9c82c8a`, CI 47294493472 PASS.

@@ -2,7 +2,13 @@
 
 from decimal import Decimal
 
-from app.builders.business_documents import Quotation, proposal_document, quotation_document
+from app.builders.business_documents import (
+    Invoice,
+    Quotation,
+    invoice_document,
+    proposal_document,
+    quotation_document,
+)
 from app.core.i18n import tr, translations
 from app.services.base import BaseService, InputField, InputSchema
 from app.services.business_documents.schema import parse
@@ -11,10 +17,10 @@ from app.services.document_results import word_pdf_result
 
 class BusinessDocuments(BaseService):
     slug = "business_documents"
-    version = "1"
+    version = "2"
     category = "professional"
     menu_order = 45
-    admin_only = True
+    admin_only = False
     enabled_by_default = False
     requires_ai = False
     price_sar = Decimal("3.00")
@@ -28,8 +34,12 @@ class BusinessDocuments(BaseService):
             InputField(
                 name="kind",
                 prompt_key="business_docs_kind",
-                choices=["quotation", "proposal"],
-                choice_keys=["business_docs_quote", "business_docs_proposal"],
+                choices=["quotation", "proposal", "invoice"],
+                choice_keys=[
+                    "business_docs_quote",
+                    "business_docs_proposal",
+                    "business_docs_invoice",
+                ],
             ),
             InputField(
                 name="language",
@@ -62,6 +72,12 @@ class BusinessDocuments(BaseService):
                 max_length=10,
             ),
             InputField(
+                name="entries",
+                prompt_key="business_docs_entries",
+                max_length=7500,
+                when={"kind": ["quotation", "invoice"]},
+            ),
+            InputField(
                 name="valid_until",
                 prompt_key="business_docs_valid_until",
                 required=False,
@@ -70,10 +86,12 @@ class BusinessDocuments(BaseService):
                 when={"kind": ["quotation"]},
             ),
             InputField(
-                name="entries",
-                prompt_key="business_docs_entries",
-                max_length=7500,
-                when={"kind": ["quotation"]},
+                name="due_on",
+                prompt_key="business_docs_due_on",
+                required=False,
+                single_line=True,
+                max_length=10,
+                when={"kind": ["invoice"]},
             ),
             InputField(
                 name="subject",
@@ -125,6 +143,8 @@ class BusinessDocuments(BaseService):
         values = parse(inputs)
         if isinstance(values, Quotation):
             document, filename = quotation_document(values), "quotation"
+        elif isinstance(values, Invoice):
+            document, filename = invoice_document(values), "invoice"
         else:
             document, filename = proposal_document(values), "proposal"
         return await word_pdf_result(

@@ -40,7 +40,8 @@ def test_form_text_keeps_real_repetitions_and_uses_final_length(nested, copies):
     ) + "Record 00123\nAmount 125.50\nRecord 00123\n"
     expected = "Opening\n" + section * copies + "Closing\n"
     assert extract_page_text(page, limit=len(expected)) == expected.strip()
+    assert extract_page_text(page, limit=len(expected.strip())) == expected.strip()
     with pytest.raises(ServiceError, match="pdf_text_too_long"):
-        extract_page_text(page, limit=len(expected) - 1)
+        extract_page_text(page, limit=len(expected.strip()) - 1)
     with pytest.raises(ServiceError, match="pdf_text_too_long"):
         extract_page_text(page, limit=15)

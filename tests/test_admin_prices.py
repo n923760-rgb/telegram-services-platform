@@ -314,3 +314,24 @@ async def test_configuration_callback_rechecks_owner_before_query(owner, monkeyp
         await app.callback("admin:readiness:0")
     finally:
         await app.close()
+
+
+async def test_admin_sections_lists_all_workflows(owner):
+    app = Conversation()
+    try:
+        await app.message("/admin")
+        assert any(
+            button.callback_data == "admin:sections:0"
+            for line in app.transport.messages[-1].reply_markup.inline_keyboard
+            for button in line
+        )
+        await app.callback("admin:sections:0")
+        text = app.transport.messages[-1].text
+        assert tr("admin_sections_intro") in text
+        assert tr("workflow_document_name") in text
+        assert "professional_document" in text
+        await app.callback("admin:sections:1")
+        assert tr("admin_sections_products_empty") in app.transport.messages[-1].text
+        assert "product_presentations" not in app.transport.messages[-1].text
+    finally:
+        await app.close()

@@ -30,7 +30,7 @@ attrs==26.1.0
     # via aiohttp
 camelot-py==2.0.0
     # via telegram-services
-certifi==2026.7.22
+certifi==2026.11.20
     # via
     #   aiogram
     #   httpcore
@@ -104,11 +104,11 @@ openpyxl==3.1.5
     # via
     #   camelot-py
     #   telegram-services
-opentelemetry-api==1.45.0
+opentelemetry-api==1.46.2
     # via fastapi
 pandas==3.0.6
     # via camelot-py
-pillow==12.3.0
+pillow==13.0.0
     # via
     #   camelot-py
     #   python-pptx
@@ -132,7 +132,7 @@ pydantic-settings==2.15.0
     # via telegram-services
 pyjwt==2.15.1
     # via redis
-pypdf==6.19.0
+pypdf==7.4.2
     # via telegram-services
 pypdfium2==5.13.0
     # via

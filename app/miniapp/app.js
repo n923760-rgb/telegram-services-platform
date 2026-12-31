@@ -11,6 +11,9 @@
   let orderFilter = "all";
   let orderQuery = "";
   let category = null;
+  let mainSection = "services";
+  let workflow = null;
+  let workflowChoiceKey = null;
   let query = "";
   let availableOnly = false;
   let catalogSort = "default";
@@ -81,6 +84,12 @@
     writing: ["m15 4 5 5-10 10-6 1 1-6z", "m12 7 5 5", "M4 4h5M4 8h3"],
     images: ["M4 3h16v18H4z", "m4 16 5-5 4 4 3-3 4 4", "M15 7h1"],
     work: ["M3 7h18v14H3z", "M8 7V3h8v4", "M3 12c5 3 13 3 18 0", "M10 13h4"],
+    cv: ["M4 5h16v14H4z", "M10 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0", "M7 16c.7-1.4 1.8-2 3-2s2.3.6 3 2", "M16 9h2M16 12h2M16 15h1"],
+    minutes: ["M7 3h10a1 1 0 0 1 1 1v17l-6-3-6 3V4a1 1 0 0 1 1-1z", "M9 7h7M9 11h7M9 15h4"],
+    data: ["M4 4h16v16H4z", "M4 10h16M4 15h16M10 4v16"],
+    qr: ["M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z", "M14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z"],
+    products: ["M4 7l8-4 8 4v10l-8 4-8-4z", "M4 7l8 4 8-4", "M12 11v10"],
+    pptx: ["M4 4h16v12H4z", "M8 20h8M12 16v4", "M8 8h8M8 11h5"],
     services: ["M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
     orders: ["M6 3h12v18l-3-2-3 2-3-2-3 2z", "M9 8h6M9 12h6"],
     account: ["M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", "M4 21v-2a8 8 0 0 1 16 0v2"],
@@ -92,7 +101,8 @@
   };
   const words = {
     ar: {
-      eyebrow: "خدماتك الرقمية",
+      eyebrow: "خدمات رقمية",
+      brandTag: "مساحة عمل بالذكاء الاصطناعي",
       heading: "ماذا تريد أن تنجز؟",
       subtitle: "اختر الخدمة المناسبة، وابدأ بخطوة بسيطة.",
       services: "الخدمات",
@@ -110,7 +120,17 @@
       workHint: "سيرة ذاتية واجتماعات وجداول",
       otherHint: "المزيد من الخدمات",
       browse: "اختر قسمًا لتبدأ",
+      browseOutcomes: "اختر ما تريد إنجازه",
+      digitalServices: "الخدمات الرقمية",
+      digitalProducts: "المنتجات الرقمية",
+      eyebrowProducts: "متجر المنتجات الرقمية",
+      productsHeading: "منتجات رقمية جاهزة",
+      productsSubtitle: "ستظهر المنتجات الجديدة هنا مباشرة بعد إضافتها.",
+      noProducts: "لا توجد منتجات رقمية بعد",
+      noProductsHint: "سيتم إضافة المنتجات هنا قريبًا.",
+      backWorkflows: "العودة إلى النتائج",
       serviceCount: "خدمات",
+      serviceCountOne: "خدمة واحدة",
       search: "ابحث عن خدمة…",
       searchWithin: "ابحث في هذا القسم…",
       clearSearch: "مسح البحث",
@@ -179,6 +199,7 @@
         "يمكنك استخدام الخيارات المباشرة. خيارات التحسين متوقفة مؤقتًا.",
       back: "العودة للخدمات",
       backGroups: "الأقسام",
+      backWorkflows: "العودة إلى النتائج",
       how: "كيف يكتمل طلبك؟",
       beforeStart: "قبل أن تبدأ",
       possibleInputs: "قد تحتاج إلى ما يلي، حسب الخيارات التي تختارها:",
@@ -194,6 +215,7 @@
       step2Hint: "راجع الخيارات والسعر قبل بدء التنفيذ.",
       step3: "استلم النتيجة",
       step3Hint: "نرسل النتيجة والملفات في محادثة البوت.",
+      accountSubtitle: "تابع رصيدك التجريبي، وافتح المحادثة لإرسال المحتوى واستلام الملفات.",
       startRequest: "متابعة الطلب في البوت",
       startInside: "ابدأ الطلب",
       insideHint: "أدخل بياناتك وارفع ملفاتك هنا، ثم أكّد الطلب في البوت.",
@@ -210,7 +232,7 @@
         "في البوت تستكمل بيانات الطلب، وتستلم النتائج والملفات، وتتواصل مع الدعم.",
       needHelp: "تحتاج مساعدة؟",
       helpHint: "ارجع إلى محادثة البوت واضغط «الدعم».",
-      loading: "جارٍ تحميل خدماتك…",
+      loading: "جارٍ تحميل الخدمات…",
       refreshing: "جارٍ تحديث البيانات…",
       failure:
         "تعذر تحديث البيانات. حاول مجددًا، أو أعد فتح التطبيق من تيليجرام.",
@@ -222,6 +244,7 @@
     },
     en: {
       eyebrow: "Your digital services",
+      brandTag: "AI workspace for documents",
       heading: "What would you like to do?",
       subtitle: "Choose a service. Start with one simple step.",
       services: "Services",
@@ -239,7 +262,9 @@
       workHint: "CVs, meetings and spreadsheets",
       otherHint: "Explore more services",
       browse: "Choose a category",
+      browseOutcomes: "Choose what to accomplish",
       serviceCount: "services",
+      serviceCountOne: "1 service",
       search: "Search for a service…",
       searchWithin: "Search this category…",
       clearSearch: "Clear search",
@@ -316,6 +341,7 @@
         "Direct options are available. Improvement options are temporarily paused.",
       back: "Back to services",
       backGroups: "Categories",
+      backWorkflows: "Back to outcomes",
       how: "How your order works",
       beforeStart: "Before you start",
       possibleInputs: "Depending on your choices, you may need:",
@@ -331,6 +357,7 @@
       step2Hint: "Check the options and price before processing starts.",
       step3: "Receive your result",
       step3Hint: "Your result and files arrive in bot chat.",
+      accountSubtitle: "Check your trial balance, and open the chat to send content and receive files.",
       startRequest: "Continue order in bot",
       startInside: "Start request",
       insideHint:
@@ -366,6 +393,9 @@
 
   function t(key) {
     return words[lang][key];
+  }
+  function countLabel(count) {
+    return count === 1 ? t("serviceCountOne") : count + " " + t("serviceCount");
   }
   function element(tag, className, value) {
     const node = document.createElement(tag);
@@ -436,9 +466,125 @@
     const amount = Number(value);
     return Number.isFinite(amount) && amount >= 0 ? amount : null;
   }
+  const workflowStyles = {
+    professional_document: ["files", "files"],
+    business_documents: ["files", "work"],
+    cv: ["cv", "work"],
+    meeting_minutes: ["minutes", "work"],
+    data_to_excel: ["data", "files"],
+    text_studio: ["writing", "writing"],
+    file_tools: ["files", "files"],
+    business_card: ["qr", "other"],
+    product_presentations: ["pptx", "work"],
+    product_cards: ["qr", "other"],
+    product_bundles: ["files", "files"],
+  };
+  const choiceStyles = {
+    word: ["files", "files"],
+    pdf: ["files", "files"],
+    pptx: ["services", "other"],
+    word_pdf: ["files", "files"],
+    quotation: ["data", "files"],
+    proposal: ["writing", "work"],
+    invoice: ["data", "work"],
+    cv_pdf: ["files", "files"],
+    cv_text: ["writing", "writing"],
+    cv_new: ["cv", "work"],
+    minutes: ["minutes", "work"],
+    csv: ["data", "files"],
+    pdf_tables: ["data", "files"],
+    edit: ["writing", "writing"],
+    summary: ["writing", "writing"],
+    translate: ["writing", "writing"],
+    pdf_tools: ["files", "files"],
+    pdf_to_word: ["files", "files"],
+    images_to_pdf: ["files", "files"],
+    ocr: ["images", "images"],
+    enhance: ["images", "images"],
+    card: ["qr", "other"],
+    qr: ["qr", "other"],
+    product_pptx: ["pptx", "work"],
+    product_card: ["qr", "other"],
+    product_bundle: ["files", "files"],
+    product_qr: ["qr", "other"],
+  };
+  function availableWorkflows() {
+    return Array.isArray(data && data.workflows)
+      ? data.workflows.filter(
+          (item) => item && item.slug && Array.isArray(item.choices) && item.choices.length,
+        )
+      : [];
+  }
+  function activeWorkflow() {
+    return workflow
+      ? availableWorkflows().find((item) => item.slug === workflow) || null
+      : null;
+  }
+  function workflowStyle(item) {
+    return workflowStyles[item.slug] || ["services", "services"];
+  }
+  function workflowCard(item) {
+    const style = workflowStyle(item);
+    const card = button("", "category-card tone-" + style[1], function () {
+      openWorkflow(item);
+    });
+    card.dataset.workflow = item.slug;
+    card.dataset.section = item.section || "services";
+    card.append(
+      icon(style[0], "category-icon"),
+      element("h3", "", item["name_" + lang]),
+      element("p", "sub", item["description_" + lang]),
+      element("span", "category-count", countLabel(item.choices.length)),
+    );
+    return card;
+  }
+  function openWorkflow(item) {
+    const choices = item.choices.filter(
+      (choice) => choice.service && data.services.some((s) => s.slug === choice.service.slug),
+    );
+    if (choices.length === 1) {
+      catalogScroll = window.scrollY;
+      selectedService = choices[0].service;
+      workflowChoiceKey = choices[0].key;
+      render();
+      window.scrollTo(0, 0);
+      focus("service-back");
+      return;
+    }
+    workflow = item.slug;
+    workflowChoiceKey = null;
+    render();
+    focus("section-title");
+  }
+  function currentWorkflowChoice() {
+    const current = activeWorkflow();
+    if (!current) return null;
+    const matching = current.choices.filter(
+      (choice) => choice.service && selectedService && choice.service.slug === selectedService.slug,
+    );
+    if (workflowChoiceKey) {
+      const chosen = matching.find((choice) => choice.key === workflowChoiceKey);
+      if (chosen) return chosen;
+    }
+    return matching.length === 1 ? matching[0] : null;
+  }
   function matchingServices() {
+    const current = activeWorkflow();
+    const allowed = current
+      ? new Set(current.choices.map((choice) => choice.service.slug))
+      : null;
+    const sectionSlugs =
+      mainSection === "products" && !current && !category
+        ? new Set(
+            availableWorkflows()
+              .filter((item) => item.section === "products")
+              .flatMap((item) => item.choices.map((choice) => choice.service.slug)),
+          )
+        : null;
     const eligible = data.services.filter(
       (service) =>
+        (!allowed || allowed.has(service.slug)) &&
+        (!sectionSlugs || sectionSlugs.has(service.slug)) &&
         (!category || category === "all" || groupFor(service).key === category) &&
         (!availableOnly || !service.ai_unavailable),
     );
@@ -481,25 +627,88 @@
     if (
       reviewActive ||
       pagesActive ||
-      (tab === "services" && (selectedService || category || query))
+      (tab === "services" && (selectedService || category || query || workflow))
     )
       tg.BackButton.show();
     else tg.BackButton.hide();
   }
+  function selectSection(value) {
+    if (value !== "services" && value !== "products") return;
+    if (mainSection === value && tab === "services") return;
+    mainSection = value;
+    if (tab !== "services") {
+      chooseTab("services");
+    } else {
+      selectedService = null;
+      workflow = null;
+      workflowChoiceKey = null;
+      category = null;
+      query = "";
+      availableOnly = false;
+      catalogSort = "default";
+      render();
+      window.scrollTo(0, 0);
+    }
+    focus("section-" + value);
+  }
   function updateChrome() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    document.getElementById("eyebrow").textContent = t("eyebrow");
+    const productsSection = tab === "services" && mainSection === "products";
+    document.getElementById("eyebrow").textContent = t(
+      productsSection ? "eyebrowProducts" : "eyebrow",
+    );
+    const brandTag = document.getElementById("brand-tag");
+    if (brandTag) brandTag.textContent = t("brandTag");
     document.getElementById("heading").textContent = t(
-      tab === "services" ? "heading" : tab,
+      tab === "services"
+        ? productsSection
+          ? "productsHeading"
+          : "heading"
+        : tab,
     );
     document.getElementById("subtitle").textContent = t(
       tab === "services"
-        ? "subtitle"
+        ? productsSection
+          ? "productsSubtitle"
+          : "subtitle"
         : tab === "orders"
           ? "step3Hint"
-          : "botRoleHint",
+          : "accountSubtitle",
     );
+    document.body.classList.toggle(
+      "detail-view",
+      tab === "services" && Boolean(selectedService),
+    );
+    const sectionsNav = document.getElementById("sections");
+    if (sectionsNav) {
+      sectionsNav.hidden =
+        tab !== "services" ||
+        Boolean(selectedService) ||
+        intakeActive ||
+        reviewActive ||
+        pagesActive;
+      sectionsNav.setAttribute("aria-label", t("digitalServices") + " / " + t("digitalProducts"));
+      sectionsNav.replaceChildren(
+        ...["services", "products"].map(function (key) {
+          const tabButton = button(
+            "",
+            "section-tab",
+            function () {
+              selectSection(key);
+            },
+          );
+          tabButton.id = "section-" + key;
+          tabButton.dataset.section = key;
+          tabButton.setAttribute("aria-pressed", String(mainSection === key));
+          tabButton.append(
+            icon(key === "services" ? "services" : "products"),
+            element("span", "", t(key === "services" ? "digitalServices" : "digitalProducts")),
+          );
+          return tabButton;
+        }),
+      );
+    }
     document.getElementById("heading").hidden = Boolean(selectedService);
     document.getElementById("subtitle").hidden = Boolean(selectedService);
     document.getElementById("lang").textContent = lang === "ar" ? "EN" : "عربي";
@@ -527,6 +736,8 @@
     intakeActive = false;
     tab = value;
     selectedService = null;
+    workflow = null;
+    workflowChoiceKey = null;
     render();
     window.scrollTo(0, 0);
     focus("section-title");
@@ -540,9 +751,28 @@
   function closeToBot() {
     if (tg && typeof tg.close === "function") tg.close();
   }
+  function workflowHome() {
+    const previous = workflow;
+    workflow = null;
+    workflowChoiceKey = null;
+    category = null;
+    query = "";
+    availableOnly = false;
+    catalogSort = "default";
+    render();
+    const item = Array.from(screen.querySelectorAll("[data-workflow]")).find(
+      function (node) {
+        return node.dataset.workflow === previous;
+      },
+    );
+    if (item) item.focus();
+    else focus("service-search");
+  }
   function groupHome() {
     const previous = category;
     category = null;
+    workflow = null;
+    workflowChoiceKey = null;
     query = "";
     availableOnly = false;
     catalogSort = "default";
@@ -574,17 +804,29 @@
       return;
     }
     if (!selectedService) {
-      groupHome();
+      if (workflow) workflowHome();
+      else groupHome();
       return;
     }
     const slug = selectedService.slug;
+    const choiceKey = workflowChoiceKey;
     selectedService = null;
+    workflowChoiceKey = null;
     render();
-    const item = Array.from(screen.querySelectorAll("[data-service]")).find(
-      function (node) {
-        return node.dataset.service === slug;
-      },
-    );
+    const choiceItem = choiceKey
+      ? Array.from(screen.querySelectorAll("[data-choice]")).find(
+          function (node) {
+            return node.dataset.choice === choiceKey;
+          },
+        )
+      : null;
+    const item =
+      choiceItem ||
+      Array.from(screen.querySelectorAll("[data-service]")).find(
+        function (node) {
+          return node.dataset.service === slug;
+        },
+      );
     if (item) item.focus();
     window.scrollTo(0, catalogScroll);
   }
@@ -602,21 +844,42 @@
       node.appendChild(element("span", "credit-label", t("trialLabel")));
     return node;
   }
-  function serviceCard(service) {
+  function workflowChoiceLabel(service) {
+    const current = activeWorkflow();
+    if (!current) return null;
+    const matching = current.choices.filter(
+      (choice) => choice.service && choice.service.slug === service.slug,
+    );
+    return matching.length === 1 ? matching[0]["label_" + lang] : null;
+  }
+  function serviceCard(service, choice) {
     const group = groupFor(service);
     const card = button("", "service-card", function () {
       catalogScroll = window.scrollY;
       selectedService = service;
+      workflowChoiceKey = choice ? choice.key : null;
       render();
       window.scrollTo(0, 0);
       focus("service-back");
     });
     card.dataset.service = service.slug;
-    card.appendChild(icon(group.icon, "service-icon tone-" + group.key));
+    if (choice) card.dataset.choice = choice.key;
+    const style = (choice && choiceStyles[choice.key]) || [group.icon, group.key];
+    card.appendChild(icon(style[0], "service-icon tone-" + style[1]));
     const copy = element("div", "service-copy");
     copy.append(
-      element("h3", "", service["name_" + lang]),
-      element("p", "sub service-description", service["description_" + lang]),
+      element(
+        "h3",
+        "",
+        choice
+          ? choice["label_" + lang]
+          : workflowChoiceLabel(service) || service["name_" + lang],
+      ),
+      element(
+        "p",
+        "sub service-description",
+        (choice && choice["description_" + lang]) || service["description_" + lang],
+      ),
       price(service),
     );
     if (service.ai_unavailable || service.ai_options_unavailable)
@@ -630,42 +893,138 @@
     card.append(copy, icon("arrow", "forward"));
     return card;
   }
+  function renderWorkflowChoices(content, status, current) {
+    const term = normalize(query);
+    const tokens = term ? term.split(" ") : [];
+    const choices = current.choices.filter(function (choice) {
+      const service = choice.service;
+      if (
+        !service ||
+        !data.services.some((item) => item.slug === service.slug) ||
+        (availableOnly && service.ai_unavailable)
+      )
+        return false;
+      if (!tokens.length) return true;
+      const searchable = normalize(
+        [
+          choice["label_" + lang],
+          choice["description_" + lang],
+          service["name_" + lang],
+          service["description_" + lang],
+          service.name_ar,
+          service.name_en,
+        ].join(" "),
+      );
+      return tokens.every((token) => searchable.includes(token));
+    });
+    status.textContent = "";
+    const top = element("div", "section-head");
+    top.append(
+      heading(query ? t("searchResults") : current["name_" + lang], "section-title"),
+      element("span", "count", countLabel(choices.length)),
+    );
+    content.appendChild(top);
+    const filters = element("div", "catalog-filters");
+    const available = button(t("availableOnly"), "catalog-filter", function () {
+      availableOnly = !availableOnly;
+      renderCatalog(content, status);
+      focus("catalog-available");
+    });
+    available.id = "catalog-available";
+    available.setAttribute("aria-pressed", String(availableOnly));
+    filters.appendChild(available);
+    content.appendChild(filters);
+    const list = element("div", "service-list");
+    for (const choice of choices) list.appendChild(serviceCard(choice.service, choice));
+    content.appendChild(list);
+    if (!choices.length) {
+      const empty = element("div", "card empty");
+      empty.append(
+        icon("search"),
+        element("h3", "", t(query ? "noResults" : "noServices")),
+        element("p", "sub", t(query ? "trySearch" : "showAll")),
+      );
+      content.appendChild(empty);
+    }
+  }
   function renderCatalog(content, status) {
     content.replaceChildren();
     syncBack();
-    if (!category && !query) {
+    if (!category && !query && !workflow) {
       status.textContent = "";
-      const top = element("div", "section-head");
-      top.append(
-        heading(t("browse"), "section-title"),
-        button(t("all"), "text-button", function () {
-          category = "all";
-          render();
-          focus("section-title");
-        }),
-      );
-      content.appendChild(top);
-      const grid = element("div", "category-grid");
-      for (const group of groups) {
-        const count = data.services.filter(function (service) {
-          return groupFor(service).key === group.key;
-        }).length;
-        if (!count) continue;
-        const card = button("", "category-card tone-" + group.key, function () {
-          category = group.key;
-          render();
-          focus("section-title");
-        });
-        card.dataset.group = group.key;
-        card.append(
-          icon(group.icon, "category-icon"),
-          element("h3", "", t(group.key)),
-          element("p", "sub", t(group.key + "Hint")),
-          element("span", "category-count", count + " " + t("serviceCount")),
+      const outcomes = availableWorkflows();
+      if (outcomes.length) {
+        if (mainSection === "products") {
+          const products = outcomes.filter(function (item) {
+            return item.section === "products";
+          });
+          const ptop = element("div", "section-head products-head");
+          ptop.append(heading(t("digitalProducts"), "section-title"));
+          content.appendChild(ptop);
+          if (products.length) {
+            const pgrid = element("div", "category-grid products-grid");
+            for (const item of products) pgrid.appendChild(workflowCard(item));
+            content.appendChild(pgrid);
+          } else {
+            const empty = element("div", "card empty products-empty");
+            empty.append(
+              icon("products"),
+              element("h3", "", t("noProducts")),
+              element("p", "sub", t("noProductsHint")),
+            );
+            content.appendChild(empty);
+          }
+        } else {
+          const services = outcomes.filter(function (item) {
+            return (item.section || "services") !== "products";
+          });
+          const top = element("div", "section-head");
+          top.append(
+            heading(t("digitalServices"), "section-title"),
+            button(t("all"), "text-button", function () {
+              category = "all";
+              render();
+              focus("section-title");
+            }),
+          );
+          content.appendChild(top);
+          const grid = element("div", "category-grid");
+          for (const item of services) grid.appendChild(workflowCard(item));
+          content.appendChild(grid);
+        }
+      } else {
+        const top = element("div", "section-head");
+        top.append(
+          heading(t("browse"), "section-title"),
+          button(t("all"), "text-button", function () {
+            category = "all";
+            render();
+            focus("section-title");
+          }),
         );
-        grid.appendChild(card);
+        content.appendChild(top);
+        const grid = element("div", "category-grid");
+        for (const group of groups) {
+          const count = data.services.filter(function (service) {
+            return groupFor(service).key === group.key;
+          }).length;
+          if (!count) continue;
+          const card = button("", "category-card tone-" + group.key, function () {
+            category = group.key;
+            render();
+            focus("section-title");
+          });
+          card.dataset.group = group.key;
+          card.append(
+            icon(group.icon, "category-icon"),
+            element("h3", "", t(group.key)),
+            element("p", "sub", t(group.key + "Hint")),
+            element("span", "category-count", countLabel(count)),
+          );
+          grid.appendChild(card);
+        }
+        content.appendChild(grid);
       }
-      content.appendChild(grid);
       if (!data.services.length)
         content.appendChild(element("p", "empty", t("noServices")));
       if (data.orders.length) {
@@ -686,12 +1045,27 @@
       }
       return;
     }
+    const currentOutcome = activeWorkflow();
+    if (currentOutcome) {
+      renderWorkflowChoices(content, status, currentOutcome);
+      return;
+    }
     const selected = matchingServices();
-    status.textContent = selected.length + " " + t("serviceCount");
+    status.textContent = countLabel(selected.length);
+    const currentWorkflow = activeWorkflow();
     const top = element("div", "section-head");
     top.append(
-      heading(query ? t("searchResults") : t(category), "section-title"),
-      element("span", "count", selected.length + " " + t("serviceCount")),
+      heading(
+        query
+          ? t("searchResults")
+          : currentWorkflow
+            ? currentWorkflow["name_" + lang]
+            : category
+              ? t(category)
+              : t("all"),
+        "section-title",
+      ),
+      element("span", "count", countLabel(selected.length)),
     );
     content.appendChild(top);
     const filters = element("div", "catalog-filters");
@@ -759,8 +1133,15 @@
     }
   }
   function renderServices() {
-    if (category) {
-      const control = button(t("backGroups"), "back-button", groupHome);
+    if (category || workflow) {
+      const backToOutcomes =
+        Boolean(workflow) ||
+        (Boolean(category) && availableWorkflows().length > 0);
+      const control = button(
+        t(backToOutcomes ? "backWorkflows" : "backGroups"),
+        "back-button",
+        backToOutcomes ? workflowHome : groupHome,
+      );
       control.prepend(icon("arrow", "back-arrow"));
       screen.appendChild(control);
     }
@@ -771,7 +1152,7 @@
     input.maxLength = 120;
     input.value = query;
     input.placeholder = t(
-      category && category !== "all" ? "searchWithin" : "search",
+      (workflow || (category && category !== "all")) ? "searchWithin" : "search",
     );
     input.setAttribute("aria-label", input.placeholder);
     input.autocomplete = "off";
@@ -804,7 +1185,13 @@
       renderCatalog(content, status);
     });
     search.append(icon("search"), input, clear);
-    screen.append(search, status, content);
+    const emptyProducts =
+      mainSection === "products" &&
+      !availableWorkflows().some(function (item) {
+        return item.section === "products";
+      });
+    if (emptyProducts) screen.append(status, content);
+    else screen.append(search, status, content);
     renderCatalog(content, status);
   }
   function renderServiceDetail() {
@@ -815,10 +1202,11 @@
     const control = button(t("back"), "back-button", back);
     control.id = "service-back";
     control.prepend(icon("arrow", "back-arrow"));
+    const chosen = currentWorkflowChoice();
     const detail = element("section", "card detail-card");
     detail.append(
       icon(group.icon, "detail-icon tone-" + group.key),
-      element("span", "mini-label", t(group.key)),
+      element("span", "mini-label", chosen ? chosen["label_" + lang] : t(group.key)),
       heading(selectedService["name_" + lang], "section-title"),
       element(
         "p",
@@ -882,7 +1270,14 @@
       const start = button(t("startInside"), "primary", function () {
         intakeActive = true;
         render();
-        intakeUI.open(selectedService.slug);
+        const currentWorkflow = activeWorkflow();
+        const currentChoice = currentWorkflow ? currentWorkflowChoice() : null;
+        intakeUI.open(
+          selectedService.slug,
+          currentWorkflow && currentChoice
+            ? { workflow: currentWorkflow.slug, choice: currentChoice.key }
+            : null,
+        );
       });
       start.id = "service-start";
       start.prepend(icon("chat"));
@@ -1302,6 +1697,8 @@
     orderFilter = "all";
     orderQuery = "";
     category = null;
+    workflow = null;
+    workflowChoiceKey = null;
     query = "";
     availableOnly = false;
     catalogSort = "default";

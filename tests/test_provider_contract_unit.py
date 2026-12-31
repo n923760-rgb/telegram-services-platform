@@ -138,6 +138,22 @@ async def test_http_failure_logs_only_status_and_preserves_error(status, caplog)
         assert secret not in caplog.text
 
 
+async def test_http_failure_keeps_only_safe_provider_error_code():
+    def transport(request):
+        return httpx.Response(
+            400,
+            json={"error": {"code": "MissingSessionID", "message": "private-body"}},
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+        provider = OpenAICompatible(client)
+        provider.cfg = configuration("https://opencode.ai/zen/go/v1")
+        with pytest.raises(ProviderRequestFailure) as error:
+            await provider.extract_from_text({}, "source", "prompt")
+    assert error.value.reason == "MissingSessionID"
+    assert "private-body" not in repr(error.value.reason)
+
+
 @pytest.mark.parametrize(
     ("failure", "category"),
     [

@@ -8,8 +8,10 @@ from pydantic import ValidationError
 
 from app.builders import word
 from app.builders.business_documents import (
+    Invoice,
     Proposal,
     Quotation,
+    invoice_document,
     proposal_document,
     quotation_document,
 )
@@ -141,3 +143,40 @@ def test_proposal_uses_only_supplied_commitments(language):
         heading in paragraphs for heading in ("Schedule", "Terms", "الجدول الزمني", "الشروط")
     )
     assert source.model_dump() == snapshot
+
+
+def invoice(**updates):
+    return Invoice.model_validate(
+        {
+            "language": "ar",
+            "reference": "00017",
+            "supplier": "مقدم العرض",
+            "customer": "عميل تجريبي",
+            "issued_on": "2026-12-03",
+            "due_on": "2026-12-17",
+            "items": [
+                {"description": "خدمة تجهيز", "quantity": 3, "unit_price_sar": "125.50"},
+                {"description": "Review", "quantity": 7, "unit_price_sar": "0.10"},
+            ],
+            **updates,
+        }
+    )
+
+
+@pytest.mark.parametrize("language", ["ar", "en"])
+def test_invoice_native_document_is_explicitly_non_tax_and_totals_exactly(language):
+    plan = invoice_document(invoice(language=language))
+    native = Document(BytesIO(word.build(plan, professional_template=True)))
+    body = "\n".join(p.text for p in native.paragraphs)
+    assert "377.20" in body and "00017" in body
+    assert "غير ضريبية" in body if language == "ar" else "Non-tax invoice" in body
+    assert native.tables[0].cell(1, 3).text == "376.50"
+    assert "2026-12-17" in body
+
+
+@pytest.mark.parametrize(
+    "updates", [{"due_on": "2026-12-02"}, {"due_on": "2026-02-30"}, {"tax_rate": "15"}]
+)
+def test_invoice_rejects_invalid_due_date_or_unsupported_tax(updates):
+    with pytest.raises(ValidationError):
+        invoice(**updates)

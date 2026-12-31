@@ -6,3 +6,9 @@ __pycache__/
 *.pyc
 data/
 backups/
+
+.coverage
+htmlcov/
+.mypy_cache/
+.DS_Store
+*.egg-info/

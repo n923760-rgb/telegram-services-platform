@@ -50,6 +50,34 @@ CASES = [
     ("text_to_word_pdf", {"text": "Keep text unchanged\nSource", "output_format": "both"}, False),
     ("text_to_word_pdf", {"text": "Source", "mode": "smart", "output_format": "both"}, True),
     ("text_translation", {"text": "Source", "language": "ar", "style": "formal"}, True),
+    (
+        "business_documents",
+        {
+            "kind": "quotation",
+            "language": "en",
+            "reference": "00017",
+            "supplier": "Supplier",
+            "customer": "Customer",
+            "issued_on": "2026-12-03",
+            "entries": "Document preparation | 3 | 125.50",
+        },
+        False,
+    ),
+    (
+        "business_documents",
+        {
+            "kind": "proposal",
+            "language": "en",
+            "reference": "00017",
+            "supplier": "Supplier",
+            "customer": "Customer",
+            "issued_on": "2026-12-03",
+            "subject": "Project 00017",
+            "objective": "Improve document processing",
+            "deliverables": "Editable report",
+        },
+        False,
+    ),
 ]
 
 
@@ -68,14 +96,14 @@ def test_public_service_ai_policy_is_explicit_and_pure(slug, inputs, expected):
 
 def test_policy_cases_cover_exactly_the_customer_portfolio_not_private_services():
     assert {case[0] for case in CASES} == set(customer_slugs())
-    assert len(customer_slugs()) == 18
+    assert len(customer_slugs()) == 19
 
 
 def test_declared_policies_cover_real_initial_request_decisions_without_invoking_plugins(
     monkeypatch,
 ):
     policies = {slug: ai_policy(registry.types[slug]) for slug in customer_slugs()}
-    assert Counter(policies.values()) == {"required": 9, "conditional": 5, "none": 4}
+    assert Counter(policies.values()) == {"required": 9, "conditional": 5, "none": 5}
     for slug, _inputs, expected in CASES:
         if policies[slug] != "conditional":
             assert expected == (policies[slug] == "required")

@@ -18,6 +18,7 @@ from app.orders.state import ALLOWED
 from app.services.catalog import CATEGORY_KEYS, ordered
 from app.services.registry import registry
 from app.wallet.ledger import balance, sar
+from app.workflows import group_workflows
 
 router = APIRouter()
 ASSETS = Path(__file__).resolve().parent
@@ -214,6 +215,7 @@ async def overview(payload: OverviewRequest, response: Response):
         ).all()
         funds = None if stars else await balance(db, user_id)
 
+    visible = visible_services(services, user_id=user_id, stars=stars, ai_available=ai_available)
     output = {
         "language": language,
         "intake_enabled": config().miniapp_intake_enabled,
@@ -228,9 +230,8 @@ async def overview(payload: OverviewRequest, response: Response):
             {"key": key, "ar": tr(label, "ar"), "en": tr(label, "en")}
             for key, label in CATEGORY_KEYS.items()
         ],
-        "services": visible_services(
-            services, user_id=user_id, stars=stars, ai_available=ai_available
-        ),
+        "services": visible,
+        "workflows": group_workflows(visible),
         "orders": [order_summary(order, service) for order, service in orders],
         "credit": None
         if funds is None
