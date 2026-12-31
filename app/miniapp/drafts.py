@@ -41,7 +41,7 @@ HEADERS = {"Cache-Control": "no-store"}
 class DraftRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     init_data: str = Field(min_length=1, max_length=8192)
-    action: Literal["view", "open", "answer", "skip", "done", "edit", "abort"] = "view"
+    action: Literal["view", "open", "answer", "skip", "done", "edit", "abort", "discard"] = "view"
     slug: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{0,39}$")
     workflow: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{0,39}$")
     choice: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{0,39}$")
@@ -269,8 +269,22 @@ def check_operation(data, payload, digest):
 async def apply_request(state, user_id, payload, *, upload=None):
     data = await state.get_data()
     stage = await state.get_state()
+    if payload.action == "discard":
+        await state.clear()
+        return {"draft": None}
     if data.get("key") and stage not in {"collect", "confirm"}:
         fail(409, "draft_saved")
+    if (
+        data.get("key")
+        and stage in {"collect", "confirm"}
+        and payload.action == "open"
+        and (payload.slug != data.get("slug") or payload.workflow or payload.choice)
+    ):
+        # A deliberate new service or preset selection replaces the old draft.
+        # Validation below still runs before persist() overwrites Redis, so an
+        # invalid request leaves the existing draft intact.
+        data = {}
+        stage = None
     if not data.get("key"):
         if payload.action == "view":
             return {"draft": None}

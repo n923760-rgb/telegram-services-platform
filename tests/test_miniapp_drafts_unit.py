@@ -162,7 +162,14 @@ async def test_shared_draft_is_unsubmitted_and_replayed_without_duplicate(intake
     assert await intake.states[11].get_data() == saved
     changed = await call(intake, "answer", **{**args, "value": "different"})
     assert changed.status_code == 409
-    assert (await call(intake, "open", slug="csv_review")).json() == first.json()
+    # A deliberate new service starts a fresh draft without touching the old one's data.
+    replacement = await call(intake, "open", slug="text_summary")
+    assert replacement.status_code == 200
+    assert replacement.json()["draft"]["slug"] == "text_summary"
+    assert (await intake.states[11].get_data())["inputs"] == {}
+    await call(intake, "discard")
+    assert await intake.states[11].get_data() == {}
+    assert await intake.states[11].get_state() is None
 
 
 async def test_private_owner_and_no_client_identity_override(intake):

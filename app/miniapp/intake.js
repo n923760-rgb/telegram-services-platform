@@ -50,6 +50,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
       denied:
         "تعذر الوصول للحساب. افتح محادثة البوت وأرسل /start، أو تواصل مع الدعم.",
       conflict: "تغيّرت المسودة أو شروط الخدمة. حدّثها، أو استكملها في البوت.",
+      discardDraft: "إلغاء المسودة الحالية والبدء من جديد",
       rate: "طلبات كثيرة خلال وقت قصير. انتظر دقيقة ثم أعد المحاولة.",
       choose: "اختر إجابة واحدة",
       limit: "الحد الأقصى للملف",
@@ -113,6 +114,7 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
         "Cannot access this account. Open bot chat and send /start, or contact support.",
       conflict:
         "The draft or service terms changed. Refresh it or continue in bot chat.",
+      discardDraft: "Discard the current draft and start over",
       rate: "Too many requests. Wait a minute before trying again.",
       choose: "Choose one answer",
       limit: "Maximum file size",
@@ -477,6 +479,10 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
         );
       if (!confirmAttempted) card.appendChild(edit);
     }
+    if (draft && !receipt && !confirmAttempted && !busy && !batchRunning)
+      card.appendChild(
+        button(t("discardDraft"), "text-button", discardDraft),
+      );
     if (error) {
       if (retry)
         card.appendChild(button(t("retry"), "secondary", () =>
@@ -499,6 +505,41 @@ window.MiniAppIntake = function ({ tg, exit, orders }) {
         el("p", "fine-print", t(confirmAttempted ? "checking" : "saved")),
       );
     container.appendChild(card);
+  }
+  async function discardDraft() {
+    if (busy || batchRunning) return;
+    busy = true;
+    error = "";
+    draw();
+    try {
+      const response = await fetch("/miniapp/api/draft", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ init_data: tg.initData, action: "discard" }),
+      });
+      if (!response.ok) {
+        error = response.status === 429 ? "rate" : "failure";
+        busy = false;
+        draw();
+        return;
+      }
+      draft = null;
+      receipt = null;
+      agreed = false;
+      confirmAttempted = false;
+      entered = "";
+      retry = null;
+      discardSelections();
+      busy = false;
+      exit();
+      return;
+    } catch {
+      error = "failure";
+    }
+    busy = false;
+    draw();
   }
   async function send(operation) {
     if (busy) return;
