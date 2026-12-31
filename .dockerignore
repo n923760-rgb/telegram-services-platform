@@ -6,7 +6,6 @@ data
 backups
 .pytest_cache
 tests
-**/test_*.py
 docs
 ENGINEERING
 governance
