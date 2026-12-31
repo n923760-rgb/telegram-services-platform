@@ -212,9 +212,13 @@ async function main() {
         [
           "index.html",
           "app.js",
+          "catalog-data.js",
           "intake.js",
           "result-review.js",
           "styles.css",
+          "styles-base.css",
+          "styles-screens.css",
+          "styles-modules.css",
         ].includes(file),
       );
       return route.fulfill({

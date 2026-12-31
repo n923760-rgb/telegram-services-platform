@@ -86,7 +86,8 @@ const context = {
     return { ok: status === 200, status, json: async () => overview };
   },
 };
-vm.runInNewContext(fs.readFileSync("app/miniapp/app.js", "utf8"), context);
+for (const script of ["app/miniapp/catalog-data.js", "app/miniapp/app.js"])
+  vm.runInNewContext(fs.readFileSync(script, "utf8"), context);
 const byId = document.getElementById;
 const cards = () => all(root).filter(node => node.className === "card order-card");
 const refs = () => cards().map(card => all(card).find(node => node.className === "order-reference").textContent);
